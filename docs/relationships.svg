@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="950" viewBox="0 0 1300 950" role="img" aria-labelledby="title description">
+<title id="title">Galleria Respiro · Schema relazionale</title>
+<desc id="description">Una mostra ha fino a due traduzioni e più turni. Ogni prenotazione collega un utente a un turno e riserva da uno a cinque posti.</desc>
+<rect width="1300" height="950" fill="#fafbf9"/>
+<text x="42" y="43" font-size="16" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="2">GALLERIA RESPIRO     /     NAPOLI</text>
+<text x="42" y="94" font-size="41" fill="#152e3b" font-weight="700" font-family="Georgia, serif" text-anchor="start" letter-spacing="0">Mostre, turni e prenotazioni</text>
+<text x="1258" y="92" font-size="22" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">Modello relazionale</text>
+<path d="M42 117H1258" stroke="#c6d5d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="42" y="148" width="344" height="369" rx="9" fill="#fff" stroke="#c6d5d5" stroke-width="1.5"/>
+<path d="M42 200v-43q0 -9 9 -9h326q9 0 9 9v43Z" fill="#152e3b"/>
+<text x="60" y="182" font-size="23" fill="white" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Exhibition</text>
+<text x="58" y="230" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK</text>
+<text x="96" y="230" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">id</text>
+<text x="370" y="230" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 240h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="263" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="263" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">status</text>
+<text x="370" y="263" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M58 273h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="296" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="296" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">start_date</text>
+<text x="370" y="296" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">date</text>
+<path d="M58 306h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="329" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="329" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">end_date</text>
+<text x="370" y="329" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">date</text>
+<path d="M58 339h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="362" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="362" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">slot_minutes</text>
+<text x="370" y="362" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 372h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="395" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="395" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">slot_capacity</text>
+<text x="370" y="395" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 405h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="428" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="428" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">allow_extension</text>
+<text x="370" y="428" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">bool</text>
+<path d="M58 438h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="461" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="461" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">price_cents</text>
+<text x="370" y="461" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 471h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="494" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="494" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">cover_image</text>
+<text x="370" y="494" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">path</text>
+<rect x="42" y="573" width="344" height="303" rx="9" fill="#fff" stroke="#c6d5d5" stroke-width="1.5"/>
+<path d="M42 625v-43q0 -9 9 -9h326q9 0 9 9v43Z" fill="#006855"/>
+<text x="60" y="607" font-size="23" fill="white" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">ExhibitionTranslation</text>
+<text x="58" y="655" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK</text>
+<text x="96" y="655" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">id</text>
+<text x="370" y="655" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 665h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="688" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">FK</text>
+<text x="96" y="688" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">exhibition_id</text>
+<text x="370" y="688" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M58 698h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="721" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="721" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">language_code</text>
+<text x="370" y="721" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M58 731h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="754" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="754" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">title</text>
+<text x="370" y="754" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M58 764h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="787" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="787" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">theme</text>
+<text x="370" y="787" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M58 797h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="820" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="820" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">description</text>
+<text x="370" y="820" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M58 830h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="58" y="853" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="96" y="853" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">image_alt</text>
+<text x="370" y="853" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<rect x="478" y="148" width="344" height="237" rx="9" fill="#fff" stroke="#c6d5d5" stroke-width="1.5"/>
+<path d="M478 200v-43q0 -9 9 -9h326q9 0 9 9v43Z" fill="#152e3b"/>
+<text x="496" y="182" font-size="23" fill="white" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">TimeSlot</text>
+<text x="494" y="230" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK</text>
+<text x="532" y="230" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">id</text>
+<text x="806" y="230" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M494 240h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="263" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">FK</text>
+<text x="532" y="263" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">exhibition_id</text>
+<text x="806" y="263" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M494 273h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="296" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="296" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">starts_at</text>
+<text x="806" y="296" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">datetime</text>
+<path d="M494 306h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="329" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="329" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">ends_at</text>
+<text x="806" y="329" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">datetime</text>
+<path d="M494 339h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="362" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="362" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">wristband_color</text>
+<text x="806" y="362" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<rect x="478" y="573" width="344" height="237" rx="9" fill="#fff" stroke="#c6d5d5" stroke-width="1.5"/>
+<path d="M478 625v-43q0 -9 9 -9h326q9 0 9 9v43Z" fill="#152e3b"/>
+<text x="496" y="607" font-size="23" fill="white" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">User</text>
+<text x="494" y="655" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK</text>
+<text x="532" y="655" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">id</text>
+<text x="806" y="655" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M494 665h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="688" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">UQ</text>
+<text x="532" y="688" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">username</text>
+<text x="806" y="688" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M494 698h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="721" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="721" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">email</text>
+<text x="806" y="721" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M494 731h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="754" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="754" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">is_active</text>
+<text x="806" y="754" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">bool</text>
+<path d="M494 764h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="494" y="787" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="532" y="787" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">is_staff</text>
+<text x="806" y="787" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">bool</text>
+<rect x="914" y="303" width="344" height="336" rx="9" fill="#fff" stroke="#c6d5d5" stroke-width="1.5"/>
+<path d="M914 355v-43q0 -9 9 -9h326q9 0 9 9v43Z" fill="#006855"/>
+<text x="932" y="337" font-size="23" fill="white" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Booking</text>
+<text x="930" y="385" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK</text>
+<text x="968" y="385" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">id</text>
+<text x="1242" y="385" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M930 395h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="418" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">FK</text>
+<text x="968" y="418" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">user_id</text>
+<text x="1242" y="418" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M930 428h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="451" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">FK</text>
+<text x="968" y="451" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">time_slot_id</text>
+<text x="1242" y="451" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M930 461h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="484" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">UQ</text>
+<text x="968" y="484" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">booking_code</text>
+<text x="1242" y="484" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<path d="M930 494h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="517" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="968" y="517" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">party_size</text>
+<text x="1242" y="517" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M930 527h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="550" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="968" y="550" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">unit_price_cents</text>
+<text x="1242" y="550" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
+<path d="M930 560h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="583" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="968" y="583" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">created_at</text>
+<text x="1242" y="583" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">datetime</text>
+<path d="M930 593h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="930" y="616" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
+<text x="968" y="616" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">cancelled_at</text>
+<text x="1242" y="616" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">datetime?</text>
+<path d="M386 282H478" stroke="#006855" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="397" y="270" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">1</text>
+<text x="467" y="270" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">0..N</text>
+<path d="M214 517V573" stroke="#006855" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="228" y="536" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">1</text>
+<text x="228" y="566" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">0..2</text>
+<path d="M822 282H868V418H914" stroke="#006855" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="833" y="270" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">1</text>
+<text x="908" y="408" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">0..N</text>
+<path d="M822 690H868V451H914" stroke="#006855" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="833" y="680" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">1</text>
+<text x="908" y="473" font-size="17" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">0..N</text>
+<text x="478" y="454" font-size="21" fill="#152e3b" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Un solo calendario</text>
+<text x="478" y="487" font-size="18" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Le traduzioni condividono prezzi,</text>
+<text x="478" y="514" font-size="18" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">turni e posti disponibili.</text>
+<text x="914" y="714" font-size="21" fill="#152e3b" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Da 1 a 5 persone</text>
+<text x="914" y="747" font-size="18" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">Ogni prenotazione occupa tanti posti</text>
+<text x="914" y="774" font-size="18" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">quante sono le persone del gruppo.</text>
+<path d="M42 896H1258" stroke="#c6d5d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="42" y="930" font-size="16" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">PK   Chiave primaria      •      FK   Chiave esterna      •      UQ   Valore univoco      •      ?   Facoltativo</text>
+<text x="1258" y="930" font-size="16" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">User include solo i campi principali.</text>
+</svg>

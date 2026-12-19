@@ -1,0 +1,55 @@
+body {
+    margin: 0 auto;
+    max-width: 70rem;
+    padding: 0 6vw;
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: #233232;
+    background: #faf9f5;
+}
+
+header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    font-size: .9rem;
+}
+
+header {
+    border-bottom: 1px solid #c7cbc6;
+}
+
+button {
+    background: transparent;
+    border: 0;
+    padding: .6rem .8rem;
+    color: inherit;
+    cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+    background: #233232;
+    color: white;
+}
+
+h1 {
+    margin: 18vh 0 0;
+    font: 400 clamp(3rem, 9vw, 7rem)/1.1 Georgia, serif;
+    letter-spacing: -.05em;
+}
+
+p {
+    font: italic clamp(1.2rem, 3vw, 2rem)/1.4 Georgia, serif;
+}
+
+footer {
+    margin-top: 18vh;
+    border-top: 1px solid #c7cbc6;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: .25em;
+}

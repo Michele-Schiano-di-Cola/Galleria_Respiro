@@ -1,0 +1,29 @@
+/.venv/
+/.venv-*/
+/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite3
+*.sqlite3-*
+*.log
+/gallery/.secret_key
+/gallery/media/
+/gallery/staticfiles/
+/.idea/
+/.vscode/
+/.vs/
+Thumbs.db
+.DS_Store
+/Fonti/
+/Analisi preliminare - Traccia 22.md
+/Registro di lavoro.md
