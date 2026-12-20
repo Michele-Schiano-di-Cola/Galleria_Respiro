@@ -2,13 +2,14 @@
 
 *Spazio alle opere. Tempo allo sguardo.*
 
-Prototipo locale di una galleria d’arte simulata a Napoli. Le [API degli account](docs/accounts.md) gestiscono registrazione, accesso, profilo, recupero password e ruoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. I moduli per mostre e prenotazioni sono predisposti per lo sviluppo successivo.
+Prototipo locale di una galleria d’arte simulata a Napoli. Le [API degli account](docs/accounts.md) gestiscono registrazione, accesso, profilo, recupero password e ruoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. Le [API delle mostre](docs/exhibitions.md) gestiscono calendario, immagini, tariffe, turni e avvisi. La gestione delle prenotazioni da parte del visitatore e le schermate grafiche sono previste nelle fasi successive.
 
 ## Avvio su Windows
 
-Se la cartella `.venv` è già configurata, dalla radice del progetto apri PowerShell ed esegui
+Se la cartella `.venv` è già configurata, aggiorna le dipendenze dopo aver scaricato una nuova versione. Dalla radice del progetto apri PowerShell ed esegui
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r .\gallery\requirements.txt
 .\.venv\Scripts\python.exe .\gallery\manage.py migrate
 .\.venv\Scripts\python.exe .\gallery\manage.py runserver 127.0.0.1:8000
 ```
@@ -54,7 +55,7 @@ Per creare il primo Head Admin, dalla cartella `gallery` esegui `..\.venv\Script
 
 ## Configurazione locale
 
-- Django 5.2 usa SQLite nel file `gallery/respiro.sqlite3`. La migrazione iniziale include `accounts.User`. Il file di sviluppo precedente `gallery/db.sqlite3`, se presente, rimane separato. I suoi dati non vengono importati.
+- Django 5.2 usa SQLite nel file `gallery/respiro.sqlite3`. Le migrazioni creano le tabelle degli account, delle mostre, dei turni, delle prenotazioni e degli avvisi. Il file di sviluppo precedente `gallery/db.sqlite3`, se presente, rimane separato. I suoi dati non vengono importati.
 - Per il recupero della password il link monouso compare nel terminale del server e scade dopo un’ora. Usa dati fittizi e mantieni riservato il terminale.
 - Il fuso orario è `Europe/Rome`. La prima visita usa l’italiano e la scelta esplicita IT/EN viene ricordata nel browser.
 - Al primo avvio Django legge `DJANGO_SECRET_KEY` oppure genera una chiave locale in `gallery/.secret_key`. Git ignora questo file, il database, l’ambiente virtuale e i contenuti caricati.

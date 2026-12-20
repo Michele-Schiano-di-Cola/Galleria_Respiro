@@ -7,5 +7,7 @@ urlpatterns = [
     path("", TemplateView.as_view(template_name="welcome.html"), name="home"),
     path("language/", set_language, name="set_language"),
     path("", include("accounts.urls")),
+    path("api/", include("exhibitions.urls")),
+    path("api/accounts/", include("bookings.urls")),
     path("admin/", admin.site.urls),
 ]

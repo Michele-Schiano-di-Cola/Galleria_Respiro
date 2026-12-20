@@ -13,7 +13,7 @@ Il prototipo utilizza sessioni Django. La registrazione pubblica crea un visitat
 | Eliminare un altro Admin | No | No | Sì |
 | Eliminare un altro Head Admin | No | No | No |
 
-Nessun utente può cambiare la propria email. Se l’ultimo Head Admin si elimina, il comando `createsuperuser` torna disponibile. La proprietà `can_book` vale solo per i visitatori attivi. Il modulo prenotazioni dovrà verificare questa condizione lato server.
+Nessun utente può cambiare la propria email. Se l’ultimo Head Admin si elimina, il comando `createsuperuser` torna disponibile. La proprietà `can_book` vale solo per i visitatori attivi. Il servizio interno di prenotazione verifica la condizione lato server.
 
 ## API
 
@@ -25,7 +25,7 @@ Tutti i percorsi della tabella hanno il prefisso `/api/accounts/`. Inviare i cor
 | POST `register/` | `email`, `first_name`, `last_name`, `password1`, `password2` | 201, visitatore creato. Accesso separato |
 | POST `login/` | `email`, `password` | Utente e cookie di sessione |
 | POST `logout/` | `{}` | Sessione chiusa |
-| GET `profile/` | — | Proprio profilo |
+| GET `profile/` | — | Proprio profilo e conteggio `unread_notifications`. Vedi [avvisi di modifica](exhibitions.md). |
 | PATCH `profile/` | `first_name` e/o `last_name` | Profilo aggiornato |
 | POST `password/change/` | `old_password`, `new_password1`, `new_password2` | Password modificata, sessione corrente mantenuta |
 | POST `password/reset/` | `email` | Risposta identica per indirizzi validi presenti e assenti |

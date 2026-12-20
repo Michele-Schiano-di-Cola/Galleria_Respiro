@@ -10,6 +10,8 @@ from django.views import View
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 
+from bookings.models import Notification
+
 from . import queries, services
 from .forms import DeletionForm, LoginForm, ProfileForm, RegistrationForm, StaffCreationForm
 from .models import User
@@ -116,7 +118,8 @@ class LogoutView(AccountView):
 
 class ProfileView(AccountView):
     def get(self, request):
-        return JsonResponse({"user": user_data(request.user)})
+        unread = Notification.objects.filter(booking__user=request.user, read_at=None).count()
+        return JsonResponse({"user": user_data(request.user), "unread_notifications": unread})
 
     def patch(self, request):
         data = {"first_name": request.user.first_name, "last_name": request.user.last_name}

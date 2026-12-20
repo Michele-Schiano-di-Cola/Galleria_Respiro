@@ -1,0 +1,47 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models import F, Q
+
+
+class Booking(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings")
+    slot = models.ForeignKey("exhibitions.TimeSlot", on_delete=models.PROTECT, related_name="bookings")
+    booking_code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    full_count = models.PositiveSmallIntegerField(default=0)
+    reduced_count = models.PositiveSmallIntegerField(default=0)
+    free_count = models.PositiveSmallIntegerField(default=0)
+    party_size = models.GeneratedField(
+        expression=F("full_count") + F("reduced_count") + F("free_count"),
+        output_field=models.IntegerField(),
+        db_persist=True,
+    )
+    unit_price_cents = models.PositiveIntegerField()
+    reduced_price_cents = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(party_size__range=(1, 5)), name="group_size"),
+            models.UniqueConstraint(
+                fields=["user", "slot"], condition=Q(cancelled_at=None), name="active_slot_booking"
+            ),
+        ]
+
+    @property
+    def total_cents(self):
+        return self.full_count * self.unit_price_cents + self.reduced_count * self.reduced_price_cents
+
+
+class Notification(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="notifications")
+    kind = models.CharField(max_length=32)
+    reason = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
