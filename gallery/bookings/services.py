@@ -34,7 +34,7 @@ def get_slot(slot_id):
 
 
 @transaction.atomic
-def reserve(user, slot_id, full_count, reduced_count=0, free_count=0, *, guest_name=None):
+def reserve(user, slot_id, full_count, reduced_count=0, free_count=0, *, guest_name=None, expected_total=None):
     now = timezone.now()
     if guest_name is None:
         if not user.is_authenticated or not user.can_book:
@@ -56,6 +56,9 @@ def reserve(user, slot_id, full_count, reduced_count=0, free_count=0, *, guest_n
     ).exists():
         raise ValidationError("already_booked")
     check_capacity(slot, (full_count, reduced_count, free_count))
+    total = full_count * show.price_cents + reduced_count * show.reduced_price_cents
+    if expected_total is not None and (type(expected_total) is not int or expected_total != total):
+        raise ValidationError("price_changed")
     return Booking.objects.create(
         user=owner, guest_name=guest_name, slot=slot, full_count=full_count,
         reduced_count=reduced_count, free_count=free_count, unit_price_cents=show.price_cents,

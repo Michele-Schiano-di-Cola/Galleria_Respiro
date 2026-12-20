@@ -80,7 +80,7 @@ class BookingView(View):
             return JsonResponse({"error": "not_found"}, status=404)
         except ValidationError as error:
             code = error.messages[0]
-            status = 409 if code in ("already_booked", "insufficient_capacity", "gallery_full") else 400
+            status = 409 if code in ("already_booked", "insufficient_capacity", "gallery_full", "price_changed") else 400
             return JsonResponse({"error": code}, status=status)
 
     def rows(self, request):
@@ -110,7 +110,7 @@ class Collection(BookingView):
         return JsonResponse({"bookings": items})
 
     def post(self, request):
-        fields = ["slot_id", *services.COUNT_FIELDS, "terms_accepted"]
+        fields = ["slot_id", *services.COUNT_FIELDS, "terms_accepted", "expected_total"]
         if self.staff:
             fields.append("guest_name")
         data = body(request, fields)
@@ -118,6 +118,7 @@ class Collection(BookingView):
             raise ValidationError("terms_required")
         booking = services.reserve(
             request.user, data.get("slot_id"), *(data.get(key, 0) for key in services.COUNT_FIELDS),
+            expected_total=data.get("expected_total"),
             guest_name=data.get("guest_name", "") if self.staff else None,
         )
         return self.result(request, booking.booking_code, 201)

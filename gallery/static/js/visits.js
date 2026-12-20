@@ -209,6 +209,7 @@ function renderRows() {
             add(documentBox, "a", tr("Scarica prenotazione", "Download booking")).href = row.pdf
         }
         if (row.can_edit) button(card, tr("Modifica", "Edit"), async () => {
+            if (!staff) return location.assign("/book/?edit=" + row.booking_code)
             await editor(row)
             element("editor-title").scrollIntoView()
         })

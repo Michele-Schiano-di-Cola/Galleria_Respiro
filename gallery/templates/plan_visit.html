@@ -63,7 +63,7 @@
             <span>{% if LANGUAGE_CODE == "en" %}Reduced{% else %}Ridotto{% endif %}<b>{{ show.reduced_price }} €</b></span>
         </div>
         {% if show.days %}
-            <form action="{% url 'visits' %}">
+            <form action="{% url 'booking' %}">
                 <input type="hidden" name="show" value="{{ show.pk }}">
                 <div class="field">
                     <select name="day" aria-label="{% if LANGUAGE_CODE == "en" %}Visit date for{% else %}Data della visita per{% endif %} {{ show.title }}">

@@ -4,7 +4,7 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 from django.views.i18n import set_language
 
-from bookings.views import visits
+from bookings.views import booking, visits
 from exhibitions import views as exhibitions
 
 from . import public
@@ -13,6 +13,7 @@ admin.site.index_template = "bookings/admin_index.html"
 
 urlpatterns = [
     path("", include("dashboard.urls")),
+    path("book/", booking, name="booking"),
     path("visits/", visits, name="visits"),
     path("api/", include("bookings.record_urls")),
     path("", public.home, name="home"),

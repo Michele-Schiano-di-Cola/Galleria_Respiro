@@ -80,6 +80,45 @@ class BookingTests(TestCase):
             "people": people, "direction": direction, "payment_verified": payment, "payment_method": "card",
         }, status)
 
+    def test_booking_page_for_guest_visitor_and_staff(self):
+        guest = Client().get("/book/")
+        self.assertContains(guest, 'id="access"')
+        self.assertContains(guest, f'data-show="{self.show.pk}"')
+        self.assertNotContains(guest, self.user.email)
+        visitor = self.client.get("/book/")
+        self.assertNotContains(visitor, 'id="access"')
+        self.assertEqual(visitor.context["booking_data"]["visitor"], "Ada Verdi")
+        self.client.force_login(self.admin)
+        self.assertRedirects(self.client.get("/book/"), "/dashboard/", fetch_redirect_response=False)
+
+    def test_ticket_and_edit_are_private(self):
+        self.create()
+        ticket = "/book/?ticket=" + self.code
+        edit = "/book/?edit=" + self.code
+        self.assertEqual(self.client.get(ticket).context["booking_data"]["ticket"]["booking_code"], Booking.objects.get().booking_code)
+        self.assertTrue(self.client.get(edit).context["booking_data"]["original"]["can_edit"])
+        self.assertEqual(self.client.get("/book/").context["booking_data"]["active"], [self.show.pk])
+        self.client.force_login(self.other)
+        for url in (ticket, edit):
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertRedirects(Client().get(url), "/visits/", fetch_redirect_response=False)
+
+    def test_booking_page_respects_cutoff_and_cancellation(self):
+        self.create()
+        self.clock.return_value = self.start - timedelta(minutes=59)
+        self.assertRedirects(self.client.get("/book/?edit=" + self.code), "/visits/", fetch_redirect_response=False)
+        self.clock.return_value = self.start - timedelta(hours=2)
+        services.cancel(self.user, self.code)
+        self.assertRedirects(self.client.get("/book/?ticket=" + self.code), "/visits/", fetch_redirect_response=False)
+
+    def test_booking_rejects_stale_total(self):
+        payload = tickets(self.first) | {"reduced_count": 1, "free_count": 1, "expected_total": 2300}
+        Exhibition.objects.filter(pk=self.show.pk).update(price_cents=2000)
+        self.assertEqual(self.send(PUBLIC, payload, 409)["error"], "price_changed")
+        self.assertFalse(Booking.objects.exists())
+        payload["expected_total"] = 2800
+        self.assertEqual(self.send(PUBLIC, payload, 201)["total_cents"], 2800)
+
     def test_booking_session_and_permissions(self):
         self.assertEqual(Client().get(PUBLIC).status_code, 401)
         self.assertEqual(self.client.get(STAFF).status_code, 403)

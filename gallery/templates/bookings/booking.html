@@ -1,0 +1,108 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}Book a visit{% else %}Prenota la visita{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/booking.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/booking.js' %}"></script>{% endblock %}
+{% block main_class %}public-page booking-page{% endblock %}
+{% block content %}
+{{ booking_data|json_script:"booking-data" }}
+<div id="booking">
+    <div class="trail"><a href="{% url 'home' %}">Home</a><span>/</span><span>{% if LANGUAGE_CODE == "en" %}Book{% else %}Prenota{% endif %}</span></div>
+    <h1 tabindex="-1">{% if LANGUAGE_CODE == "en" %}Choose an exhibition{% else %}Scegli la mostra{% endif %}</h1>
+    <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to book.{% else %}Attiva JavaScript per prenotare.{% endif %}</noscript>
+    <nav class="steps" aria-label="{% if LANGUAGE_CODE == "en" %}Booking steps{% else %}Fasi della prenotazione{% endif %}">
+        <button data-step="0" aria-label="{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}" disabled><span>01</span><span class="stepText">{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}</span></button>
+        <button data-step="1" aria-label="{% if LANGUAGE_CODE == "en" %}Date and time{% else %}Data e ora{% endif %}" disabled><span>02</span><span class="stepText">{% if LANGUAGE_CODE == "en" %}Date and time{% else %}Data e ora{% endif %}</span></button>
+        <button data-step="2" aria-label="{% if LANGUAGE_CODE == "en" %}Tickets{% else %}Biglietti{% endif %}" disabled><span>03</span><span class="stepText">{% if LANGUAGE_CODE == "en" %}Tickets{% else %}Biglietti{% endif %}</span></button>
+        <button data-step="3" aria-label="{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accesso{% endif %}" disabled><span>04</span><span class="stepText">{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accesso{% endif %}</span></button>
+        <button data-step="4" aria-label="{% if LANGUAGE_CODE == "en" %}Confirm{% else %}Conferma{% endif %}" disabled><span>05</span><span class="stepText">{% if LANGUAGE_CODE == "en" %}Confirm{% else %}Conferma{% endif %}</span></button>
+    </nav>
+    <div id="feedback" role="alert" tabindex="-1" hidden></div>
+    <div id="existing" hidden>
+        <h2>{% if LANGUAGE_CODE == "en" %}You already booked this exhibition{% else %}Hai già prenotato questa mostra{% endif %}</h2>
+        <p>{% if LANGUAGE_CODE == "en" %}Manage your booking from your account.{% else %}Puoi gestire la prenotazione dalla tua area personale.{% endif %}</p>
+        <div class="actions">
+            <a class="back" href="{% url 'booking' %}">{% if LANGUAGE_CODE == "en" %}Other exhibitions{% else %}Altre mostre{% endif %}</a>
+            <a class="primary" href="{% url 'visits' %}#items">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %} →</a>
+        </div>
+    </div>
+    <div class="choices">
+        {% for show in shows %}
+            <a data-show="{{ show.pk }}" href="?show={{ show.pk }}">
+                <span class="cover">{% include "components/cover.html" %}</span>
+                <span class="label">{{ show.dates }}</span>
+                <strong>{{ show.title }} <span aria-hidden="true">→</span></strong>
+                <span class="artist">{{ show.artist_names }}</span>
+            </a>
+        {% empty %}
+            <p>{% if LANGUAGE_CODE == "en" %}No exhibitions are available to book.{% else %}Al momento non ci sono mostre prenotabili.{% endif %}</p>
+        {% endfor %}
+    </div>
+    <div class="layout" hidden>
+        <div>
+            <div id="schedule">
+                <h2>{% if LANGUAGE_CODE == "en" %}When would you like to visit?{% else %}Quando vuoi venire?{% endif %}</h2>
+                <p>{% if LANGUAGE_CODE == "en" %}Include everyone entitled to free admission.{% else %}Conta anche chi ha diritto all’ingresso gratuito.{% endif %}</p>
+                <div id="size">{% if LANGUAGE_CODE == "en" %}Group size{% else %}Numero di visitatori{% endif %}</div>
+                <div class="group" role="group" aria-labelledby="size">
+                    {% for n in "12345" %}<button data-size="{{ n }}">{{ n }}</button>{% endfor %}
+                </div>
+                <label for="day">{% if LANGUAGE_CODE == "en" %}Visit date{% else %}Data della visita{% endif %}</label>
+                <div class="field"><select id="day"></select></div>
+                <div class="slots" role="group" aria-label="{% if LANGUAGE_CODE == "en" %}Time slots{% else %}Turni{% endif %}"></div>
+                <p class="hint" id="suggestion"></p>
+            </div>
+            <div id="tickets" hidden>
+                <h2>{% if LANGUAGE_CODE == "en" %}Choose tickets{% else %}Scegli i biglietti{% endif %}</h2>
+                <p>{% if LANGUAGE_CODE == "en" %}Reduced admission applies from age 18 to 25 inclusive. Admission is free for under-18s, visitors with disabilities and one companion per visitor with a disability.{% else %}Il ridotto si applica dai 18 ai 25 anni compresi. Entrano gratuitamente i minori, le persone con disabilità e un accompagnatore per ciascuna di loro.{% endif %}</p>
+                <div id="fares"></div>
+                <p class="hint">{% if LANGUAGE_CODE == "en" %}Eligibility is checked at the entrance. No documents need to be uploaded.{% else %}Verifichiamo le agevolazioni all’ingresso. Non devi caricare documenti.{% endif %}</p>
+            </div>
+            {% if not user.is_authenticated %}{% include "bookings/access.html" %}{% endif %}
+            <div id="review" hidden>
+                <h2>{% if LANGUAGE_CODE == "en" %}Review your booking{% else %}Controlla la prenotazione{% endif %}</h2>
+                <p>{% if LANGUAGE_CODE == "en" %}Booking holder{% else %}La prenotazione è intestata a{% endif %} {{ booking_data.visitor }}. {% if LANGUAGE_CODE == "en" %}You can also book for others.{% else %}Puoi prenotare anche per altre persone.{% endif %}</p>
+                <div class="review">
+                    <div class="line"><span>{% if LANGUAGE_CODE == "en" %}Admission{% else %}Ingresso{% endif %}</span><b>{% if LANGUAGE_CODE == "en" %}Reference or QR code{% else %}Codice o QR{% endif %}</b></div>
+                    <div class="line"><span>{% if LANGUAGE_CODE == "en" %}Payment{% else %}Pagamento{% endif %}</span><b>{% if LANGUAGE_CODE == "en" %}At the gallery{% else %}In galleria{% endif %}</b></div>
+                    <div class="line"><span>{% if LANGUAGE_CODE == "en" %}Changes until{% else %}Modifiche entro le{% endif %}</span><b id="deadline"></b></div>
+                </div>
+                <p class="hint">{% if LANGUAGE_CODE == "en" %}Changes and cancellations are allowed up to one hour before entry.{% else %}Modifiche e annullamenti sono consentiti fino a un’ora prima del turno.{% endif %}</p>
+                <a class="more" href="{% url 'plan_visit' %}#rules" target="_blank" rel="noopener">{% if LANGUAGE_CODE == "en" %}Read the visitor guidelines{% else %}Leggi il regolamento{% endif %} ↗</a>
+                <label class="accept"><input type="checkbox" id="accept">{% if LANGUAGE_CODE == "en" %}I accept the visitor guidelines and booking conditions.{% else %}Accetto il regolamento e le condizioni di prenotazione.{% endif %}</label>
+            </div>
+            <div class="actions">
+                <button class="back" id="back">← {% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
+                <button class="primary" id="continue"></button>
+            </div>
+        </div>
+        <aside>
+            <div id="summary"></div>
+            <div id="lineitems" aria-live="polite"></div>
+            <small class="note">{% if LANGUAGE_CODE == "en" %}No booking fee. Pay at the entrance.{% else %}Prenotazione gratuita. Paghi all’ingresso.{% endif %}</small>
+        </aside>
+    </div>
+    <div id="receipt" hidden>
+        <div class="receipt">
+            <div>
+                <span class="label">{% if LANGUAGE_CODE == "en" %}Booking confirmed{% else %}Prenotazione confermata{% endif %}</span>
+                <h2></h2>
+                <p>Galleria Respiro, Chiaia, {% if LANGUAGE_CODE == "en" %}Naples{% else %}Napoli{% endif %}</p>
+                <div id="details"></div>
+            </div>
+            <div class="stub">
+                <img alt="{% if LANGUAGE_CODE == "en" %}QR code{% else %}Codice QR{% endif %}">
+                <code></code>
+                <small class="note">{% if LANGUAGE_CODE == "en" %}Show this code at the entrance.{% else %}Mostra il codice all’ingresso.{% endif %}</small>
+            </div>
+        </div>
+        <div class="ticketFoot">
+            <a class="back" href="{% url 'visits' %}#items">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %}</a>
+            <a class="primary" id="pdf" download>{% if LANGUAGE_CODE == "en" %}Download PDF{% else %}Scarica PDF{% endif %} ↓</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

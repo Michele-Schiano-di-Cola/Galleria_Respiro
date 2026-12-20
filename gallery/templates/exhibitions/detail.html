@@ -61,7 +61,7 @@
                     <div><span>{% if LANGUAGE_CODE == "en" %}Full / Reduced{% else %}Intero / Ridotto{% endif %}</span><b>{{ show.full_price }} € / {{ show.reduced_price }} €</b></div>
                 </div>
                 {% if first_day %}
-                    <a class="btn action" href="{% url 'visits' %}?show={{ show.pk }}&amp;day={{ first_day|date:'Y-m-d' }}">{% if LANGUAGE_CODE == "en" %}Book a visit{% else %}Prenota la visita{% endif %} <span aria-hidden="true">→</span></a>
+                    <a class="btn action" href="{% url 'booking' %}?show={{ show.pk }}&amp;day={{ first_day|date:'Y-m-d' }}">{% if LANGUAGE_CODE == "en" %}Book a visit{% else %}Prenota la visita{% endif %} <span aria-hidden="true">→</span></a>
                     <small>{% if LANGUAGE_CODE == "en" %}Booking is free. Pay at the gallery.{% else %}Prenotazione gratuita. Paghi in galleria.{% endif %}</small>
                 {% else %}
                     <p>{% if LANGUAGE_CODE == "en" %}No time slots available online.{% else %}Nessun turno disponibile online.{% endif %}</p>
