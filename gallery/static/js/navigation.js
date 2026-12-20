@@ -1,3 +1,5 @@
+import { request } from "./api.js"
+
 const header = document.querySelector(".site-header")
 const toggle = header?.querySelector(".menu-toggle")
 const menu = header?.querySelector(".site-menu")
@@ -26,4 +28,26 @@ if (toggle && menu) {
         }
     })
     window.matchMedia("(max-width: 1120px)").addEventListener("change", close)
+}
+
+const account = document.getElementById("staff-account")
+if (account) {
+    const logout = account.querySelector("[data-logout]")
+    const error = account.querySelector('[role="alert"]')
+    account.addEventListener("close", () => {
+        error.hidden = true
+        if (menu?.querySelector('[data-dialog="staff-account"]') && toggle.offsetWidth) toggle.focus()
+    })
+    logout.onclick = async () => {
+        logout.disabled = true
+        error.hidden = true
+        try {
+            await request(logout.dataset.logout, { method: "POST", data: {} })
+            location.replace(logout.dataset.login)
+        } catch (failure) {
+            if (failure.status === 401) location.replace(logout.dataset.login)
+            else error.hidden = false
+            logout.disabled = false
+        }
+    }
 }

@@ -25,6 +25,7 @@
         {% block content %}{% endblock %}
     </main>
     {% block footer %}{% include "components/footer.html" %}{% endblock %}
+    {% if user.is_staff %}{% include "components/staff_account.html" %}{% endif %}
     {% block dialogs %}{% endblock %}
 </body>
 </html>

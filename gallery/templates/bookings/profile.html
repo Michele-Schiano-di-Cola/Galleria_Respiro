@@ -24,7 +24,7 @@
             <small id="unread" {% if not unread %}hidden{% endif %}>{{ unread }}</small>
         </a>
         <a href="?tab=settings" {% if tab == "settings" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Profile{% else %}Profilo{% endif %}</a>
-        <button class="leave" data-url="{% url 'accounts:logout' %}">
+        <button class="leave btn danger" data-url="{% url 'accounts:logout' %}">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></svg>
             {% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}
         </button>

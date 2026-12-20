@@ -27,7 +27,7 @@
 }
 .site-header a { color: inherit; text-decoration: none; min-height: 44px; }
 .site-menu { gap: clamp(18px, 2vw, 44px); }
-.site-menu a:hover, .account-link:hover, .public-link:hover { text-decoration: underline; text-underline-offset: 6px; }
+.site-menu a:hover, .account-link:hover, .site-header .role:hover, .public-link:hover { text-decoration: underline; text-underline-offset: 6px; }
 .tools { gap: 24px; }
 .languages { gap: 4px; font-size: 14px; }
 .languages button { padding: 0 4px; opacity: .76; }
@@ -130,6 +130,22 @@
 @media (max-width: 380px) {
     .brand { width: 100px; }
     .site-header .book { font-size: 13px; padding-inline: 8px; }
+}
+#staff-account {
+    width: min(92vw, 328px);
+    padding: 24px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#staff-name { font-size: 25px; text-wrap: balance; }
+#staff-account p { margin: 6px 0 20px; color: var(--blue); }
+#staff-account strong { font-weight: 550; }
+#staff-account .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#staff-account .btn { min-height: 44px; padding: 8px; }
+@media (min-width: 761px) and (max-width: 960px) {
+    .site-header:has(.dashboard-link) .tools { gap: 10px; }
+    .site-header .dashboard-link { padding-inline: 12px; }
+    .site-header .dashboard-link svg { display: none; }
 }
 @media print {
     .site-header, .site-footer, .staff-footer { display: none; }

@@ -33,10 +33,12 @@
                 {% if not user.is_superuser %}{% include "dashboard/lock.html" %}{% endif %}
                 {% if LANGUAGE_CODE == "en" %}Financial analysis{% else %}Analisi economica{% endif %}
             </a>
-            <a class="management-link" href="{% url 'manage_exhibitions' %}">{% if LANGUAGE_CODE == "en" %}Manage exhibitions{% else %}Gestione mostre{% endif %}<span aria-hidden="true">→</span></a>
-            <a class="booking-link" href="{% url 'manage_bookings' %}">{% if LANGUAGE_CODE == "en" %}Bookings{% else %}Prenotazioni{% endif %}<span aria-hidden="true">→</span></a>
-            <a class="reception-link" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}<span aria-hidden="true">→</span></a>
-            <a class="users-link" href="{% url 'accounts:management' %}">{% if LANGUAGE_CODE == "en" %}Users{% else %}Utenti{% endif %}<span aria-hidden="true">→</span></a>
+            <div class="dash-actions">
+                <a class="btn management-link" href="{% url 'manage_exhibitions' %}">{% if LANGUAGE_CODE == "en" %}Manage exhibitions{% else %}Gestione mostre{% endif %}<span aria-hidden="true">→</span></a>
+                <a class="btn booking-link" href="{% url 'manage_bookings' %}">{% if LANGUAGE_CODE == "en" %}Bookings{% else %}Prenotazioni{% endif %}<span aria-hidden="true">→</span></a>
+                <a class="btn reception-link" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}<span aria-hidden="true">→</span></a>
+                <a class="btn users-link" href="{% url 'accounts:management' %}">{% if LANGUAGE_CODE == "en" %}Users{% else %}Utenti{% endif %}<span aria-hidden="true">→</span></a>
+            </div>
         </nav>
         <div class="alert error" role="alert" id="dashboard-error" hidden></div>
     {% endif %}

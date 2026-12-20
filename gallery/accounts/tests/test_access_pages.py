@@ -23,6 +23,23 @@ class AccessPageTests(TestCase):
                     self.assertContains(response, 'name="csrfmiddlewaretoken"')
                     self.assertIn("no-store", response.headers["Cache-Control"])
 
+    def test_public_header_separates_staff_account_from_dashboard(self):
+        for head, role in ((False, "Admin"), (True, "Head Admin")):
+            user = User.objects.create_user(f"staff{int(head)}@example.test", is_staff=True, is_superuser=head,
+                                            first_name="Ada", last_name="Rossi")
+            self.client.force_login(user)
+            for language, logout in (("it", "Esci"), ("en", "Sign out")):
+                with self.subTest(role=role, language=language):
+                    self.client.cookies["django_language"] = language
+                    page = self.client.get("/")
+                    self.assertContains(page, 'id="staff-account"', count=1)
+                    self.assertContains(page, 'data-dialog="staff-account"', count=2)
+                    self.assertContains(page, 'class="book dashboard-link" href="/dashboard/"')
+                    self.assertContains(page, "Ada Rossi")
+                    self.assertContains(page, f"<strong>{role}</strong>")
+                    self.assertContains(page, f">{logout}</button>")
+                    self.assertNotContains(page, 'class="book" href="/book/"')
+
     def test_authenticated_redirects(self):
         for role, destination in (
             ({}, "visits"),

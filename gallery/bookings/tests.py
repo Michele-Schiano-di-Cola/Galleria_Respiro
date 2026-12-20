@@ -317,7 +317,12 @@ class BookingTests(TestCase):
 
     def test_documents_and_cancellation(self):
         row = self.create()
-        self.assertTrue(self.client.get(row["pdf"]).content.startswith(b"%PDF"))
+        for language in ("it", "en"):
+            self.client.cookies["django_language"] = language
+            document = self.client.get(row["pdf"]).content
+            self.assertTrue(document.startswith(b"%PDF"))
+            self.assertIn(b"DMSans", document)
+            self.assertNotIn(b"Times-Roman", document)
         self.assertTrue(self.client.get(row["qr"]).content.startswith(b"\x89PNG"))
         self.clock.return_value = self.start - timedelta(hours=1)
         self.assertEqual(self.send(self.detail, {}, method="delete")["state"], "cancelled_by_visitor")

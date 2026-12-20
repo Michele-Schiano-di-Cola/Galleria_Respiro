@@ -24,10 +24,14 @@
         <div class="tools">
             {% include "components/language.html" %}
             {% if staff %}
-                <span class="role">{% include "components/icon.html" with name="user" %}{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+                <button class="role" type="button" data-dialog="staff-account" aria-haspopup="dialog">{% include "components/icon.html" with name="user" %}{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</button>
             {% else %}
                 {% include "components/account_link.html" %}
-                <a class="book" href="{% url 'booking' %}">{% if LANGUAGE_CODE == "en" %}Book{% else %}Prenota{% endif %} {% include "components/icon.html" with name="external" %}</a>
+                {% if user.is_staff %}
+                    <a class="book dashboard-link" href="{% url 'dashboard:overview' %}">Dashboard {% include "components/icon.html" with name="external" %}</a>
+                {% else %}
+                    <a class="book" href="{% url 'booking' %}">{% if LANGUAGE_CODE == "en" %}Book{% else %}Prenota{% endif %} {% include "components/icon.html" with name="external" %}</a>
+                {% endif %}
             {% endif %}
         </div>
     </nav>

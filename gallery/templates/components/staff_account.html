@@ -1,0 +1,9 @@
+<dialog class="modal" id="staff-account" aria-labelledby="staff-name">
+    <h2 id="staff-name">{{ user.get_full_name|default:user.email }}</h2>
+    <p><strong>{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</strong></p>
+    <div class="alert error" role="alert" hidden>{% if LANGUAGE_CODE == "en" %}Could not sign out. Please try again.{% else %}Impossibile uscire. Riprova.{% endif %}</div>
+    <form method="dialog" class="actions">
+        <button class="btn outline" autofocus>{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}</button>
+        <button type="button" class="btn" data-logout="{% url 'accounts:logout' %}" data-login="{% url 'accounts:sign_in' %}">{% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}</button>
+    </form>
+</dialog>

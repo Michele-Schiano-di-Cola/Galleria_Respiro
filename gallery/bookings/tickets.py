@@ -1,13 +1,19 @@
+import re
 from io import BytesIO
+from xml.etree import ElementTree
 
 import qrcode
+from django.conf import settings
 from django.utils import timezone
+from reportlab.graphics import renderPDF
+from reportlab.graphics.shapes import Drawing, Group
+from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A5
-from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.lib.utils import ImageReader, simpleSplit
+from reportlab.pdfbase.pdfmetrics import getRegisteredFontNames, registerFont, stringWidth
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.utils import simpleSplit
 
 COLORS = {
     "blue": ("Blu", "#2B64C5"), "yellow": ("Giallo", "#F8CC37"),
@@ -42,12 +48,44 @@ def qr_png(booking):
     return output.getvalue()
 
 
+def draw_logo(pdf, x, top):
+    logo = ElementTree.parse(settings.BASE_DIR / "static/images/logo-white.svg").getroot()
+    drawing = Drawing(373, 137)
+    drawing.translate(5, 131)
+    drawing.scale(1, -1)
+    for layer in logo:
+        group = Group()
+        transform = layer.get("transform")
+        if transform:
+            dx, dy, sx, sy = map(float, re.findall(r"-?\d+(?:\.\d+)?", transform))
+            group.translate(dx, dy)
+            group.scale(sx, sy)
+        for path in layer:
+            shape = SvgPath(path.get("d"), strokeColor=None, fillColor=HexColor(logo.get("fill")))
+            offset = path.get("transform")
+            if offset:
+                shape = Group(shape)
+                shape.translate(*map(float, offset[10:-1].split()))
+            group.add(shape)
+        drawing.add(group)
+    pdf.saveState()
+    pdf.translate(x, top - 137 * 0.32)
+    pdf.scale(0.32, 0.32)
+    renderPDF.draw(drawing, pdf, 0, 0)
+    pdf.restoreState()
+
+
 def ticket_pdf(booking, language):
     output = BytesIO()
-    pdf = Canvas(output, pagesize=A5)
+    font = "DMSans"
+    if font not in getRegisteredFontNames():
+        registerFont(TTFont(font, str(settings.BASE_DIR / "static/fonts/DMSans.ttf")))
+    pdf = Canvas(output, pagesize=A5, initialFontName=font)
     pdf.setTitle("Galleria Respiro")
     width, height = A5
-    ink, green, muted = "#173B37", "#116A56", "#425D57"
+    blue, ink, muted = "#1034A6", "#171C2B", "#505D74"
+    white = "#FFFFFF"
+    left, right = 26, width - 26
     slot = booking.slot
     start, end, limit = [timezone.localtime(value) for value in (slot.starts_at, slot.ends_at, slot.exit_by)]
 
@@ -58,72 +96,90 @@ def ticket_pdf(booking, language):
         value = f"{amount / 100:.2f}"
         return value.replace(".", ",") + " €" if language == "it" else "€" + value
 
-    def text(x, y, value, size=11, face="Helvetica", color=ink, right=False):
+    def text(x, y, value, size=11, color=ink, *, strong=False, align_right=False):
+        if align_right:
+            x -= stringWidth(value, font, size)
+        pdf.saveState()
         pdf.setFillColor(HexColor(color))
-        pdf.setFont(face, size)
-        draw = pdf.drawRightString if right else pdf.drawString
-        draw(x, height - y, str(value))
+        label = pdf.beginText(x, height - y)
+        label.setFont(font, size)
+        if strong:
+            pdf.setStrokeColor(HexColor(color))
+            pdf.setLineWidth(size * 0.026)
+            label.setTextRenderMode(2)
+        label.textOut(value)
+        pdf.drawText(label)
+        pdf.restoreState()
 
     def line(y):
-        pdf.setStrokeColor(HexColor("#CAD9D2"))
-        pdf.line(26, height - y, width - 26, height - y)
+        pdf.setStrokeColor(HexColor("#D5DCE9"))
+        pdf.setLineWidth(0.7)
+        pdf.line(left, height - y, right, height - y)
 
-    pdf.setFillColor(HexColor("#FBFAF4"))
-    pdf.rect(0, 0, width, height, fill=1, stroke=0)
-    pdf.setFillColor(HexColor(ink))
-    pdf.rect(0, height - 69, width, 69, stroke=0, fill=1)
-    text(26, 34, "Galleria Respiro", 23, "Times-Roman", "#FFFFFF")
-    text(26, 51, tr("Spazio alle opere. Tempo allo sguardo.", "Space for art. Time to look."), 10, "Times-Italic", "#DBE9DC")
-    text(width - 26, 34, tr("NAPOLI", "NAPLES"), 10, "Helvetica-Bold", "#FFFFFF", True)
-    text(26, 93, tr("PRENOTAZIONE", "RESERVATION"), 9, "Helvetica-Bold", green)
+    pdf.setFillColor(HexColor(blue))
+    pdf.rect(0, height - 76, width, 76, stroke=0, fill=1)
+    draw_logo(pdf, left - 2, height - 16)
+    text(right, 32, tr("NAPOLI", "NAPLES"), 10, white, strong=True, align_right=True)
+    text(right, 51, tr("Spazio alle opere. Tempo allo sguardo.", "Space for art. Time to look."), 10, white, align_right=True)
+    text(left, 101, tr("PRENOTAZIONE", "RESERVATION"), 9, blue, strong=True)
     title = title_for(booking, language)
-    size = 21
-    while size > 9 and (len(simpleSplit(title, "Times-Roman", size, width - 52)) > 2
-                        or any(stringWidth(word, "Times-Roman", size) > width - 52 for word in title.split())):
+    size = 23
+    while size > 10 and (len(simpleSplit(title, font, size, right - left)) > 2
+                         or any(stringWidth(word, font, size) > right - left for word in title.split())):
         size -= 1
-    lines = simpleSplit(title, "Times-Roman", size, width - 52)
+    lines = simpleSplit(title, font, size, right - left)
     for index, value in enumerate(lines[:2]):
         if index == 1 and len(lines) > 2:
-            value += "..."
-        while stringWidth(value, "Times-Roman", size) > width - 52:
-            value = value[:-4] + "..."
-        text(26, 119 + index * 23, value, size, "Times-Roman")
-    line(154)
-    text(26, 177, tr("DATA DELLA VISITA", "VISIT DATE"), 9, "Helvetica-Bold", muted)
-    text(26, 198, start.strftime("%d/%m/%Y"), 16, "Helvetica-Bold")
-    text(222, 177, tr("TURNO", "TIME SLOT"), 9, "Helvetica-Bold", muted)
-    text(222, 198, f"{start:%H:%M} - {end:%H:%M}", 16, "Helvetica-Bold")
-    text(26, 226, tr("BRACCIALETTO", "WRISTBAND"), 9, "Helvetica-Bold", muted)
+            value += "…"
+        while stringWidth(value, font, size) > right - left:
+            value = value[:-2] + "…"
+        text(left, 129 + index * 25, value, size, blue)
+
+    line(168)
+    text(left, 188, tr("DATA DELLA VISITA", "VISIT DATE"), 9, muted, strong=True)
+    text(left, 209, start.strftime("%d/%m/%Y"), 16, strong=True)
+    text(222, 188, tr("TURNO", "TIME SLOT"), 9, muted, strong=True)
+    text(222, 209, f"{start:%H:%M} – {end:%H:%M}", 16, strong=True)
+    text(left, 233, tr("BRACCIALETTO", "WRISTBAND"), 9, muted, strong=True)
     pdf.setFillColor(HexColor(COLORS[slot.wristband_color][1]))
-    pdf.circle(33, height - 241, 6, stroke=1, fill=1)
-    text(47, 246, wristband(slot, language), 13, "Helvetica-Bold")
-    text(222, 226, tr("USCITA ENTRO", "LEAVE BY"), 9, "Helvetica-Bold", muted)
-    text(222, 246, limit.strftime("%H:%M"), 15, "Helvetica-Bold")
-    line(262)
-    text(26, 284, tr("BIGLIETTI", "TICKETS"), 9, "Helvetica-Bold", muted)
-    text(width - 26, 284, str(booking.party_size), 11, "Helvetica-Bold", right=True)
-    for i, (label, count, rate) in enumerate([
+    pdf.circle(33, height - 248, 6, stroke=1, fill=1)
+    text(47, 253, wristband(slot, language), 13, strong=True)
+    text(222, 233, tr("USCITA ENTRO", "LEAVE BY"), 9, muted, strong=True)
+    text(222, 253, limit.strftime("%H:%M"), 15, strong=True)
+    line(269)
+    text(left, 289, tr("BIGLIETTI", "TICKETS"), 9, muted, strong=True)
+    text(right, 289, str(booking.party_size), 11, strong=True, align_right=True)
+    row_y = 309
+    for label, count, rate in (
         (tr("Intero", "Full"), booking.full_count, booking.unit_price_cents),
         (tr("Ridotto", "Reduced"), booking.reduced_count, booking.reduced_price_cents),
         (tr("Gratuito", "Free"), booking.free_count, 0),
-    ]):
-        text(26, 305 + i * 18, f"{count}  x  {label}")
-        text(width - 26, 305 + i * 18, money(count * rate), right=True)
-    line(354)
-    text(26, 377, tr("Totale da pagare in galleria", "Total payable at the gallery"), 12, "Helvetica-Bold")
-    text(width - 26, 377, money(booking.total_cents), 16, "Helvetica-Bold", green, True)
-    pdf.drawImage(ImageReader(BytesIO(qr_png(booking))), 25, height - 526, 131, 131)
-    text(173, 419, tr("ALL'INGRESSO", "AT THE ENTRANCE"), 9, "Helvetica-Bold", green)
+    ):
+        if count <= 0:
+            continue
+        text(left, row_y, f"{count}  ×  {label}")
+        text(right, row_y, money(count * rate), align_right=True)
+        row_y += 18
+    total_y = row_y + 34
+    pdf.setFillColor(HexColor(blue))
+    pdf.rect(left, height - total_y, right - left, 38, stroke=0, fill=1)
+    total = tr("Totale da pagare in galleria", "Total payable at the gallery")
+    if booking.payment_verified_at:
+        total = tr("Totale verificato in galleria", "Total verified at the gallery")
+    text(left + 12, total_y - 15, total, 12, white, strong=True)
+    text(right - 12, total_y - 14, money(booking.total_cents), 16, white, strong=True, align_right=True)
+    pdf.drawImage(ImageReader(BytesIO(qr_png(booking))), 13, height - 534, 127, 127)
+    text(157, 432, tr("ALL’INGRESSO", "AT THE ENTRANCE"), 9, blue, strong=True)
     instructions = tr(
         "Mostra il codice al personale. Per riduzioni e gratuità presenta i documenti richiesti. Conserva il codice per l’uscita.",
         "Show this code to staff. Bring proof of eligibility for reduced or free tickets. Keep the code for check-out.",
     )
-    for i, row in enumerate(simpleSplit(instructions, "Helvetica", 11, width - 200)):
-        text(173, 441 + 15 * i, row)
-    line(540)
-    text(26, 562, tr("CODICE", "CODE"), 9, "Helvetica-Bold", muted)
-    text(width - 26, 562, str(booking.booking_code), 10, "Courier", ink, True)
-    text(26, 580, tr("La prenotazione non costituisce ricevuta di pagamento.", "This reservation is not a payment receipt."), 9, color=muted)
+    for i, row in enumerate(simpleSplit(instructions, font, 11, right - 157)):
+        text(157, 454 + 15 * i, row)
+    line(544)
+    text(left, 563, tr("CODICE", "CODE"), 9, blue, strong=True)
+    text(right, 563, str(booking.booking_code), 10, align_right=True)
+    text(left, 582, tr("La prenotazione non costituisce ricevuta di pagamento.", "This reservation is not a payment receipt."), 9, muted)
     pdf.showPage()
     pdf.save()
     return output.getvalue()

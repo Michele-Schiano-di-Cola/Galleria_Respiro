@@ -9,9 +9,9 @@
 .welcome { margin: 20px 0 32px }
 .welcome a { flex-shrink: 0 }
 .tabs { border-bottom: 1px solid var(--line); margin-bottom: clamp(32px,3.6vw,66px); color: var(--dim); gap: clamp(18px,3.2vw,62px) }
-.tabs :is(button,a) { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; min-height: 60px; border-bottom: 3px solid transparent; margin-bottom: -1px }
-.tabs :is(button,a):hover,.tabs :is(button,a)[aria-current] { color: var(--blue); border-color: currentColor }
-.tabs .leave { margin-left: auto }
+.tabs a { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; min-height: 60px; border-bottom: 3px solid transparent; margin-bottom: -1px }
+.tabs a:hover,.tabs a[aria-current] { color: var(--blue); border-color: currentColor }
+.tabs .leave { margin-left: auto; min-height: 44px; padding: 8px 18px; gap: 8px; white-space: nowrap }
 .tabs small { background: var(--blue); color: white; min-width: 21px; padding: 2px 6px; border-radius: 20px }
 .solid,.outlined { display: inline-flex; align-items: center; text-decoration: none; background: var(--blue); color: white; justify-content: center; min-height: 50px; padding: 0 24px; gap: 16px; border: 1px solid var(--blue); font-weight: 600 }
 .solid:hover { background: #092785 }
@@ -49,7 +49,6 @@
 .person+.person,.notice+.notice { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 36px }
 .notice .label { display: block; color: var(--blue); margin-bottom: 12px }
 .notice .options { gap: 30px }
-#account .leave { color: var(--blue) }
 .leave svg { width: 18px }
 @media(max-width:980px) { .visit { grid-template-columns: 38% 1fr; gap: 30px }
 .solid,.outlined { padding-inline: 16px; gap: 10px }
@@ -61,15 +60,15 @@
 @media(max-width:800px) { .visit,.person { grid-template-columns: 100%; gap: 20px }
 .visit img { min-height: 0; aspect-ratio: 1.85; max-height: 340px }
 .tabs { gap: 17px; font-size: 15px }
-.tabs :is(button,a) { min-height: 50px }
+.tabs a { min-height: 50px }
 .welcome { margin: 10px 0 20px }
 .welcome h1 { font-size: 40px!important }
 #account { padding-bottom: 44px }
 .person { gap: 8px }
 }
 @media(max-width:620px) { .tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 14px; margin-bottom: 26px }
-.tabs .leave { position: absolute; top: 106px; right: var(--edge); min-height: 44px }
-.tabs :is(button,a) { justify-content: center; gap: 6px }
+.tabs .leave { position: absolute; top: 106px; right: var(--edge); padding-inline: 12px }
+.tabs a { justify-content: center; gap: 6px }
 .welcome { align-items: flex-start; flex-direction: column; gap: 12px }
 .welcome a { min-height: 44px; padding: 0; background: white; color: var(--blue); border: 0 }
 .welcome a:hover { color: #061b62 }
@@ -88,7 +87,6 @@
 }
 @media(max-width:380px) { .visit .options .solid { flex-basis: 100% }
 .tabs { font-size: 14px }
-.leave svg { display: none }
 #account .trail a,#account .trail span { display: none }
 }
 #account .alert.error { color: var(--red); background: #fff0f2 }
@@ -99,8 +97,6 @@
 #account .notice .fine { margin: 0 }
 #account .visit>div,#account .person>*,#account label { min-width: 0 }
 #account .visit img { align-self: center }
-#account .tabs .leave { gap: 7px }
-#account .tabs .leave:hover { border-color: currentColor }
 #account .trail { min-height: 24px }
 #account .state .icon { height: 18px }
 #account .options .more { min-height: 44px }
