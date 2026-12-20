@@ -120,12 +120,16 @@ def cancel(actor, code, reason=""):
 
 
 @transaction.atomic
-def record_movement(actor, code, direction, people, payment_verified=False, payment_method=None):
+def record_movement(actor, code, direction, people, payment_verified=False, payment_method=None, *, expected=None):
     require_staff(actor)
     if type(people) is not int or not 1 <= people <= 5:
         raise ValidationError("invalid_people")
     booking = queries.bookings().get(booking_code=code)
     now = timezone.now()
+    if expected is not None:
+        snapshot = {key: getattr(booking, key) for key in ("entered", "exited", "slot_id", *COUNT_FIELDS)}
+        if expected != snapshot:
+            raise ValidationError("booking_changed")
     if direction == Movement.Direction.ENTRY:
         if booking.cancelled_at or not booking.slot.active or booking.slot.exhibition.status != Exhibition.Status.PUBLISHED:
             raise ValidationError("booking_locked")

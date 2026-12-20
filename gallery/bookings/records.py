@@ -2,6 +2,8 @@ import json
 from datetime import date
 
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db.models import F, Q
 from django.http import HttpResponse, JsonResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -9,7 +11,9 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.cache import never_cache
 
+from dashboard.queries import live
 from exhibitions.models import TimeSlot
+from exhibitions.queries import active_slots
 
 from . import queries, services, tickets
 from .models import Booking
@@ -38,9 +42,10 @@ def details(row, language, now, staff):
     }
     if staff:
         data.update(
+            color=tickets.COLORS[slot.wristband_color][1],
             overdue_minutes=max(0, int((now - slot.exit_by).total_seconds() // 60)) if state == "overdue" else 0,
             name=row.user.get_full_name() if row.user_id else row.guest_name,
-            walk_in=bool(row.guest_name), payment_verified=bool(row.payment_verified_at),
+            payment_method=row.payment_method, walk_in=bool(row.guest_name), payment_verified=bool(row.payment_verified_at),
             can_enter=not row.cancelled_at and slot.active and slot.exhibition.status == "published" and slot.starts_at <= now < slot.ends_at and row.entered < row.party_size,
         )
     if not data["history"]:
@@ -80,7 +85,7 @@ class BookingView(View):
             return JsonResponse({"error": "not_found"}, status=404)
         except ValidationError as error:
             code = error.messages[0]
-            status = 409 if code in ("already_booked", "insufficient_capacity", "gallery_full", "price_changed") else 400
+            status = 409 if code in ("already_booked", "insufficient_capacity", "gallery_full", "price_changed", "booking_changed") else 400
             return JsonResponse({"error": code}, status=status)
 
     def rows(self, request):
@@ -106,6 +111,17 @@ class Collection(BookingView):
         else:
             rows = self.rows(request).order_by("-slot__starts_at")
         now = timezone.now()
+        if self.staff and "page" in request.GET:
+            rows = queries.filter_state(rows, request.GET.get("state"), now)
+            page = Paginator(rows.order_by("slot__starts_at", "pk"), 8).get_page(request.GET["page"])
+            items = []
+            for row in page:
+                data = details(row, request.LANGUAGE_CODE, now, True)
+                items.append({key: data[key] for key in (
+                    "booking_code", "title", "name", "state", "starts_at", "ends_at", "party_size", "walk_in",
+                )})
+            return JsonResponse({"bookings": items, "page": page.number, "pages": page.paginator.num_pages,
+                                 "count": page.paginator.count})
         items = [details(row, request.LANGUAGE_CODE, now, self.staff) for row in rows]
         return JsonResponse({"bookings": items})
 
@@ -162,14 +178,55 @@ class Document(View):
         return response
 
 
+class Reception(BookingView):
+    staff = True
+
+    def get(self, request):
+        language = request.LANGUAGE_CODE
+        summary = live(language)
+        now = summary["timestamp"]
+        slots = Q(starts_at__date=now.date())
+        scope = Q(slot__starts_at__date=now.date()) | Q(entered__gt=F("exited"))
+        if request.GET.get("slot"):
+            try:
+                selected = int(request.GET["slot"])
+                if not 0 < selected < 2**63:
+                    raise ValueError
+            except ValueError:
+                raise ValidationError("invalid_filter") from None
+            slots |= Q(pk=selected)
+            scope |= Q(slot_id=selected)
+        rows = self.rows(request).filter(scope).order_by("slot__starts_at", "pk")
+        bookings = [details(row, language, now, True) for row in rows]
+        turns = {row["slot_id"]: {key: row[key] for key in ("starts_at", "ends_at", "wristband")}
+                 for row in bookings}
+        current = None
+        for slot in active_slots().filter(slots, exhibition__status="published").select_related("exhibition"):
+            turns[slot.pk] = {
+                "starts_at": timezone.localtime(slot.starts_at), "ends_at": timezone.localtime(slot.ends_at),
+                "wristband": tickets.wristband(slot, language),
+            }
+            if slot.starts_at <= now < slot.ends_at:
+                current = {
+                    "slot_id": slot.pk, "available": slot.capacity - slot.occupied,
+                    "price_cents": slot.exhibition.price_cents,
+                    "reduced_price_cents": slot.exhibition.reduced_price_cents,
+                    **turns[slot.pk],
+                }
+        return JsonResponse({
+            "summary": summary, "current": current, "bookings": bookings,
+            "slots": [{"id": key, **value} for key, value in turns.items()],
+        })
+
+
 class Movements(BookingView):
     staff = True
 
     def post(self, request, code):
-        data = body(request, ("direction", "people", "payment_verified", "payment_method"))
+        data = body(request, ("direction", "people", "payment_verified", "payment_method", "expected"))
         services.record_movement(
             request.user, code, data.get("direction"), data.get("people"), data.get("payment_verified"),
-            data.get("payment_method"),
+            data.get("payment_method"), expected=data.get("expected"),
         )
         return self.result(request, code)
 

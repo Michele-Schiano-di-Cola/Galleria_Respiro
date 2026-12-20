@@ -85,7 +85,8 @@ def exhibition_data(show, language, staff=False, detail=False, group_size=1, day
         ]
         if staff:
             for row, slot in zip(data["slots"], slots):
-                row.update(reserved=slot.occupied, started=slot.starts_at <= now, color=COLORS[slot.wristband_color][1])
+                row.update(reserved=slot.occupied, started=slot.starts_at <= now, ended=slot.ends_at <= now,
+                           color=COLORS[slot.wristband_color][1])
         data["ticket_types"] = [
             {"type": "full", "min_age": 26, "price_cents": show.price_cents},
             {"type": "reduced", "min_age": 18, "max_age": 25, "price_cents": show.reduced_price_cents},

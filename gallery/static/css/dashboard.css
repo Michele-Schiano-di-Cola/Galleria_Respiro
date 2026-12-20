@@ -8,10 +8,19 @@
     gap: 12px;
 }
 .dash-heading, .row-title, .plot-meta { justify-content: space-between; flex-wrap: wrap; }
-.dash-tabs { margin: 20px 0 36px; border-bottom: 1px solid var(--line); gap: 42px; }
+.dash-tabs { margin: 20px 0 36px; border-bottom: 1px solid var(--line); gap: clamp(16px, 2vw, 42px); }
 .dash-tabs a { text-decoration: none; color: var(--muted); padding-block: 16px; border-bottom: 3px solid transparent; }
 .dash-tabs a:hover, .dash-tabs a[aria-current] { color: var(--blue); border-color: var(--blue); }
 .dash-tabs .management-link { margin-left: auto; color: var(--blue); }
+.dash-tabs .booking-link, .dash-tabs .reception-link { color: var(--blue); }
+@media (max-width: 1120px) {
+    .dash-tabs { gap: 16px; }
+    .dash-tabs a > span { display: none; }
+}
+@media (max-width: 930px) {
+    .dash-tabs { flex-wrap: wrap; }
+    .dash-tabs .management-link { margin-left: 0; }
+}
 .mobile-role { display: none; }
 .refresh-tools { gap: 22px; }
 .refresh-tools span, .row-title > span, .note, .plot-meta, #values summary {

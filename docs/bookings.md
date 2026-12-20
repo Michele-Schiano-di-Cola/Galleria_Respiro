@@ -2,6 +2,16 @@
 
 Il percorso [Visite e prenotazioni](http://127.0.0.1:8000/visits/) usa il catalogo delle mostre e le sessioni Django. Per le richieste di scrittura servono il cookie e il [token CSRF](accounts.md). Inviare i corpi come oggetti JSON.
 
+## Gestione amministrativa
+
+La pagina [Prenotazioni](http://127.0.0.1:8000/dashboard/bookings/) è riservata ad Admin e Head Admin. All’apertura mostra le prenotazioni confermate in ordine di visita. Si può cercare per nominativo, codice completo o prefisso del codice e filtrare per mostra, data, turno e stato. «Azzera filtri» comprende anche le visite concluse, le assenze e gli annullamenti.
+
+GET `/api/staff/bookings/?page=1&state=confirmed` restituisce otto righe per pagina, il numero di pagina, il totale dei risultati e delle pagine. I filtri aggiuntivi sono `q`, `exhibition`, `date` e `slot`. Senza `page` resta disponibile l’elenco completo per l’accoglienza.
+
+Aprendo una prenotazione si consultano i dettagli del gruppo, i biglietti, il braccialetto e il limite di uscita. QR e PDF sono disponibili per le prenotazioni attive. Il personale può creare una prenotazione senza account visitatore tramite «Crea prenotazione visitatore». La registrazione di un ingresso rimane un’operazione separata.
+
+In modifica, il turno corrente include nel calcolo dei posti disponibili il gruppo già prenotato. Le modifiche mantengono le tariffe originarie. Il server ricontrolla i posti alla conferma. La modifica e l’annullamento richiedono una motivazione e generano un avviso per le prenotazioni associate a un account.
+
 ## Visitatore
 
 Le disponibilità sono pubbliche. L’ospite può scegliere mostra, data, turno e composizione del gruppo prima di registrarsi o accedere. Il browser conserva temporaneamente gli identificativi della scelta e le quantità durante l’accesso. Alla conferma il server ricalcola disponibilità e tariffe in una transazione. Una selezione provvisoria non blocca posti.
@@ -54,6 +64,14 @@ Al primo ingresso l’addetto verifica il pagamento e le agevolazioni dell’int
 L’ingresso è consentito dall’inizio del turno fino alla sua fine esclusa. La permanenza aggiuntiva estende il termine di uscita. Il sistema impedisce di riutilizzare i biglietti già consumati, superare i posti del gruppo o registrare più uscite che ingressi. L’uscita può essere registrata anche dopo il termine. Chi rimane oltre l’orario continua a occupare un posto fino alla registrazione dell’uscita.
 
 La risposta del riepilogo distingue visitatori presenti, permanenze aggiuntive, ritardi, persone entrate oggi, prenotazioni che hanno registrato un ingresso oggi e gruppi senza alcun ingresso a turno concluso. Le presenze dipendono dalla registrazione dei movimenti da parte del personale. Non è previsto il rilevamento automatico delle persone in sala.
+
+## Accoglienza
+
+Da Dashboard → Accoglienza, Admin e Head Admin accedono a `/visits/`. La stessa URL mostra al visitatore il proprio profilo. La richiesta `GET /api/staff/reception/` restituisce le presenze, la disponibilità del turno in corso e le prenotazioni della giornata, comprese le persone ancora presenti dai giorni precedenti. Il parametro `slot` include anche il turno aperto dalla dashboard. Gli orari seguono il fuso Europe/Rome.
+
+La ricerca accetta un nominativo, le prime cifre del codice oppure il codice completo contenuto nel QR, incollato o acquisito tramite un lettore che funziona da tastiera. Il codice completo permette la consultazione anche fuori giornata. La prenotazione in sede per il turno corrente mantiene separata la registrazione dell’ingresso. In assenza di un turno disponibile il pulsante apre la procedura di prenotazione con scelta della data.
+
+Al primo ingresso l’addetto verifica le agevolazioni e il pagamento dell’intero gruppo. Nei successivi ingressi parziali la verifica resta valida. La conferma invia a `POST /api/staff/bookings/<uuid>/movements/` anche i valori visualizzati di turno, quantità di biglietti, ingressi e uscite nel campo `expected`. Se nel frattempo sono cambiati, il server restituisce 409 e l’interfaccia ricarica i dati. Il conteggio delle presenze diminuisce solo registrando le uscite, anche oltre l’orario previsto.
 
 ## Collaudo
 

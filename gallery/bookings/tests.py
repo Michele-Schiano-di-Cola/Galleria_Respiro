@@ -80,6 +80,125 @@ class BookingTests(TestCase):
             "people": people, "direction": direction, "payment_verified": payment, "payment_method": "card",
         }, status)
 
+    def test_reception_is_private_and_localized(self):
+        path = "/api/staff/reception/"
+        self.assertEqual(Client().get(path).status_code, 401)
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.create(full_count=3)
+        self.client.force_login(self.admin)
+        self.client.cookies["django_language"] = "en"
+        self.assertContains(self.client.get("/visits/"), "Create visitor booking")
+        self.assertEqual(self.client.get(path, {"slot": "-1"}).status_code, 400)
+        self.assertIsNone(self.client.get(path).json()["current"])
+        self.clock.return_value = self.start
+        data = self.client.get(path).json()
+        self.assertEqual(data["summary"]["current"], "The sea")
+        self.assertEqual(data["current"]["available"], 27)
+        self.assertEqual(data["current"]["price_cents"], 1500)
+        self.assertTrue(data["bookings"][0]["can_enter"])
+        self.assertEqual(len(data["slots"]), 2)
+
+    def test_reception_keeps_overdue_visitors_until_exit(self):
+        path = "/api/staff/reception/"
+        self.create(full_count=3)
+        self.client.force_login(self.admin)
+        self.clock.return_value = self.start
+        self.move("entry", 2)
+        data = self.client.get(path).json()
+        self.assertEqual(data["bookings"][0]["payment_method"], "card")
+        self.assertEqual(data["summary"]["admissions"], 2)
+        self.assertTrue(data["bookings"][0]["can_enter"])
+        self.clock.return_value = self.first.ends_at
+        data = self.client.get(path).json()
+        self.assertFalse(data["bookings"][0]["can_enter"])
+        self.assertEqual(data["summary"]["extended"], 2)
+        self.assertEqual(data["current"]["slot_id"], self.second.pk)
+        self.clock.return_value = self.start + timedelta(days=1)
+        data = self.client.get(path).json()
+        self.assertEqual(data["summary"]["overdue"], 2)
+        self.assertEqual(data["summary"]["admissions"], 0)
+        self.assertEqual(data["bookings"][0]["state"], "overdue")
+        self.move("exit", 2)
+        self.assertFalse(self.client.get(path).json()["bookings"])
+        self.assertEqual(self.client.get(path, {"slot": self.first.pk}).json()["bookings"][0]["state"], "completed")
+        self.client.force_login(self.user)
+        self.assertNotIn("payment_method", self.client.get(self.detail).json())
+
+    def test_stale_partial_entry_or_exit_is_rejected(self):
+        self.create(full_count=4)
+        self.client.force_login(self.admin)
+        self.clock.return_value = self.start
+        expected = dict(slot_id=self.first.pk, full_count=4, free_count=0, reduced_count=0, entered=0, exited=0)
+        path = self.staff + "movements/"
+        for direction in ("entry", "exit"):
+            payload = dict(direction=direction, people=2 if direction == "entry" else 1,
+                           payment_verified=True, payment_method="cash", expected=expected)
+            self.send(path, payload)
+            self.assertEqual(self.send(path, payload, 409)["error"], "booking_changed")
+            expected["entered"] = 2
+        self.assertEqual(queries.occupancy(), 1)
+        self.assertEqual(Movement.objects.count(), 2)
+
+    def test_management_page_is_staff_only_and_localized(self):
+        path = "/dashboard/bookings/"
+        self.assertEqual(Client().get(path).status_code, 403)
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get("/dashboard/"), path)
+        self.assertContains(self.client.get(path), "Crea prenotazione visitatore")
+        self.client.cookies["django_language"] = "en"
+        self.assertContains(self.client.get(path), "Create visitor booking")
+
+    def test_staff_list_pagination_and_combined_filters(self):
+        self.create()
+        for index in range(10):
+            services.reserve(self.admin, self.second.pk, 1, guest_name=f"Guest {index}")
+        self.client.force_login(self.admin)
+        first = self.client.get(STAFF, {"page": 1, "state": "confirmed"}).json()
+        self.assertEqual((first["count"], first["pages"], len(first["bookings"])), (11, 2, 8))
+        self.assertEqual(first["bookings"][0]["booking_code"], self.code)
+        self.assertNotIn("price_cents", first["bookings"][0])
+        last = self.client.get(STAFF, {"page": 2}).json()
+        self.assertEqual(len(last["bookings"]), 3)
+        self.assertEqual(len(self.client.get(STAFF).json()["bookings"]), 11)
+        filters = {"page": 1, "exhibition": self.show.pk, "date": "2028-02-15", "slot": self.first.pk}
+        for term in ("Ada Verdi", self.code[:8].upper(), self.code):
+            response = self.client.get(STAFF, filters | {"q": term}).json()
+            self.assertEqual(response["count"], 1)
+        self.assertEqual(self.client.get(STAFF, {"page": 1, "state": "missing"}).status_code, 400)
+
+    def test_staff_filters_track_actual_movements(self):
+        self.create(full_count=2)
+        self.client.force_login(self.admin)
+
+        def check(state):
+            data = self.client.get(STAFF, {"page": 1, "state": state}).json()
+            self.assertEqual(data["count"], 1)
+            self.assertEqual(data["bookings"][0]["state"], state)
+
+        check("confirmed")
+        self.clock.return_value = self.start
+        check("in_progress")
+        self.move("entry", 1)
+        check("checked_in")
+        self.clock.return_value = self.start + timedelta(hours=2)
+        check("overdue")
+        self.move("exit", 1)
+        check("completed")
+
+    def test_staff_filters_distinguish_cancellations_and_absences(self):
+        self.create()
+        services.cancel(self.user, self.code)
+        guest = services.reserve(self.admin, self.first.pk, 2, guest_name="Guest")
+        services.cancel(self.admin, guest.booking_code, "Closed")
+        services.reserve(self.admin, self.second.pk, 1, guest_name="Absent")
+        self.client.force_login(self.admin)
+        self.clock.return_value = self.start + timedelta(hours=3)
+        for state in ("cancelled_by_gallery", "cancelled_by_visitor", "no_show"):
+            result = self.client.get(STAFF, {"page": 1, "state": state}).json()
+            self.assertEqual(result["count"], 1)
+            self.assertEqual(result["bookings"][0]["state"], state)
+
     def test_booking_page_for_guest_visitor_and_staff(self):
         guest = Client().get("/book/")
         self.assertContains(guest, 'id="access"')

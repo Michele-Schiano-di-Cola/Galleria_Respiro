@@ -1,345 +1,259 @@
-const element = id => document.getElementById(id)
-const english = document.documentElement.lang === "en"
-const tr = (it, en) => english ? en : it
-const staff = element("visits").dataset.staff === "1"
-const endpoint = staff ? "/api/staff/bookings/" : "/api/bookings/"
-const money = cents => (cents / 100).toLocaleString(english ? "en-IE" : "it-IT", {style: "currency", currency: "EUR"})
-const dayOf = value => value.slice(0, 10)
-const hour = value => value.slice(11, 16)
-const dateLabel = value => dayOf(value).split("-").reverse().join("/")
-const fields = ["full_count", "reduced_count", "free_count"]
-const names = [tr("Intero", "Full"), tr("Ridotto", "Reduced"), tr("Gratuito", "Free")]
-const show = element("show")
-const day = element("day")
-const slot = element("slot")
-const labels = {
-    confirmed: tr("Confermata", "Confirmed"), completed: tr("Conclusa", "Completed"),
-    in_progress: tr("In corso", "In progress"), checked_in: tr("Ingresso registrato", "Checked in"),
-    no_show: tr("Mancata presentazione", "No-show"), overdue: tr("Oltre l'orario", "Overdue"),
-    cancelled_by_gallery: tr("Annullata dalla galleria", "Cancelled by gallery"),
-    cancelled_by_visitor: tr("Annullata dal visitatore", "Cancelled by visitor")
-}
-const errors = {
-    insufficient_capacity: tr("Posti insufficienti. Scegli un altro turno.", "Not enough seats. Select another slot."),
-    already_booked: tr("Hai già una prenotazione attiva per questa mostra.", "You already have an active booking for this exhibition."),
-    invalid_credentials: tr("Credenziali non valide.", "Invalid credentials."),
-    invalid_party_size: tr("Seleziona da 1 a 5 biglietti.", "Select 1 to 5 tickets."),
-    booking_closed: tr("Prenotazioni chiuse per questa fascia.", "Bookings closed for this slot."),
-    gallery_full: tr("Raggiunto il limite di 60 persone.", "The gallery has reached 60 people."),
-    cancellation_closed: tr("Annullamento chiuso per questa fascia.", "Cancellation closed for this slot."),
-    editing_closed: tr("Modifiche chiuse per questa fascia.", "Changes closed for this slot."),
-    too_many_entries: tr("Ingressi superiori ai posti prenotati.", "Too many entries."),
-    too_many_exits: tr("Uscite superiori alle presenze.", "Too many exits.")
-}
-let current = null
-let editing = null
-let catalogue = []
-let rows = []
+import { request } from "./api.js"
+import { add, get, t, date, time, params, api, channel, name, line, message, explain, states } from "./bookings/shared.js"
+import { controls, walkIn } from "./bookings/reception.js"
 
-function message(text, failed = false) {
-    element("message").textContent = text
-    element("message").className = failed ? "error" : ""
-    element("message").hidden = !text
-    if (text) element("message").scrollIntoView({block: "nearest"})
+const directory = get("rows")
+const desk = get("desk")
+const detail = get("detail")
+const slot = get("slot")
+const state = get("state")
+const query = get("query")
+const endpoint = get("manager").dataset.reception
+const initialSlot = params.get("slot")
+const compact = matchMedia("(max-width: 960px)")
+const size = 6
+let data
+let selected
+let page = 1
+let revision = 0
+let previousDetail
+let searchResult
+const priority = row => row.can_enter ? 0 : row.state === "overdue" ? 1 : row.present ? 2 : row.state === "confirmed" ? 3 : 4
+const comparison = row => row && JSON.stringify([row, row.ends_at <= data.summary.timestamp, Math.min(row.party_size - row.entered, data.summary.remaining)])
+const clock = value => value.slice(11, 16)
+const localDay = value => value.slice(0, 10)
+const today = value => localDay(value) === localDay(data.summary.timestamp)
+
+function phase(parent, row) {
+    const node = add(parent, "span", states[row.state], "phase")
+    if (row.state === "overdue") {
+        node.classList.add("late")
+        node.textContent = row.overdue_minutes ? row.overdue_minutes + t(" min di ritardo", " min overdue") : states.overdue
+    } else if (row.can_enter) {
+        node.textContent = row.entered ? t("Ingresso parziale", "Partial entry") : t("In attesa", "Waiting")
+    } else if (row.present) {
+        const extended = row.ends_at <= data.summary.timestamp
+        node.classList.add(extended ? "extended" : "inside")
+        node.textContent = extended ? t("Permanenza estesa", "Extended stay") : t("In sala", "Inside")
+    } else if (row.state === "confirmed") node.textContent = t("In programma", "Upcoming")
+    else if (row.state === "completed") node.textContent = t("Uscita registrata", "Checked out")
 }
 
-function run(action) {
-    return async event => {
-        event?.preventDefault()
-        const button = event?.submitter || (event?.target?.tagName === "BUTTON" ? event.target : null)
-        if (button) button.disabled = true
-        try {
-            await action()
-        } catch (error) {
-            message(error.message, true)
-        } finally {
-            if (button) button.disabled = false
-        }
+function wristband(parent, row) {
+    const band = add(parent, "span", "", "band")
+    add(band, "i").style.backgroundColor = row.color
+    add(band, "span", row.wristband)
+}
+
+function summary() {
+    const stats = data.summary
+    const box = get("summary")
+    box.replaceChildren()
+    const info = add(box, "div", "", "feature")
+    if (stats.cover) {
+        const image = add(info, "img")
+        image.src = stats.cover
+        image.alt = ""
+        image.style.objectPosition = stats.focus_x + "% " + stats.focus_y + "%"
     }
-}
-
-async function request(path, method = "GET", data = {}) {
-    const options = {method}
-    if (method !== "GET") {
-        const token = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)?.[1]
-        options.headers = {"Content-Type": "application/json", "X-CSRFToken": token}
-        options.body = JSON.stringify(data)
-    }
-    const response = await fetch(path, options)
-    const result = await response.json()
-    if (!response.ok) {
-        const detail = Object.values(result.errors || {}).flat().map(x => x.message || x).join(" ")
-        throw new Error(errors[result.error] || detail || tr("Operazione non riuscita. Ricarica la pagina.", "Request failed. Reload the page."))
-    }
-    return result
-}
-
-function add(parent, tag, value) {
-    const node = document.createElement(tag)
-    node.textContent = value
-    parent.append(node)
-    return node
-}
-
-function button(parent, label, action) {
-    const node = add(parent, "button", label)
-    node.type = "button"
-    node.onclick = run(action)
-}
-
-function counts() {
-    return Object.fromEntries(fields.map(key => [key, Number(element(key).value)]))
-}
-
-function updateSummary() {
-    const selected = current?.slots.find(item => item.id === Number(slot.value))
-    const prices = editing || current
-    const tickets = counts()
-    const total = tickets.full_count * prices.price_cents + tickets.reduced_count * prices.reduced_price_cents
-    element("summary").textContent = selected ? [
-        current.title + " · " + dateLabel(selected.starts_at),
-        names.map((name, i) => name + " × " + tickets[fields[i]]).join(" · "),
-        hour(selected.starts_at) + " – " + hour(selected.ends_at) + tr(" · Uscita entro le ", " · Leave by ") + hour(selected.exit_by),
-        tr("Totale in galleria ", "Pay at the gallery ") + money(total)
-    ].join("\n") : ""
-}
-
-function updateSlots(preferred = Number(slot.value)) {
-    const size = Object.values(counts()).reduce((a, b) => a + b, 0)
-    const choices = current.slots.filter(item => dayOf(item.starts_at) === day.value).map(item => {
-        const own = editing?.slot_id === item.id ? editing.party_size : 0
-        const available = item.available + own
-        const open = staff && !editing ? Date.parse(item.ends_at) > Date.now() : item.online_open
-        const eligible = open && size >= 1 && size <= 5 && available >= size
-        return {item, open, available, eligible, load: item.potential_visitors - own}
+    const show = add(info, "div")
+    add(show, "h2", stats.current || t("Nessuna mostra in corso", "No current exhibition"))
+    const stamp = new Date(stats.timestamp).toLocaleString(document.documentElement.lang, {
+        dateStyle: "full", timeStyle: "short", timeZone: "Europe/Rome"
     })
-    if (editing) {
-        const after = choices.find(c => Date.parse(c.item.starts_at) === Date.parse(editing.ends_at))
-        if (after && Date.parse(editing.exit_by) > Date.parse(editing.ends_at)) after.load -= editing.party_size
+    add(show, "small", stamp[0].toUpperCase() + stamp.slice(1))
+    if (!stats.current && stats.following) add(show, "small", t("Prossima mostra / ", "Next exhibition / ") + stats.following + " / " + date(stats.opening))
+    function metric(label, number, kind = "") {
+        const group = add(box, "div", "", "metric")
+        add(group, "small", label)
+        return add(group, "div", number, kind)
     }
-    const best = Math.min(...choices.filter(c => c.eligible).map(c => c.load))
-    slot.replaceChildren()
-    for (const {item, open, available, eligible, load} of choices) {
-        let label = hour(item.starts_at) + " – " + hour(item.ends_at) + " · " + item.letter
-        if (staff) label += " · ID " + item.id
-        label += " · " + available + tr(" posti", " seats")
-        if (!open) label += tr(" · Chiuso", " · Closed")
-        else if (!eligible) label += tr(" · Insufficienti", " · Insufficient")
-        else if (load === best) label += tr(" · Consigliato", " · Suggested")
-        const option = new Option(label, item.id)
-        option.disabled = !eligible
-        slot.add(option)
-    }
-    const chosen = choices.find(c => c.eligible && c.item.id === preferred) || choices.find(c => c.eligible)
-    if (chosen) slot.value = String(chosen.item.id)
-    else slot.replaceChildren(new Option(tr("Nessuna fascia disponibile", "No slots available"), ""))
-    updateSummary()
+    const waiting = data.bookings.reduce((sum, row) => sum + (row.can_enter ? row.party_size - row.entered : 0), 0)
+    add(metric(t("In sala", "Inside"), stats.present), "span", " / " + stats.capacity)
+    metric(t("Ingressi di oggi", "Entries today"), stats.admissions)
+    metric(t("Da far entrare", "Awaiting entry"), waiting)
+    metric(t("Oltre l’orario", "Overdue"), stats.overdue, stats.overdue ? "late" : "")
 }
 
-async function editor(record = null) {
-    editing = record?.booking_code ? record : null
-    element("editor-title").textContent = editing ? tr("Modifica prenotazione", "Edit booking") :
-        staff ? tr("Crea prenotazione visitatore", "Create visitor booking") : tr("Nuova prenotazione", "New booking")
-    element("save").textContent = editing ? tr("Salva modifiche", "Save changes") : tr("Conferma prenotazione", "Confirm booking")
-    element("reset").hidden = !editing
-    show.disabled = Boolean(editing)
-    element("terms").checked = false
-    if (staff) {
-        element("guest-label").hidden = Boolean(editing)
-        element("guest").disabled = Boolean(editing)
-        element("guest").value = ""
-    }
-    if (record) show.value = String(record.exhibition_id)
-    if (!show.value) {
-        element("create").hidden = true
-        element("editor-title").textContent = tr("Nessuna mostra prenotabile", "No exhibitions available")
+function showRecord(row) {
+    const key = comparison(row) || Boolean(data.current)
+    if (previousDetail === key) return
+    previousDetail = key
+    detail.replaceChildren()
+    if (!row) {
+        desk.classList.remove("opened")
+        add(detail, "h2", data.current ? t("Scheda visitatore", "Visitor details") : t("Nessun turno in corso", "No active slot"))
+        add(detail, "p", t("Cerca un nominativo o usa il codice del QR per consultare la prenotazione.", "Find a visitor by name or enter the QR code to view the booking."))
         return
     }
-    const data = await request("/api/exhibitions/" + show.value + "/")
-    if (data.id !== Number(show.value)) return
-    current = data
-    const prices = editing || current
-    const rates = [prices.price_cents, prices.reduced_price_cents, 0]
-    day.replaceChildren()
-    const dates = new Set(current.slots.filter(s => Date.parse(s.ends_at) > Date.now()).map(s => dayOf(s.starts_at)))
-    for (const date of dates) day.add(new Option(dateLabel(date), date))
-    const selected = current.slots.find(s => s.id === record?.slot_id)
-    if (selected) day.value = dayOf(selected.starts_at)
-    element("prices").replaceChildren()
-    fields.forEach((key, index) => {
-        const line = add(element("prices"), "label", names[index] + " · " + money(rates[index]))
-        line.className = "line"
-        const input = add(line, "input", "")
-        Object.assign(input, {id: key, type: "number", min: 0, max: 5, required: true, value: record?.[key] ?? (index === 0 ? 1 : 0)})
-        input.oninput = () => updateSlots()
+    const meta = add(detail, "div", "", "split meta")
+    phase(meta, row)
+    add(meta, "small", channel(row))
+    add(detail, "h2", name(row))
+    add(detail, "code", row.booking_code)
+    if (!today(row.starts_at)) add(detail, "p", row.title + " / " + date(row.starts_at))
+    const timing = add(detail, "div", "", "timing split")
+    wristband(timing, row)
+    add(timing, "span", time(row))
+    add(timing, "span", t("Uscita entro le ", "Leave by ") + clock(row.exit_by))
+    line(detail, t("Entrati / prenotati", "Entered / booked"), row.entered + " / " + row.party_size)
+    line(detail, t("Usciti / in sala", "Exited / inside"), row.exited + " / " + row.present)
+    if (row.state === "overdue") add(detail, "div", t("Tempo di visita terminato. Verifica le persone ancora in sala.", "Visit time has ended. Check who is still inside."), "alert warning")
+    controls(detail, row, () => data.summary, result => reload(result, false))
+}
+
+function matches() {
+    const terms = query.value.toLowerCase().trim().split(/\s+/)
+    const rows = [...data.bookings]
+    if (searchResult && !rows.some(row => row.booking_code === searchResult.booking_code)) rows.push(searchResult)
+    return rows.filter(row => {
+        if (slot.value && row.slot_id !== Number(slot.value)) return false
+        if (state.value === "active" && !row.can_enter && !row.present) return false
+        if (state.value === "waiting" && !row.can_enter) return false
+        if (state.value === "inside" && !row.present) return false
+        if (state.value === "overdue" && row.state !== "overdue") return false
+        return terms.every(term => name(row).toLowerCase().includes(term) || row.booking_code.replaceAll("-", "").startsWith(term.replaceAll("-", "")))
     })
-    element("policy").textContent = tr(
-        "Da 1 a 5 persone. Ridotto da 18 a 25 anni. Gratuito per minori e persone con disabilità con un accompagnatore. Prenotazioni online, modifiche e annullamenti fino a un’ora prima del turno.",
-        "1 to 5 visitors. Reduced rates for ages 18–25. Free for under 18s and visitors with disabilities and one companion. Book online, change or cancel at least one hour before the slot."
-    )
-    if (editing && (editing.price_cents !== current.price_cents || editing.reduced_price_cents !== current.reduced_price_cents)) {
-        editing.price_notice = tr("Il listino è cambiato. Questa prenotazione conserva le tariffe originali anche per i biglietti aggiunti.", "Prices have changed. Your original rates still apply, including for added tickets.")
-    }
-    element("notice").textContent = editing?.price_notice || ""
-    element("notice").hidden = !editing?.price_notice
-    updateSlots(record?.slot_id)
 }
 
-function renderRows() {
-    const list = element("items")
-    list.replaceChildren()
-    for (const row of rows) {
-        if (!staff && row.history !== element("history").checked) continue
-        const card = add(list, "article", "")
-        add(card, "h3", row.title)
-        add(card, "strong", labels[row.state])
-        if (staff) add(card, "div", row.name + " · ID " + row.exhibition_id + " / " + row.slot_id)
-        add(card, "div", dateLabel(row.starts_at) + " · " + hour(row.starts_at) + " – " + hour(row.ends_at))
-        add(card, "div", row.wristband + tr(" · Uscita entro le ", " · Leave by ") + hour(row.exit_by))
-        add(card, "div", fields.map((key, i) => row[key] + " " + names[i]).join(" · ") + " · " + money(row.total_cents))
-        add(card, "small", row.booking_code)
-        if (row.cancellation_reason) add(card, "div", row.cancellation_reason)
-        if (!row.history && row.price_notice) add(card, "output", row.price_notice)
-        if (row.qr) {
-            const documentBox = add(card, "details", "")
-            add(documentBox, "summary", tr("Codice QR e PDF", "QR code and PDF"))
-            Object.assign(add(documentBox, "img", ""), {src: row.qr, alt: "QR", loading: "lazy"})
-            add(documentBox, "a", tr("Scarica prenotazione", "Download booking")).href = row.pdf
+function open(row) {
+    selected = row.booking_code
+    for (const button of directory.children) button.setAttribute("aria-pressed", button.dataset.code === selected)
+    showRecord(row)
+    if (compact.matches) {
+        desk.classList.add("opened")
+        get("return").focus()
+        desk.scrollIntoView()
+    }
+}
+
+function render() {
+    const rows = matches()
+    const pages = Math.ceil(rows.length / size)
+    page = Math.max(1, Math.min(page, pages))
+    const visible = rows.slice((page - 1) * size, page * size)
+    const current = visible.find(row => row.booking_code === selected)
+    if (!current) desk.classList.remove("opened")
+    selected = (current || visible[0])?.booking_code
+    get("matches").textContent = rows.length + (rows.length === 1 ? t(" risultato", " result") : t(" risultati", " results"))
+    const focused = directory.contains(document.activeElement) ? document.activeElement.dataset.code : null
+    directory.replaceChildren()
+    if (!visible.length) add(directory, "p", data.bookings.length || query.value || slot.value
+        ? t("Nessuna prenotazione corrisponde ai filtri.", "No bookings match these filters.")
+        : t("Nessuna prenotazione per oggi.", "No bookings for today."))
+    for (const row of visible) {
+        const button = add(directory, "button", "", "person")
+        button.dataset.code = row.booking_code
+        button.setAttribute("aria-pressed", selected === row.booking_code)
+        const label = add(button, "span", name(row))
+        const when = (today(row.starts_at) ? "" : date(row.starts_at) + " ") + clock(row.starts_at)
+        add(label, "small", row.booking_code.slice(0, 8).toUpperCase() + " / " + when + " / " + row.party_size +
+            (row.party_size === 1 ? t(" persona", " person") : t(" persone", " people")))
+        wristband(button, row)
+        phase(button, row)
+        button.onclick = () => open(row)
+        if (row.booking_code === focused) button.focus({ preventScroll: true })
+    }
+    document.querySelector(".reception .pagination").hidden = pages <= 1
+    get("page").textContent = t("Pagina ", "Page ") + page + " / " + pages
+    get("prev").disabled = page === 1
+    get("next").disabled = page >= pages
+    showRecord(current || visible[0])
+}
+
+function filter() {
+    page = 1
+    selected = null
+    searchResult = null
+    render()
+}
+
+get("lookup").onsubmit = async event => {
+    event.preventDefault()
+    const code = query.value.trim().replaceAll("-", "")
+    slot.value = ""
+    state.value = "all"
+    filter()
+    if (!matches().length && /^[a-f0-9]{32}$/i.test(code)) {
+        const uuid = code.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5").toLowerCase()
+        try {
+            const row = await request(api + uuid + "/")
+            if (query.value.trim().replaceAll("-", "") !== code) return
+            searchResult = row
+            render()
+        } catch (error) {
+            if (error.status !== 404) message(explain(error))
         }
-        if (row.can_edit) button(card, tr("Modifica", "Edit"), async () => {
-            if (!staff) return location.assign("/book/?edit=" + row.booking_code)
-            await editor(row)
-            element("editor-title").scrollIntoView()
-        })
-        if (row.can_cancel) button(card, tr("Annulla", "Cancel"), async () => {
-            if (!confirm(tr("Annullare l'intera prenotazione?", "Cancel the entire booking?"))) return
-            const reason = staff ? prompt(tr("Motivazione", "Reason")) : ""
-            if (staff && !reason) return
-            await request(endpoint + row.booking_code + "/", "DELETE", staff ? {reason} : {})
-            await refresh()
-            message(tr("Prenotazione annullata.", "Booking cancelled."))
-        })
-        if (staff) {
-            add(card, "div", tr("Entrati ", "Admitted ") + row.entered + tr(" · Presenti ", " · Inside ") + row.present)
-            if (row.overdue_minutes) add(card, "strong", tr("Ritardo di ", "Overdue by ") + row.overdue_minutes + " min")
-            if (row.can_enter) {
-                let method
-                if (!row.payment_verified && row.total_cents > 0) {
-                    const label = add(card, "label", tr("Modalità di pagamento", "Payment method"))
-                    method = add(label, "select", "")
-                    method.required = true
-                    method.add(new Option(tr("Seleziona", "Select"), ""))
-                    method.add(new Option(tr("Contanti", "Cash"), "cash"))
-                    method.add(new Option(tr("Carta", "Card"), "card"))
-                    method.add(new Option(tr("Altro", "Other"), "other"))
-                }
-                button(card, tr("Registra ingresso", "Check in"), () => {
-                    if (method && !method.reportValidity()) return
-                    return movement(row, "entry", method?.value)
-                })
+    }
+    const rows = matches()
+    if (rows.length === 1) open(rows[0])
+}
+query.oninput = () => {
+    if (!query.value) filter()
+}
+slot.onchange = state.onchange = filter
+get("reset").onclick = () => {
+    slot.value = query.value = ""
+    state.value = "active"
+    filter()
+}
+get("prev").onclick = () => { page--; render() }
+get("next").onclick = () => { page++; render() }
+get("return").onclick = () => {
+    desk.classList.remove("opened")
+    directory.querySelector('[aria-pressed="true"]')?.focus()
+}
+get("create").onclick = event => {
+    if (!data?.current?.available) return
+    event.preventDefault()
+    walkIn(data.current, result => reload(result, true))
+}
+
+async function reload(result, created = false) {
+    const version = ++revision
+    const url = new URL(endpoint, location.origin)
+    if (initialSlot && /^\d{1,18}$/.test(initialSlot)) url.searchParams.set("slot", initialSlot)
+    try {
+        const response = await request(url)
+        if (version !== revision || (get("dialog").open && !get("operation").inert)) return
+        const preferred = data ? slot.value : initialSlot
+        if (!data && initialSlot) state.value = "all"
+        data = response
+        data.bookings.sort((a, b) => priority(a) - priority(b))
+        summary()
+        slot.length = 1
+        data.slots.sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        for (const turn of data.slots) {
+            const day = today(turn.starts_at) ? "" : date(turn.starts_at) + " / "
+            slot.add(new Option(day + clock(turn.starts_at) + " / " + turn.wristband, turn.id))
+        }
+        if (preferred) slot.value = preferred
+        if (slot.selectedIndex < 0) slot.selectedIndex = 0
+        desk.hidden = false
+        if (result) {
+            searchResult = null
+            selected = result.booking_code
+            if (created) {
+                slot.value = query.value = ""
+                state.value = "active"
             }
-            if (row.present) button(card, tr("Registra uscita", "Check out"), () => movement(row, "exit"))
+            message(created ? t("Prenotazione creata. Registra l’ingresso dopo la verifica.", "Booking created. Check in after verification.")
+                : t("Movimento registrato per ", "Movement recorded for ") + name(result) + ".", "success")
         }
-    }
-    if (!list.children.length) add(list, "div", tr("Nessuna prenotazione.", "No bookings."))
-}
-
-async function movement(row, direction, method) {
-    const amount = direction === "entry" ? row.party_size - row.entered : row.present
-    const people = Number(prompt(tr("Quante persone?", "How many people?"), amount))
-    if (!people) return
-    if (direction === "entry" && !row.payment_verified && !confirm(tr("Pagamento e agevolazioni verificati?", "Payment and eligibility checked?"))) return
-    await request(endpoint + row.booking_code + "/movements/", "POST", {direction, people, payment_verified: true, payment_method: method})
-    await loadRows()
-}
-
-async function loadRows() {
-    const query = staff ? "?" + new URLSearchParams(new FormData(element("filters"))) : ""
-    rows = (await request(endpoint + query)).bookings
-    renderRows()
-    if (staff) {
-        const stats = await request("/api/staff/attendance/")
-        const bar = element("attendance")
-        bar.hidden = false
-        bar.replaceChildren()
-        add(bar, "strong", tr("Presenti ", "Inside ") + stats.present + " / 60")
-        add(bar, "span", tr("Ingressi oggi ", "Admitted today ") + stats.admissions_today)
-        add(bar, "span", tr("In estensione ", "Extended ") + stats.extended)
-        add(bar, "span", tr("Oltre il limite ", "Overdue ") + stats.overdue)
-        button(bar, tr("Aggiorna", "Refresh"), loadRows)
-    } else {
-        const notices = (await request("/api/accounts/notifications/")).notifications
-        const box = element("notifications")
-        box.replaceChildren()
-        if (notices.length) add(box, "h2", tr("Notifiche", "Notifications"))
-        for (const notice of notices) {
-            const entry = add(box, "article", "")
-            add(entry, "strong", notice.exhibition + " · " + dateLabel(notice.starts_at))
-            add(entry, "div", notice.message + " " + notice.reason)
-            if (!notice.read_at) button(entry, tr("Segna come letta", "Mark as read"), async () => {
-                await request("/api/accounts/notifications/" + notice.id + "/read/", "POST")
-                await loadRows()
-            })
-        }
+        const index = matches().findIndex(row => row.booking_code === selected)
+        if (index >= 0) page = Math.floor(index / size) + 1
+        render()
+        if (created && result && index >= 0) open(matches()[index])
+    } catch (error) {
+        message(result ? t("Operazione registrata. Aggiorna i dati prima di continuare.", "Saved. Refresh before continuing.") : explain(error))
+        if (result) desk.hidden = true
     }
 }
-
-async function refresh() {
-    await editor()
-    await loadRows()
+get("refresh").onclick = () => {
+    message("")
+    reload()
 }
-
-element("create").onsubmit = run(async () => {
-    const data = {...counts(), slot_id: Number(slot.value)}
-    if (editing) {
-        if (staff) {
-            data.reason = prompt(tr("Motivazione", "Reason"))
-            if (!data.reason) return
-        }
-        await request(endpoint + editing.booking_code + "/", "PATCH", data)
-    } else {
-        data.terms_accepted = element("terms").checked
-        if (staff) data.guest_name = element("guest").value
-        await request(endpoint, "POST", data)
-    }
-    if (staff) element("filters").reset()
-    else element("history").checked = false
-    await refresh()
-    message(tr("Prenotazione salvata.", "Booking saved."))
-})
-
-element("logout").onclick = run(async () => {
-    await request("/api/accounts/logout/", "POST")
-    location.replace("/")
-})
-if (staff) {
-    element("filters").elements.slot.value = new URLSearchParams(location.search).get("slot") || ""
-    element("filters").onsubmit = run(loadRows)
-}
-else element("history").onchange = renderRows
-
-document.querySelector("header form").addEventListener("submit", () => {
-    if (current && slot.value && !editing) {
-        sessionStorage.setItem("visit", JSON.stringify({...counts(), exhibition_id: current.id, slot_id: Number(slot.value)}))
-    }
-})
-
-show.onchange = run(() => editor())
-day.onchange = () => updateSlots()
-slot.onchange = updateSummary
-element("reset").onclick = run(() => editor())
-run(async () => {
-    catalogue = (await request("/api/exhibitions/")).exhibitions.filter(s => s.state !== "cancelled")
-    for (const item of catalogue) show.add(new Option(item.title, item.id))
-    const query = new URLSearchParams(location.search)
-    const requested = catalogue.find(item => String(item.id) === query.get("show"))
-    if (requested) show.value = String(requested.id)
-    const pending = requested ? null : JSON.parse(sessionStorage.getItem("visit") || "null")
-    sessionStorage.removeItem("visit")
-    await editor(!staff && catalogue.some(s => s.id === pending?.exhibition_id) ? pending : null)
-    if (requested && Array.from(day.options).some(option => option.value === query.get("day"))) {
-        day.value = query.get("day")
-        updateSlots()
-    }
-    await loadRows()
-})()
+reload()
+setInterval(() => {
+    if (!document.hidden && !get("dialog").open && !document.activeElement.matches("#query, #slot, #state")) reload()
+}, 30000)

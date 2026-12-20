@@ -1,56 +1,79 @@
-{% extends "base.html" %}
+{% extends "base_staff.html" %}
 {% load static %}
-{% block title %}Galleria Respiro — {% if LANGUAGE_CODE == "en" %}Visits{% else %}Visite{% endif %}{% endblock %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/visits.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{% static 'js/visits.js' %}"></script>
+{% endblock %}
+{% block main_class %}container reception{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/visits.css' %}">
-<div id="visits" data-staff="{{ user.is_staff|yesno:'1,0' }}">
-    <nav>
-        <a href="/">Galleria Respiro</a>
-        {% if user.is_staff %}<a href="/dashboard/">Dashboard</a><a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        {% if user.is_authenticated %}<button id="logout">{% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}</button>{% endif %}
-    </nav>
-    <h1>{% if user.is_staff %}{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Organizza la visita{% endif %}{% endif %}</h1>
-    <output id="message" role="status" hidden></output>
-    <div id="attendance" hidden></div>
-    <div class="columns">
-        <section>
-            <h2 id="editor-title"></h2>
-            <form id="create">
-                <label>{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}<select id="show" required></select></label>
-                <label>{% if LANGUAGE_CODE == "en" %}Date{% else %}Data{% endif %}<select id="day" required></select></label>
-                {% if user.is_staff %}
-                    <label id="guest-label">{% if LANGUAGE_CODE == "en" %}Booking holder{% else %}Intestatario{% endif %}<input id="guest" maxlength="150" required></label>
-                {% endif %}
-                <div id="prices"></div>
-                <small id="policy"></small>
-                <output id="notice" hidden></output>
-                <label>{% if LANGUAGE_CODE == "en" %}Time slot{% else %}Fascia oraria{% endif %}<select id="slot" required></select></label>
-                <div id="summary"></div>
-                <label id="terms-label" class="check">
-                    <input type="checkbox" id="terms" required>
-                    <span>{% if LANGUAGE_CODE == "en" %}I accept the visit conditions. Entry during the booked slot only, payment and proof of eligibility at reception, departure by the time shown.{% else %}Accetto le condizioni di visita. Ingresso nel turno prenotato, pagamento e verifica delle agevolazioni in sede, uscita entro l’orario indicato.{% endif %}</span>
-                </label>
-                <button class="primary" id="save"></button>
-                <button type="button" id="reset" hidden>{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
-            </form>
-        </section>
-        <section>
-            <h2>{% if LANGUAGE_CODE == "en" %}Bookings{% else %}Prenotazioni{% endif %}</h2>
-            {% if user.is_staff %}
-                <form id="filters">
-                    <input name="q" aria-label="Ricerca / Search" placeholder="{% if LANGUAGE_CODE == 'en' %}Name or QR code{% else %}Nome o codice QR{% endif %}">
-                    <input type="date" name="date" aria-label="Data / Date">
-                    <input type="number" name="exhibition" min="1" placeholder="ID mostra / Exhibition ID">
-                    <input type="number" name="slot" min="1" placeholder="ID turno / Slot ID">
-                    <button>{% if LANGUAGE_CODE == "en" %}Search{% else %}Cerca{% endif %}</button>
+    <div id="manager" data-api="{% url 'records:staff_list' %}" data-reception="{% url 'records:reception' %}">
+        <a class="plain" href="{% url 'dashboard:overview' %}">← Dashboard</a>
+        <span class="role-label">{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+        <div class="headline split">
+            <h1>{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}</h1>
+            <a id="create" class="btn" href="{% url 'manage_bookings' %}?new=1">+ {% if LANGUAGE_CODE == "en" %}Create visitor booking{% else %}Crea prenotazione visitatore{% endif %}</a>
+        </div>
+        <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to record entries and exits.{% else %}Attiva JavaScript per registrare i movimenti.{% endif %}</noscript>
+        <div id="message" role="status" hidden></div>
+        <section id="summary" aria-label="{% if LANGUAGE_CODE == "en" %}Attendance{% else %}Presenze{% endif %}"></section>
+        <div id="desk" hidden>
+            <section id="directory" aria-label="{% if LANGUAGE_CODE == "en" %}Visitors{% else %}Visitatori{% endif %}">
+                <form id="lookup" role="search">
+                    <label class="field">
+                        <input type="search" id="query" placeholder="{% if LANGUAGE_CODE == "en" %}Name or QR code{% else %}Nominativo o codice QR{% endif %}" aria-label="{% if LANGUAGE_CODE == "en" %}Name or QR code{% else %}Nominativo o codice QR{% endif %}" autocomplete="off">
+                    </label>
+                    <button class="btn">{% if LANGUAGE_CODE == "en" %}Search{% else %}Cerca{% endif %}</button>
                 </form>
-            {% else %}
-                <label class="check"><input id="history" type="checkbox">{% if LANGUAGE_CODE == "en" %}Show history{% else %}Mostra storico{% endif %}</label>
-            {% endif %}
-            <div id="items"></div>
-            <div id="notifications"></div>
-        </section>
+                <div class="filters">
+                    <label class="field">{% if LANGUAGE_CODE == "en" %}Slot and wristband{% else %}Turno e braccialetto{% endif %}
+                        <select id="slot"><option value="">{% if LANGUAGE_CODE == "en" %}All{% else %}Tutti{% endif %}</option></select>
+                    </label>
+                    <label class="field">{% if LANGUAGE_CODE == "en" %}Status{% else %}Stato{% endif %}
+                        <select id="state">
+                            <option value="active">{% if LANGUAGE_CODE == "en" %}To manage{% else %}Da gestire{% endif %}</option>
+                            <option value="waiting">{% if LANGUAGE_CODE == "en" %}Waiting{% else %}In attesa{% endif %}</option>
+                            <option value="inside">{% if LANGUAGE_CODE == "en" %}Inside{% else %}In sala{% endif %}</option>
+                            <option value="overdue">{% if LANGUAGE_CODE == "en" %}Overdue{% else %}Oltre l’orario{% endif %}</option>
+                            <option value="all">{% if LANGUAGE_CODE == "en" %}All{% else %}Tutti{% endif %}</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="split results">
+                    <span id="matches" aria-live="polite"></span>
+                    <button class="plain" id="reset">{% if LANGUAGE_CODE == "en" %}Clear filters{% else %}Azzera filtri{% endif %}</button>
+                </div>
+                <div id="rows"></div>
+                <div class="pagination" hidden>
+                    <span id="page"></span>
+                    <div class="actions">
+                        <button class="btn outline" id="prev">{% if LANGUAGE_CODE == "en" %}Previous{% else %}Indietro{% endif %}</button>
+                        <button class="btn outline" id="next">{% if LANGUAGE_CODE == "en" %}Next{% else %}Avanti{% endif %}</button>
+                    </div>
+                </div>
+            </section>
+            <section id="record" aria-label="{% if LANGUAGE_CODE == "en" %}Visitor details{% else %}Scheda visitatore{% endif %}">
+                <button id="return" class="plain">← {% if LANGUAGE_CODE == "en" %}Visitor list{% else %}Elenco visitatori{% endif %}</button>
+                <div id="detail"></div>
+            </section>
+        </div>
+        <div class="split bottom">
+            <a href="{% url 'manage_bookings' %}" class="plain">{% if LANGUAGE_CODE == "en" %}Manage bookings{% else %}Gestisci prenotazioni{% endif %} →</a>
+            <button id="refresh" class="plain">{% if LANGUAGE_CODE == "en" %}Refresh{% else %}Aggiorna{% endif %}</button>
+        </div>
+        <dialog class="modal" id="dialog" aria-labelledby="dialog-title">
+            <form id="operation">
+                {% csrf_token %}
+                <h2 id="dialog-title"></h2>
+                <div id="review"></div>
+                <div id="problem" role="alert" class="alert error" hidden></div>
+                <div class="actions">
+                    <button type="button" class="btn outline" id="cancel">{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
+                    <button type="submit" class="btn" id="confirm">{% if LANGUAGE_CODE == "en" %}Confirm{% else %}Conferma{% endif %}</button>
+                </div>
+            </form>
+        </dialog>
     </div>
-</div>
-<script src="{% static 'js/visits.js' %}" defer></script>
 {% endblock %}

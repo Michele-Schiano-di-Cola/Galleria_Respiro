@@ -12,5 +12,6 @@ urlpatterns = [
     path("staff/bookings/", records.Collection.as_view(staff=True), name="staff_list"),
     path("staff/bookings/<uuid:code>/", records.Detail.as_view(staff=True), name="staff_detail"),
     path("staff/bookings/<uuid:code>/movements/", records.Movements.as_view(), name="movements"),
+    path("staff/reception/", records.Reception.as_view(), name="reception"),
     path("staff/attendance/", records.Attendance.as_view(), name="attendance"),
 ]

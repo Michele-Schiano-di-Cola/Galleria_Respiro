@@ -1,6 +1,7 @@
 from datetime import timedelta
 
-from django.db.models import Q, Sum
+from django.core.exceptions import ValidationError
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from exhibitions.schedule import archive_cutoff
@@ -34,6 +35,28 @@ def search(params):
             | Q(user__first_name__icontains=term) | Q(user__last_name__icontains=term)
         )
     return rows.order_by("-slot__starts_at", "-pk")
+
+
+def filter_state(rows, status, now):
+    if not status:
+        return rows
+    if status in ("cancelled_by_visitor", "cancelled_by_gallery"):
+        return rows.filter(cancelled_at__isnull=False, cancelled_by_visitor=status == "cancelled_by_visitor")
+    rows = rows.filter(cancelled_at=None)
+    if status in ("checked_in", "overdue"):
+        deadline = "slot__exit_by__lte" if status == "overdue" else "slot__exit_by__gt"
+        return rows.filter(entered__gt=F("exited"), **{deadline: now})
+    outside = rows.filter(entered=F("exited"))
+    if status == "no_show":
+        return outside.filter(entered=0, slot__ends_at__lte=now)
+    if status == "completed":
+        return outside.filter(Q(entered=F("party_size")) | Q(slot__ends_at__lte=now), entered__gt=0)
+    pending = outside.filter(entered__lt=F("party_size"), slot__ends_at__gt=now)
+    if status == "confirmed":
+        return pending.filter(slot__starts_at__gt=now)
+    if status == "in_progress":
+        return pending.filter(slot__starts_at__lte=now)
+    raise ValidationError("invalid_filter")
 
 
 def occupancy():

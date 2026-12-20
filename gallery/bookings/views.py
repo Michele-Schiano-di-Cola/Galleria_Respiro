@@ -6,11 +6,29 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import ensure_csrf_cookie
 
+from dashboard.permissions import staff_only
+from dashboard.queries import titles
+from exhibitions.models import TimeSlot
 from exhibitions.views import programme
 
 from . import queries, records
 from .models import Booking
 from .profile import profile_context
+
+
+@staff_only
+def management(request):
+    slots = TimeSlot.objects.filter(exhibition__status__in=["published", "cancelled"])
+    return render(request, "bookings/management.html", {
+        "shows": titles(request.LANGUAGE_CODE).items(),
+        "schedule": [{
+            "id": slot.pk, "show": slot.exhibition_id,
+            "date": timezone.localdate(slot.starts_at).isoformat(),
+            "time": timezone.localtime(slot.starts_at).strftime("%H:%M") + " – " +
+                    timezone.localtime(slot.ends_at).strftime("%H:%M"),
+            "active": slot.active,
+        } for slot in slots],
+    })
 
 
 @never_cache
