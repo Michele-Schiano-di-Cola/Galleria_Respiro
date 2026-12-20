@@ -1,11 +1,12 @@
-{% extends "base.html" %}
-
+{% extends "base_public.html" %}
 {% block content %}
-    <h1>Galleria Respiro</h1>
-    <p>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</p>
-    <a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Visits and bookings{% else %}Visite e prenotazioni{% endif %}</a>
-    <footer>
-        <span>{% if LANGUAGE_CODE == "en" %}Local development server{% else %}Server di sviluppo locale{% endif %}</span>
-        <a href="{% url 'admin:index' %}">{% if LANGUAGE_CODE == "en" %}Administration{% else %}Amministrazione{% endif %}</a>
-    </footer>
+    <section class="container intro" id="gallery">
+        <span class="eyebrow">{% if LANGUAGE_CODE == "en" %}Naples, Italy{% else %}Napoli, Italia{% endif %}</span>
+        <h1>Galleria Respiro</h1>
+        <p>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</p>
+        <div class="actions">
+            <a class="btn" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Visits and bookings{% else %}Visite e prenotazioni{% endif %} {% include "components/icon.html" with name="external" %}</a>
+            <a class="more" href="{% url 'admin:index' %}">{% if LANGUAGE_CODE == "en" %}Administration{% else %}Amministrazione{% endif %}</a>
+        </div>
+    </section>
 {% endblock %}

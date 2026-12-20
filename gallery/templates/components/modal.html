@@ -1,0 +1,8 @@
+<dialog class="modal" id="{{ modal_id }}" aria-labelledby="{{ modal_id }}-title">
+    <h2 id="{{ modal_id }}-title">{{ heading }}</h2>
+    <p>{{ description }}</p>
+    <form method="dialog" class="actions">
+        <button autofocus class="btn outline" value="cancel">{% if confirm_label %}{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}{% endif %}</button>
+        {% if confirm_label %}<button class="btn {{ variant }}" value="confirm">{{ confirm_label }}</button>{% endif %}
+    </form>
+</dialog>

@@ -1,0 +1,34 @@
+{% load static %}
+<header class="site-header{% if staff %} staff-header{% endif %}">
+    <div class="skirt" aria-hidden="true">
+        <svg viewBox="0 0 310 62" preserveAspectRatio="none"><path d="M0 0H310V18C272 18 287 62 237 62H73C23 62 38 18 0 18Z"/></svg>
+    </div>
+    <nav aria-label="{% if LANGUAGE_CODE == "en" %}Main{% else %}Principale{% endif %}">
+        {% if staff %}
+            <a class="public-link" href="{% url 'home' %}" aria-label="{% if LANGUAGE_CODE == "en" %}Public site{% else %}Sito pubblico{% endif %}">← <span>{% if LANGUAGE_CODE == "en" %}Public site{% else %}Sito pubblico{% endif %}</span></a>
+        {% else %}
+            <button type="button" class="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+                {% include "components/icon.html" with name="menu" %}
+            </button>
+            <div class="site-menu" id="site-menu">
+                <a href="{% url 'home' %}#gallery">{% if LANGUAGE_CODE == "en" %}Gallery{% else %}La galleria{% endif %}</a>
+                <a href="{% url 'visits' %}#show">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
+                <a href="#hours">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
+                <div class="mobile-tools">{% include "components/account_link.html" %}{% include "components/language.html" %}</div>
+            </div>
+        {% endif %}
+        <a class="brand" href="{% url 'home' %}" aria-label="Galleria Respiro — Home">
+            <img class="full" src="{% static 'images/logo-white.svg' %}" alt="">
+            <img class="mini" src="{% static 'images/symbol-white.svg' %}" alt="">
+        </a>
+        <div class="tools">
+            {% include "components/language.html" %}
+            {% if staff %}
+                <span class="role">{% include "components/icon.html" with name="user" %}{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+            {% else %}
+                {% include "components/account_link.html" %}
+                <a class="book" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Book{% else %}Prenota{% endif %} {% include "components/icon.html" with name="external" %}</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>

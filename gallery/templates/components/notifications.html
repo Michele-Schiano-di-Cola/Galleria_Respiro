@@ -1,0 +1,3 @@
+{% for message in messages %}
+    {% include "components/alert.html" with kind=message.level_tag text=message %}
+{% endfor %}

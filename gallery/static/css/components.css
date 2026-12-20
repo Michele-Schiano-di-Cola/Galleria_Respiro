@@ -1,0 +1,74 @@
+.icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.actions, .pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.pagination { justify-content: space-between; margin-block: 20px; }
+.btn, .more, .loading, .status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-decoration: none;
+    min-height: 44px;
+}
+.btn {
+    --accent: var(--blue);
+    min-height: 48px;
+    padding: 10px 20px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    transition: background var(--duration), color var(--duration);
+}
+.btn:focus-visible { outline-color: var(--accent); }
+.btn.danger { --accent: var(--red); }
+.btn.success { --accent: var(--green); }
+.btn.outline { background: white; color: var(--accent); }
+.btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 84%, black); color: white; }
+.more { color: var(--blue); border-bottom: 1px solid; }
+.more:hover { box-shadow: inset 0 -1px; }
+.field { display: grid; gap: 8px; min-width: 0; font-size: .9375rem; color: var(--muted); }
+.field :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 1rem;
+    color: var(--ink);
+    background-color: white;
+    border: 1px solid #9faabe;
+    border-radius: 0;
+}
+.field select {
+    appearance: none;
+    padding-right: 44px;
+    background: white url("../icons/chevron.svg") right 16px center / 16px no-repeat;
+}
+.field textarea { resize: vertical; }
+.field [aria-invalid=true] { border-color: var(--red); }
+.field [readonly], .field :disabled { background-color: #f6f7fa; color: var(--muted); }
+.checkbox { display: flex; align-items: flex-start; gap: 10px; margin-block: 18px; }
+.checkbox input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--blue); }
+.modal { width: min(94vw, 510px); max-height: 90svh; border: 0; padding: clamp(22px, 4vw, 36px); color: var(--ink); }
+.modal h2 { font-size: 28px; }
+.modal::backdrop { background: #08183d9e; }
+body:has(.modal[open]) { overflow: hidden; }
+.alert { display: flex; align-items: flex-start; gap: 12px; margin-block: 16px; border-left: 4px solid; background: #eff3ff; color: var(--blue); padding: 14px 18px; }
+.alert .icon { margin-top: 2px; }
+.alert.warning { border-color: var(--yellow); background: #fffae9; color: #573900; }
+.alert.success { background: #eafff3; color: #007f45; }
+.alert.error { background: #fff0f2; color: #c91031; }
+.status { min-height: unset; gap: 8px; font-size: .9rem; }
+.status::before { content: ""; width: 8px; height: 8px; background: currentColor; border-radius: 50%; }
+.status.success { color: var(--green); }
+.status.error, .field-error { color: var(--red); }
+.status.warning { color: #936000; }
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; text-align: left; border-collapse: collapse; }
+.data-table th, .data-table td { border-bottom: 1px solid var(--line); padding: 16px 10px; font-weight: 500; }
+.data-table th:first-child, .data-table td:first-child { padding-left: 0; }
+.data-table thead th { color: var(--muted); font-size: .875rem; }
+.loading::before { content: ""; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; width: 18px; height: 18px; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (forced-colors: active) {
+    .field select { appearance: auto; }
+}

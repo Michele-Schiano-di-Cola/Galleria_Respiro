@@ -1,0 +1,4 @@
+<div class="alert {{ kind }}" role="{% if kind == 'error' %}alert{% else %}status{% endif %}">
+    {% include "components/icon.html" with name=kind %}
+    <span>{{ text }}</span>
+</div>

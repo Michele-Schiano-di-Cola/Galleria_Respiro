@@ -1,0 +1,30 @@
+{% load static %}
+<footer class="site-footer">
+    <div>
+        <a href="{% url 'home' %}"><img width="148" src="{% static 'images/logo.svg' %}" alt="Galleria Respiro"></a>
+        <p>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</p>
+        {% include "components/social.html" %}
+    </div>
+    <div>
+        <b>{% if LANGUAGE_CODE == "en" %}Contact{% else %}Contatti{% endif %}</b>
+        <p>{% if LANGUAGE_CODE == "en" %}Near Via dei Mille, Chiaia, Naples{% else %}Zona Via dei Mille, Chiaia, Napoli{% endif %}</p>
+        info@galleriarespiro.example
+    </div>
+    <div id="hours">
+        <b>{% if LANGUAGE_CODE == "en" %}Opening hours{% else %}Orari di apertura{% endif %}</b>
+        <p>{% if LANGUAGE_CODE == "en" %}Tue – Thu and Sun, 10 am – 6 pm{% else %}Mar – Gio e Dom, 10:00–18:00{% endif %}</p>
+        <p>{% if LANGUAGE_CODE == "en" %}Fri – Sat, 10 am – 8 pm{% else %}Ven – Sab, 10:00–20:00{% endif %}</p>
+        <p>{% if LANGUAGE_CODE == "en" %}Closed Mondays and holidays{% else %}Lunedì e festivi chiuso{% endif %}</p>
+    </div>
+    <div>
+        <a href="{% url 'visits' %}#show">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
+        <a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
+        <button type="button" data-dialog="privacy">{% if LANGUAGE_CODE == "en" %}Privacy and cookies{% else %}Privacy e cookie{% endif %}</button>
+    </div>
+    <small>© {% now "Y" %} Galleria Respiro — {% if LANGUAGE_CODE == "en" %}University prototype — Simulated gallery{% else %}Prototipo universitario — Galleria simulata{% endif %}</small>
+</footer>
+{% if LANGUAGE_CODE == "en" %}
+    {% include "components/modal.html" with modal_id="privacy" heading="Privacy and cookies" description="This local prototype uses session, language and CSRF cookies. Use test data only." %}
+{% else %}
+    {% include "components/modal.html" with modal_id="privacy" heading="Privacy e cookie" description="Il prototipo locale utilizza cookie di sessione, lingua e protezione CSRF. Usa solo dati di prova." %}
+{% endif %}

@@ -1,0 +1,35 @@
+{% extends layout %}
+{% block content %}
+<div {% if layout == "base_public.html" %}class="container"{% endif %}>
+    <h1>{% if LANGUAGE_CODE == "en" %}Components{% else %}Componenti{% endif %}</h1>
+    <p><a href="?">{% if LANGUAGE_CODE == "en" %}Public site{% else %}Sito pubblico{% endif %}</a> / <a href="?staff=1">{% if LANGUAGE_CODE == "en" %}Staff{% else %}Personale{% endif %}</a></p>
+    <div class="grid">
+        <label class="field">Email<input type="email" placeholder="nome@example.test"></label>
+        <label class="field">{% if LANGUAGE_CODE == "en" %}Time slot{% else %}Turno{% endif %}<select><option>10:00 – 12:00</option><option>12:00 – 14:00</option></select></label>
+    </div>
+    <label class="checkbox"><input type="checkbox">{% if LANGUAGE_CODE == "en" %}Show availability{% else %}Mostra disponibilità{% endif %}</label>
+    <div class="actions">
+        <button class="btn" type="button" data-dialog="example">{% include "components/icon.html" with name="calendar" %} {% if LANGUAGE_CODE == "en" %}Test confirmation{% else %}Prova conferma{% endif %}</button>
+        <button class="btn outline" disabled>{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
+        {% include "components/loading.html" %}
+    </div>
+    {% if LANGUAGE_CODE == "en" %}
+        {% include "components/modal.html" with modal_id="example" heading="Delete booking?" description="Preview only. No data will change." confirm_label="Confirm" variant="danger" %}
+        {% include "components/alert.html" with kind="success" text="Booking confirmed." %}
+        {% include "components/alert.html" with kind="warning" text="Two places left." %}
+        {% include "components/alert.html" with kind="error" text="Slot full." %}
+    {% else %}
+        {% include "components/modal.html" with modal_id="example" heading="Eliminare la prenotazione?" description="Anteprima senza modifiche ai dati." confirm_label="Conferma" variant="danger" %}
+        {% include "components/alert.html" with kind="success" text="Prenotazione confermata." %}
+        {% include "components/alert.html" with kind="warning" text="Rimangono due posti." %}
+        {% include "components/alert.html" with kind="error" text="Turno completo." %}
+    {% endif %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}</th><th>{% if LANGUAGE_CODE == "en" %}Status{% else %}Stato{% endif %}</th></tr></thead>
+            <tbody><tr><td>{{ page_obj.object_list.0 }}</td><td><span class="status success">{% if LANGUAGE_CODE == "en" %}Published{% else %}Pubblicata{% endif %}</span></td></tr></tbody>
+        </table>
+    </div>
+    {% include "components/pagination.html" %}
+</div>
+{% endblock %}

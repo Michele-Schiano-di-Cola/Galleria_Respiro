@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block header %}{% include "components/header.html" with staff=True %}{% endblock %}
+{% block footer %}
+    <footer class="staff-footer">
+        <span>Galleria Respiro, {% if LANGUAGE_CODE == "en" %}Naples{% else %}Napoli{% endif %}</span>
+        <a href="{% url 'dashboard:overview' %}">Dashboard</a>
+    </footer>
+{% endblock %}

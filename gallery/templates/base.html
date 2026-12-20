@@ -1,26 +1,30 @@
-{% load static %}
+{% load static i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Galleria Respiro{% endblock %}</title>
+    <link rel="icon" href="{% static 'images/symbol.svg' %}">
+    <link rel="preload" href="{% static 'fonts/DMSans.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    {% block styles %}{% endblock %}
+    <script type="module" src="{% static 'js/navigation.js' %}"></script>
+    <script type="module" src="{% static 'js/components/dialog.js' %}"></script>
+    {% block scripts %}{% endblock %}
 </head>
 <body>
-    <header>
-        <span>{% if LANGUAGE_CODE == "en" %}Naples, Italy{% else %}Napoli, Italia{% endif %}</span>
-        <form action="{% url 'set_language' %}" method="post">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            {% for code, name in LANGUAGES %}
-                <button type="submit" name="language" value="{{ code }}" lang="{{ code }}"
-                        aria-label="{{ name }}" aria-pressed="{% if LANGUAGE_CODE == code %}true{% else %}false{% endif %}">
-                    {{ code|upper }}
-                </button>
-            {% endfor %}
-        </form>
-    </header>
-    <main>{% block content %}{% endblock %}</main>
+    <a class="skip" href="#content">{% if LANGUAGE_CODE == "en" %}Skip to content{% else %}Vai al contenuto{% endif %}</a>
+    {% block header %}{% include "components/header.html" %}{% endblock %}
+    <main id="content" class="{% block main_class %}container{% endblock %}">
+        {% include "components/notifications.html" %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block footer %}{% include "components/footer.html" %}{% endblock %}
+    {% block dialogs %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 128 128" fill="#FFFFFF" role="img" aria-label="Galleria Respiro">
+  <g id="breath">
+    <path id="upper" d="M4 62C37 56 48 4 95 8C61 16 54 68 4 62Z"/>
+    <path id="middle" d="M2 85C57 84 61 19 126 36C73 37 68 102 2 85Z"/>
+    <path id="lower" d="M33 113C71 105 74 53 124 59C91 65 80 117 33 113Z"/>
+  </g>
+</svg>

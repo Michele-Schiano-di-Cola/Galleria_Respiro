@@ -1,0 +1,9 @@
+{% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="{% if LANGUAGE_CODE == "en" %}Pagination{% else %}Paginazione{% endif %}">
+        <span>{% if LANGUAGE_CODE == "en" %}Page{% else %}Pagina{% endif %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        <div class="actions">
+            {% if page_obj.has_previous %}<a class="btn outline" href="{% querystring page=page_obj.previous_page_number %}">← {% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</a>{% endif %}
+            {% if page_obj.has_next %}<a class="btn outline" href="{% querystring page=page_obj.next_page_number %}">{% if LANGUAGE_CODE == "en" %}Next{% else %}Avanti{% endif %} →</a>{% endif %}
+        </div>
+    </nav>
+{% endif %}
