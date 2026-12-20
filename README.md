@@ -16,6 +16,33 @@ Se la cartella `.venv` è già configurata, aggiorna le dipendenze dopo aver sca
 
 Apri [Galleria Respiro](http://127.0.0.1:8000/) e usa il selettore IT/EN. Per arrestare il server premi Ctrl+C nel terminale. Se la porta 8000 è già occupata, puoi usare 8001 sia nel comando sia nel browser.
 
+## Dati dimostrativi
+
+Dopo le migrazioni, su un database locale vuoto e con debug attivo, esegui una sola volta
+
+```powershell
+.\.venv\Scripts\python.exe .\gallery\manage.py seed_demo
+```
+
+Per usare le otto fotografie del briefing al posto delle copertine testuali, aggiungi `--images "C:\percorso\Briefing95"` alla prima esecuzione. Le foto restano fuori da Git. I nomi dei file, i crediti e i riferimenti storici sono in [exhibitions.json](gallery/bookings/demo/exhibitions.json). Le date a Napoli, le tariffe e le visite sono simulate. La modalità senza foto funziona offline.
+
+Il comando mostra una sola volta la password casuale condivisa dai sei accessi dimostrativi. Conservala in locale e usa questi account esclusivamente per la demo su 127.0.0.1. In caso di smarrimento usa `python gallery/manage.py changepassword head@example.test` con l’ambiente virtuale attivo. Un secondo avvio della demo lascia invariati i dati e le password. Un database già popolato con dati propri viene preservato.
+
+| Accesso | Prova |
+|---|---|
+| head@example.test | Dashboard e analisi economica |
+| admin1@example.test, admin2@example.test, admin3@example.test | Accoglienza e statistiche operative |
+| visitor_001@example.test | Prenotazioni già effettuate |
+| visitor_200@example.test | Nuova prenotazione per le mostre del 2027 |
+
+La simulazione ha come riferimento il 20 dicembre 2026. Il calendario segue l’orologio del computer e le date restano fisse. Tra una mostra e l’altra il monitoraggio in tempo reale è vuoto. Seleziona tutto il periodo nelle statistiche per consultare lo storico.
+
+- **Un sole in sala**, 1–13 dicembre 2026. Su 1.693 persone prenotate si registrano 1.635 ingressi e 58 assenze. L’incasso è di 15.083 €.
+- **A passo d’acqua**, 20–28 febbraio 2027. Il 20 alle 10 il turno è completo. Alle 12 resta un posto.
+- **Di fronte a Vincent**, 6–21 marzo 2027. Il 6 alle 12 si prevedono fino a 27 presenze considerando la possibile permanenza dal turno precedente. Alle 14 la stima scende a 10.
+
+Le [prenotazioni simulate](gallery/bookings/demo/bookings.csv) usano identificativi fittizi. Il comando genera i turni con il calendario della galleria. I test confrontano i valori ottenuti con i [risultati attesi per turno](gallery/bookings/demo/slots.csv).
+
 ## Dashboard del personale
 
 Dopo l’accesso da [Visite e prenotazioni](http://127.0.0.1:8000/visits/) con un account del personale si apre la [dashboard](http://127.0.0.1:8000/dashboard/). Il pannello Django contiene anche un collegamento diretto. La [guida della dashboard](docs/dashboard.md) spiega indicatori, confronto, filtri ed esportazioni. L’analisi economica è riservata agli Head Admin. Chart.js è incluso nei file statici e funziona offline.

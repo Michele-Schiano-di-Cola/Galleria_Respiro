@@ -1,0 +1,216 @@
+{
+  "as_of": "2026-12-20",
+  "simulation": true,
+  "events": [
+    {
+      "key": "weather",
+      "source": {
+        "title": "The weather project",
+        "venue": "Tate Modern, Londra",
+        "from": "2003-10-16",
+        "to": "2004-03-21",
+        "url": "https://olafureliasson.net/exhibition/the-weather-project-2003/"
+      },
+      "exhibition": {
+        "artists": [
+          "Olafur Eliasson"
+        ],
+        "categories": [
+          "photography",
+          "installation"
+        ],
+        "artwork_count": 24,
+        "translations": {
+          "it": {
+            "title": "Un sole in sala",
+            "theme": "The weather project · Luce e percezione",
+            "description": "Un disco arancione si accende nella Turbine Hall della Tate Modern. Nel soffitto a specchio si vedono centinaia di persone distese sul pavimento. Le fotografie seguono i visitatori che, guardando verso l’alto, si scoprono parte dell’installazione di Olafur Eliasson."
+          },
+          "en": {
+            "title": "An Indoor Sun",
+            "theme": "The weather project · Light and perception",
+            "description": "An orange disc glows in Tate Modern’s Turbine Hall. A mirrored ceiling reflects hundreds of people lying on the floor. These photographs follow visitors as they look up and discover their own place in Olafur Eliasson’s installation."
+          }
+        },
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-13",
+        "first_opening": null,
+        "last_closing": null,
+        "excluded_dates": [],
+        "disabled_slots": [],
+        "slot_minutes": 60,
+        "slot_capacity": 30,
+        "allow_extension": true,
+        "price_cents": 1200,
+        "reduced_price_cents": 700
+      },
+      "images": [
+        {
+          "position": 0,
+          "file": "weather-4.jpg",
+          "alt_it": "Sagome dei visitatori davanti al sole arancione.",
+          "alt_en": "Visitors silhouetted against the orange sun.",
+          "credit": "wonderferret",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Weather_Project.jpg",
+          "license": "CC BY 2.0"
+        },
+        {
+          "position": 1,
+          "file": "weather-1.jpg",
+          "alt_it": "La Turbine Hall e il pubblico riflesso nel soffitto.",
+          "alt_en": "The Turbine Hall and visitors reflected on the ceiling.",
+          "credit": "Michael Reeve",
+          "source": "https://commons.wikimedia.org/wiki/File:Tate.modern.weather.project.jpg",
+          "license": "CC BY-SA 3.0"
+        },
+        {
+          "position": 2,
+          "file": "weather-3.jpg",
+          "alt_it": "La luce del disco si riflette sul pavimento della sala.",
+          "alt_en": "Light from the disc reflected on the floor of the hall.",
+          "credit": "Bryan Ledgard",
+          "source": "https://commons.wikimedia.org/wiki/File:Tate_Modern_weather_project_(70520281).jpg",
+          "license": "CC BY 2.0"
+        }
+      ]
+    },
+    {
+      "key": "piers",
+      "source": {
+        "title": "The Floating Piers",
+        "venue": "Lago d’Iseo, Italia",
+        "from": "2016-06-18",
+        "to": "2016-07-03",
+        "url": "https://christojeanneclaude.net/artworks/the-floating-piers/"
+      },
+      "exhibition": {
+        "artists": [
+          "Christo",
+          "Jeanne-Claude"
+        ],
+        "categories": [
+          "photography",
+          "installation"
+        ],
+        "artwork_count": 32,
+        "translations": {
+          "it": {
+            "title": "A passo d’acqua",
+            "theme": "The Floating Piers · Arte e paesaggio",
+            "description": "Da lontano, una linea color zafferano attraversa il lago d’Iseo. Da vicino, quella linea si riempie di passi. Le fotografie raccontano il progetto di Christo e Jeanne-Claude seguendo il tragitto dalle rive di Sulzano fino all’isola di San Paolo."
+          },
+          "en": {
+            "title": "Walking on Water",
+            "theme": "The Floating Piers · Art and landscape",
+            "description": "From a distance, a saffron line crosses Lake Iseo. Up close, the line fills with footsteps. Photographs trace Christo and Jeanne-Claude’s project from the shores of Sulzano to the island of San Paolo."
+          }
+        },
+        "start_date": "2027-02-20",
+        "end_date": "2027-02-28",
+        "first_opening": null,
+        "last_closing": null,
+        "excluded_dates": [],
+        "disabled_slots": [],
+        "slot_minutes": 120,
+        "slot_capacity": 35,
+        "allow_extension": false,
+        "price_cents": 1400,
+        "reduced_price_cents": 800
+      },
+      "images": [
+        {
+          "position": 0,
+          "file": "piers-1.jpg",
+          "alt_it": "Passerelle color zafferano tra l’isola di San Paolo e Monte Isola.",
+          "alt_en": "Saffron walkways between San Paolo and Monte Isola.",
+          "credit": "Visit Lake Iseo",
+          "source": "https://visitlakeiseo.info/arte-e-cultura/the-floating-piers/",
+          "license": "Solo riferimento locale. Riuso da verificare.",
+          "download": "https://visitlakeiseo.info/wp-content/uploads/2020/03/the-floating-piers.jpg"
+        },
+        {
+          "position": 1,
+          "file": "piers-2.jpg",
+          "alt_it": "Veduta aerea del lago d’Iseo tra le nuvole.",
+          "alt_en": "Aerial view of Lake Iseo through the clouds.",
+          "credit": "Reinhard Kraasch",
+          "source": "https://commons.wikimedia.org/wiki/File:RK_1606_8681_Christo_Floating_Piers.jpg",
+          "license": "CC BY-SA 4.0"
+        },
+        {
+          "position": 2,
+          "file": "piers-3.jpg",
+          "alt_it": "Persone in cammino sul pontile che circonda San Paolo.",
+          "alt_en": "People walking along the pier around San Paolo.",
+          "credit": "© linoolmostudio · Visit Lake Iseo",
+          "source": "https://visitlakeiseo.info/arte-e-cultura/the-floating-piers/",
+          "license": "Solo riferimento locale. Riuso da verificare.",
+          "download": "https://visitlakeiseo.info/wp-content/uploads/2020/03/the-floating-piers-18.jpg"
+        }
+      ]
+    },
+    {
+      "key": "portraits",
+      "source": {
+        "title": "Van Gogh. Self-Portraits",
+        "venue": "The Courtauld Gallery, Londra",
+        "from": "2022-02-03",
+        "to": "2022-05-08",
+        "url": "https://courtauld.ac.uk/whats-on/van-gogh-self-portraits-22/"
+      },
+      "exhibition": {
+        "artists": [
+          "Vincent van Gogh"
+        ],
+        "categories": [
+          "painting"
+        ],
+        "artwork_count": 16,
+        "translations": {
+          "it": {
+            "title": "Di fronte a Vincent",
+            "theme": "Autoritratti · Pittura postimpressionista",
+            "description": "Guardate il bordo del cappello di paglia, poi seguite le pennellate intorno agli occhi. In sedici riproduzioni di autoritratti di Van Gogh, il volto rimane riconoscibile mentre cambiano la tavolozza, la direzione del tratto e la distanza dallo specchio."
+          },
+          "en": {
+            "title": "Facing Vincent",
+            "theme": "Self-portraits · Post-Impressionist painting",
+            "description": "Look at the brim of the straw hat, then follow the brushstrokes around the eyes. Across sixteen reproductions of Van Gogh’s self-portraits, the face remains familiar as the palette, the direction of each stroke and the distance from the mirror change."
+          }
+        },
+        "start_date": "2027-03-06",
+        "end_date": "2027-03-21",
+        "first_opening": null,
+        "last_closing": null,
+        "excluded_dates": [],
+        "disabled_slots": [],
+        "slot_minutes": 120,
+        "slot_capacity": 30,
+        "allow_extension": true,
+        "price_cents": 1600,
+        "reduced_price_cents": 900
+      },
+      "images": [
+        {
+          "position": 0,
+          "file": "straw-hat.jpg",
+          "alt_it": "Autoritratto con cappello di paglia, 1887.",
+          "alt_en": "Self-Portrait with a Straw Hat, 1887.",
+          "credit": "Vincent van Gogh · The Metropolitan Museum of Art",
+          "source": "https://www.metmuseum.org/art/collection/search/436532",
+          "license": "Public Domain"
+        },
+        {
+          "position": 1,
+          "file": "courtauld.jpg",
+          "alt_it": "Un visitatore osserva gli autoritratti alla Courtauld Gallery di Londra.",
+          "alt_en": "A visitor looking at the self-portraits at The Courtauld Gallery in London.",
+          "credit": "© Fergus Carmichael · The Courtauld",
+          "source": "https://courtauld.ac.uk/whats-on/van-gogh-self-portraits-22/",
+          "license": "Solo riferimento locale. Riuso da verificare.",
+          "download": "https://courtauld.ac.uk/wp-content/uploads/2022/02/The-Morgan-Stanley-Exhibition_-Van-Gogh.-Self-Portraits-at-The-Courtauld-Gallery.-Photo-%C2%A9Fergus-Carmichael-1258x0-c-default.jpg"
+        }
+      ]
+    }
+  ]
+}
