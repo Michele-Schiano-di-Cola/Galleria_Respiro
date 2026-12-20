@@ -35,7 +35,7 @@
 </h2>
 <p>{% if LANGUAGE_CODE == "en" %}From Via dei Mille, a few steps take you to our windows. Daylight moves across the concrete floor and the white walls. From the bench, the street becomes part of the exhibition.{% else %}Da Via dei Mille bastano pochi passi per arrivare alle nostre vetrate. La luce del giorno attraversa il pavimento in cemento e sale sulle pareti bianche. Dalla panca, anche la strada entra nella mostra.{% endif %}</p>
 <p>{% if LANGUAGE_CODE == "en" %}Each exhibition changes the way you move through the room. A painting invites you closer to see the brushstrokes. A sculpture asks you to walk around it. We leave room for both.{% else %}A ogni mostra cambia il modo di attraversare la sala. Per distinguere le pennellate di un dipinto ti avvicini. Per scoprire l’altro lato di una scultura le giri intorno. Lasciamo spazio a entrambi i gesti.{% endif %}</p>
-<a class="more" href="{% url 'home' %}#shows">{% if LANGUAGE_CODE == "en" %}Explore exhibitions →{% else %}Scopri le mostre →{% endif %}</a>
+<a class="more" href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}Explore exhibitions →{% else %}Scopri le mostre →{% endif %}</a>
 </div>
 </section>
 <section class="rhythm">

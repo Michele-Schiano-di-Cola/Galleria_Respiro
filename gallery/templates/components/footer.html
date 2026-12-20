@@ -17,7 +17,7 @@
         <p>{% if LANGUAGE_CODE == "en" %}Closed Mondays and holidays{% else %}Lunedì e festivi chiuso{% endif %}</p>
     </div>
     <div>
-        <a href="{% url 'home' %}#shows">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
+        <a href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
         <a href="{% url 'plan_visit' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
         <button type="button" data-dialog="privacy">{% if LANGUAGE_CODE == "en" %}Privacy and cookies{% else %}Privacy e cookie{% endif %}</button>
     </div>

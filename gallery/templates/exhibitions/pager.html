@@ -1,0 +1,3 @@
+<button type="button" data-move="-1" aria-label="{% if LANGUAGE_CODE == "en" %}Previous image{% else %}Immagine precedente{% endif %}">←</button>
+<span class="counter" aria-live="polite">01 / {{ photos|length|stringformat:"02d" }}</span>
+<button type="button" data-move="1" aria-label="{% if LANGUAGE_CODE == "en" %}Next image{% else %}Immagine successiva{% endif %}">→</button>

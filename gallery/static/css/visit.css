@@ -69,3 +69,5 @@
 @media(max-width:760px) { .anchors a { gap: 2px }
 .btn.primary { width: 100% }
 }
+.offer .event { color: inherit; text-decoration: none; }
+.offer .event:hover strong { color: var(--blue); }

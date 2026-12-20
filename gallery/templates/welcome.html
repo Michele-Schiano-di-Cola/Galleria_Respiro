@@ -16,7 +16,7 @@
                 <div class="label">{% if show.phase == "ongoing" %}{% if LANGUAGE_CODE == "en" %}Now showing{% else %}In corso{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Upcoming{% else %}In programma{% endif %}{% endif %} / {{ show.dates }}</div>
                 <h1>{{ show.title }}</h1>
                 <p>{{ show.artist_names }}</p>
-                <button class="more" data-dialog="summary-{{ show.pk }}">{% if LANGUAGE_CODE == "en" %}Explore the exhibition{% else %}Scopri la mostra{% endif %} →</button>
+                <a class="more" href="{% url 'exhibition_detail' show.pk %}">{% if LANGUAGE_CODE == "en" %}Explore the exhibition{% else %}Scopri la mostra{% endif %} →</a>
             </div>
         </div>
     {% empty %}
@@ -51,17 +51,17 @@
     <h2>{% if LANGUAGE_CODE == "en" %}Upcoming exhibitions{% else %}Mostre in programma{% endif %}</h2>
     <div class="pair">
         {% for show in shows %}
-            <button data-dialog="summary-{{ show.pk }}">
+            <a href="{% url 'exhibition_detail' show.pk %}">
                 {% include "components/cover.html" %}
                 <span class="label">{{ show.dates }}</span>
                 <strong>{{ show.title }}</strong>
                 <span>{{ show.artist_names }}</span>
-            </button>
+            </a>
         {% empty %}
             <p>{% if LANGUAGE_CODE == "en" %}New dates will be published here.{% else %}Le prossime date saranno pubblicate qui.{% endif %}</p>
         {% endfor %}
     </div>
-    {% if past %}<button class="more" data-dialog="archive">{% if LANGUAGE_CODE == "en" %}Past exhibitions{% else %}Mostre passate{% endif %} →</button>{% endif %}
+    {% if past %}<a class="more" href="{% url 'catalogue' %}?filter=past">{% if LANGUAGE_CODE == "en" %}Past exhibitions{% else %}Mostre passate{% endif %} →</a>{% endif %}
 </section>
 <section id="experience">
 <h2>{% if LANGUAGE_CODE == "en" %}The Respiro experience{% else %}L’esperienza Respiro{% endif %}</h2>
@@ -104,26 +104,4 @@
 </a>
 </div>
 </section>
-{% endblock %}
-{% block dialogs %}
-{% for show in shows %}
-    <dialog class="modal" id="summary-{{ show.pk }}" aria-labelledby="title-{{ show.pk }}">
-        <h2 id="title-{{ show.pk }}">{{ show.title }}</h2>
-        <p>{{ show.artist_names }}<br>{{ show.dates }}</p>
-        {{ show.description|linebreaks }}
-        <form class="actions" method="dialog">
-            <a class="btn" href="{% url 'plan_visit' %}#show-{{ show.pk }}">{% if LANGUAGE_CODE == "en" %}Dates and tickets{% else %}Date e biglietti{% endif %}</a>
-            <button class="btn outline">{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}</button>
-        </form>
-    </dialog>
-{% endfor %}
-{% if past %}
-    <dialog class="modal" id="archive" aria-labelledby="archive-title">
-        <h2 id="archive-title">{% if LANGUAGE_CODE == "en" %}Past exhibitions{% else %}Mostre passate{% endif %}</h2>
-        {% for show in past %}
-            <p><strong>{{ show.title }}</strong><br>{{ show.artist_names }}<br>{{ show.dates }}</p>
-        {% endfor %}
-        <form method="dialog"><button class="btn outline">{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}</button></form>
-    </dialog>
-{% endif %}
 {% endblock %}

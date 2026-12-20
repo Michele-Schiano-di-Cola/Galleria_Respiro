@@ -1,0 +1,59 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/catalogue.css' %}">
+{% endblock %}
+
+{% block main_class %}public-page catalogue-page{% endblock %}
+{% block content %}
+<div class="trail">
+    <a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span><span>{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</span>
+</div>
+<div class="headline">
+    <h1>{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</h1>
+    <nav class="filters" aria-label="{% if LANGUAGE_CODE == "en" %}Filter exhibitions{% else %}Filtra le mostre{% endif %}">
+        <a href="{% url 'catalogue' %}"{% if selected == "all" %} aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}All{% else %}Tutte{% endif %}</a>
+        <a href="{% url 'catalogue' %}?filter=current"{% if selected == "current" %} aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Current{% else %}In corso{% endif %}</a>
+        <a href="{% url 'catalogue' %}?filter=upcoming"{% if selected == "upcoming" %} aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Upcoming{% else %}In programma{% endif %}</a>
+        <a href="{% url 'catalogue' %}?filter=past"{% if selected == "past" %} aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Past{% else %}Passate{% endif %}</a>
+    </nav>
+</div>
+{% if selected == "past" %}
+    <p class="archive-note">{% if LANGUAGE_CODE == "en" %}Exhibitions from the past two years.{% else %}Le mostre degli ultimi due anni.{% endif %}</p>
+{% endif %}
+{% if shows %}
+    <div class="works">
+        {% for show in shows %}
+            <a class="work" data-status="{{ show.phase }}" href="{% url 'exhibition_detail' show.pk %}">
+                <span class="art">{% include "components/cover.html" %}</span>
+                <span class="metadata">
+                    <span class="label">{% include "exhibitions/state.html" %}</span>
+                    <span>{{ show.dates }}</span>
+                </span>
+                <span class="titleline">{{ show.title }}{% include "components/icon.html" with name="external" %}</span>
+                <span class="artist">{{ show.artist_names }}</span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="notice">
+        {% if selected == "current" %}
+            <h2>{% if LANGUAGE_CODE == "en" %}There is no exhibition on view today.{% else %}Oggi non ci sono mostre in corso.{% endif %}</h2>
+            {% if upcoming %}
+                <p>{% if LANGUAGE_CODE == "en" %}The next exhibition, {{ upcoming.0.title }}, opens on {{ upcoming.0.start_date|date:"j F Y" }}.{% else %}La prossima mostra, {{ upcoming.0.title }}, apre il {{ upcoming.0.start_date|date:"j F Y" }}.{% endif %}</p>
+            {% endif %}
+        {% elif selected == "past" %}
+            <h2>{% if LANGUAGE_CODE == "en" %}No exhibitions in the archive.{% else %}Non ci sono mostre in archivio.{% endif %}</h2>
+        {% else %}
+            <h2>{% if LANGUAGE_CODE == "en" %}No exhibitions are currently scheduled.{% else %}Al momento non ci sono mostre in programma.{% endif %}</h2>
+        {% endif %}
+        {% if upcoming %}
+            <a class="more" href="?filter=upcoming">{% if LANGUAGE_CODE == "en" %}View upcoming exhibitions{% else %}Vedi le mostre in programma{% endif %} →</a>
+        {% elif selected != "all" %}
+            <a class="more" href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}All exhibitions{% else %}Tutte le mostre{% endif %} →</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

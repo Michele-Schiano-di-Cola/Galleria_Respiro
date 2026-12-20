@@ -4,6 +4,10 @@
   "events": [
     {
       "key": "weather",
+      "context": {
+        "it": "Tra il 2003 e il 2004, Eliasson trasformò una sala della Tate Modern di Londra in un paesaggio. A Napoli abbiamo ripercorso quell’esperienza attraverso 24 fotografie.",
+        "en": "In 2003 and 2004, Eliasson turned a room at Tate Modern in London into a landscape. In Naples we revisited that experience through 24 photographs."
+      },
       "source": {
         "title": "The weather project",
         "venue": "Tate Modern, Londra",
@@ -76,6 +80,10 @@
     },
     {
       "key": "piers",
+      "context": {
+        "it": "Nel 2016, per sedici giorni, si poteva raggiungere Monte Isola a piedi da Sulzano. A Napoli, 32 fotografie accostano le vedute aeree del lago alla trama del tessuto sotto i passi dei visitatori.",
+        "en": "For sixteen days in 2016, visitors could walk from Sulzano to Monte Isola. In Naples, 32 photographs pair aerial views of the lake with the fabric underfoot."
+      },
       "source": {
         "title": "The Floating Piers",
         "venue": "Lago d’Iseo, Italia",
@@ -151,6 +159,10 @@
     },
     {
       "key": "portraits",
+      "context": {
+        "it": "Il percorso prende spunto dalla mostra alla Courtauld Gallery di Londra del 2022. A Napoli, le riproduzioni permettono di confrontare da vicino i diversi modi in cui Vincent ha dipinto se stesso.",
+        "en": "Inspired by the 2022 exhibition at The Courtauld Gallery in London, the reproductions in Naples invite a close comparison of the ways Vincent painted himself."
+      },
       "source": {
         "title": "Van Gogh. Self-Portraits",
         "venue": "The Courtauld Gallery, Londra",

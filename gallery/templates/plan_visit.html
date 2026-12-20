@@ -54,10 +54,10 @@
 <div id="offers">
 {% for show in shows %}
     <div class="offer" id="show-{{ show.pk }}">
-        <div class="event">
+        <a class="event" href="{% url 'exhibition_detail' show.pk %}">
             {% include "components/cover.html" %}
             <span><strong>{{ show.title }}</strong>{{ show.dates }}</span>
-        </div>
+        </a>
         <div class="rates">
             <span>{% if LANGUAGE_CODE == "en" %}Full{% else %}Intero{% endif %}<b>{{ show.full_price }} €</b></span>
             <span>{% if LANGUAGE_CODE == "en" %}Reduced{% else %}Ridotto{% endif %}<b>{{ show.reduced_price }} €</b></span>

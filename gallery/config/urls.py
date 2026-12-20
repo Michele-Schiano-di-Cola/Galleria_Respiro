@@ -5,6 +5,7 @@ from django.views.generic import TemplateView
 from django.views.i18n import set_language
 
 from bookings.views import visits
+from exhibitions import views as exhibitions
 
 from . import public
 
@@ -15,6 +16,8 @@ urlpatterns = [
     path("visits/", visits, name="visits"),
     path("api/", include("bookings.record_urls")),
     path("", public.home, name="home"),
+    path("exhibitions/", exhibitions.catalogue, name="catalogue"),
+    path("exhibitions/<int:pk>/", exhibitions.detail, name="exhibition_detail"),
     path("gallery/", TemplateView.as_view(template_name="gallery.html"), name="gallery"),
     path("plan-your-visit/", public.plan_visit, name="plan_visit"),
     path("language/", set_language, name="set_language"),

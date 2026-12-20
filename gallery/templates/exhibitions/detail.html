@@ -1,0 +1,133 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{{ show.title }} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/exhibition.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/exhibition.js' %}"></script>{% endblock %}
+{% block main_class %}public-page exhibition-page{% endblock %}
+{% block content %}
+<div class="trail">
+    <a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span>
+    <a href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a><span aria-hidden="true">/</span>
+    <span>{{ show.title }}</span>
+</div>
+<div class="feature">
+    <figure>
+        {% if photos %}
+            <button type="button" class="view" id="expand" data-dialog="viewer" aria-haspopup="dialog">
+                {% for photo in photos %}
+                    <img src="{% url 'exhibitions:image' show.pk photo.position %}" alt="{{ photo.alt }}"{% if not forloop.first %} hidden loading="lazy"{% endif %}>
+                {% endfor %}
+            </button>
+            <figcaption>
+                <div class="credits">
+                    {% for photo in photos %}
+                        <span{% if not forloop.first %} hidden{% endif %}>
+                            {% if photo.source %}
+                                <a href="{{ photo.source }}" target="_blank" rel="noopener noreferrer">{{ photo.credit }}</a>
+                                {{ photo.license }}
+                            {% else %}
+                                {{ photo.alt }}
+                            {% endif %}
+                        </span>
+                    {% endfor %}
+                </div>
+                {% if photos|length > 1 %}
+                    <div class="pager">{% include "exhibitions/pager.html" %}</div>
+                {% endif %}
+            </figcaption>
+        {% else %}
+            {% include "components/cover.html" %}
+        {% endif %}
+    </figure>
+    <div class="information">
+        <div class="label">{% include "exhibitions/state.html" %}</div>
+        <h1>{{ show.title }}</h1>
+        <p id="artist">{{ show.artist_names }}</p>
+        <p id="period">{% include "components/icon.html" with name="calendar" %}{{ show.dates }}</p>
+        {% if show.phase == "finished" %}
+            <div id="ended">
+                <p>{% if LANGUAGE_CODE == "en" %}This exhibition has ended. You can still browse the photographs.{% else %}La mostra è terminata. Puoi ancora sfogliare le fotografie.{% endif %}</p>
+                <a class="more" href="{% url 'catalogue' %}?filter=upcoming">{% if LANGUAGE_CODE == "en" %}Upcoming exhibitions{% else %}Mostre in programma{% endif %} →</a>
+            </div>
+        {% else %}
+            <div id="active">
+                <div class="facts">
+                    <div><span>{% if LANGUAGE_CODE == "en" %}Visit duration{% else %}Durata della visita{% endif %}</span>
+                        <b>{% if show.slot_minutes == 60 %}{% if LANGUAGE_CODE == "en" %}1 hour{% else %}1 ora{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}2 hours{% else %}2 ore{% endif %}{% endif %}</b>
+                    </div>
+                    <div><span>{% if LANGUAGE_CODE == "en" %}Full / Reduced{% else %}Intero / Ridotto{% endif %}</span><b>{{ show.full_price }} € / {{ show.reduced_price }} €</b></div>
+                </div>
+                {% if first_day %}
+                    <a class="btn action" href="{% url 'visits' %}?show={{ show.pk }}&amp;day={{ first_day|date:'Y-m-d' }}">{% if LANGUAGE_CODE == "en" %}Book a visit{% else %}Prenota la visita{% endif %} <span aria-hidden="true">→</span></a>
+                    <small>{% if LANGUAGE_CODE == "en" %}Booking is free. Pay at the gallery.{% else %}Prenotazione gratuita. Paghi in galleria.{% endif %}</small>
+                {% else %}
+                    <p>{% if LANGUAGE_CODE == "en" %}No time slots available online.{% else %}Nessun turno disponibile online.{% endif %}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+<section class="story{% if not photos.1 %} text-only{% endif %}">
+    <div>
+        <div class="label">{% if LANGUAGE_CODE == "en" %}The exhibition{% else %}La mostra{% endif %}</div>
+        <h2>{{ show.theme }}</h2>
+        {{ show.description|linebreaks }}
+        {% if context %}<p>{{ context }}</p>{% endif %}
+        {% if source %}<a class="more" href="{{ source }}" target="_blank" rel="noopener noreferrer">{% if LANGUAGE_CODE == "en" %}Original project{% else %}Progetto originale{% endif %} ↗</a>{% endif %}
+    </div>
+    {% if photos.1 %}
+        <button type="button" class="view" id="other" data-dialog="viewer" aria-haspopup="dialog">
+            <img src="{% url 'exhibitions:image' show.pk photos.1.position %}" alt="{{ photos.1.alt }}" loading="lazy">
+        </button>
+    {% endif %}
+</section>
+{% if show.phase != "finished" %}
+    <section class="rhythm">
+        <div>
+            <div class="label">{% if LANGUAGE_CODE == "en" %}Useful information{% else %}Informazioni utili{% endif %}</div>
+            <h2>{% if LANGUAGE_CODE == "en" %}Before your visit{% else %}Prima della visita{% endif %}</h2>
+            <a class="more" href="{% url 'plan_visit' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %} →</a>
+        </div>
+        <div>
+            <details open>
+                <summary>{% if LANGUAGE_CODE == "en" %}How long can I stay?{% else %}Quanto tempo posso restare?{% endif %}</summary>
+                <p>
+                    {% if show.slot_minutes == 60 %}{% if LANGUAGE_CODE == "en" %}Each slot lasts one hour{% else %}Ogni turno dura un’ora{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Each slot lasts two hours{% else %}Ogni turno dura due ore{% endif %}{% endif %}
+                    {% if LANGUAGE_CODE == "en" %}and admits up to {{ show.slot_capacity }} visitors.{% else %}e accoglie fino a {{ show.slot_capacity }} persone.{% endif %}
+                    {% if show.allow_extension %}
+                        {% if LANGUAGE_CODE == "en" %}You can stay for the following slot, until closing at the latest.{% else %}Puoi restare anche per il turno successivo, entro la chiusura.{% endif %}
+                    {% else %}
+                        {% if LANGUAGE_CODE == "en" %}Please leave by the end of your booked time slot.{% else %}Per questa mostra la visita termina alla fine del turno prenotato.{% endif %}
+                    {% endif %}
+                </p>
+            </details>
+            <details>
+                <summary>{% if LANGUAGE_CODE == "en" %}Who qualifies for concessions?{% else %}Chi ha diritto alle agevolazioni?{% endif %}</summary>
+                <p>{% if LANGUAGE_CODE == "en" %}Reduced admission is available to visitors aged 18 to 25. Under-18s and visitors with disabilities plus one companion enter free. Eligibility is checked on arrival.{% else %}Il ridotto si applica dai 18 ai 25 anni. Entrano gratuitamente i minori e le persone con disabilità con un accompagnatore. Le agevolazioni si verificano all’ingresso.{% endif %}</p>
+            </details>
+            <details>
+                <summary>{% if LANGUAGE_CODE == "en" %}Can I change my booking?{% else %}Posso modificare la prenotazione?{% endif %}</summary>
+                <p>{% if LANGUAGE_CODE == "en" %}Book for up to five people. You can change or cancel up to one hour before the slot starts. Changes are subject to availability for the same exhibition.{% else %}Puoi prenotare per un massimo di cinque persone. Puoi modificare o annullare la prenotazione fino a un’ora prima dell’inizio del turno, scegliendo tra le disponibilità della stessa mostra.{% endif %}</p>
+            </details>
+        </div>
+    </section>
+{% endif %}
+<div class="return">
+    <a href="{% url 'catalogue' %}">← {% if LANGUAGE_CODE == "en" %}All exhibitions{% else %}Tutte le mostre{% endif %}</a>
+    {% if following %}<a href="{% url 'exhibition_detail' following.pk %}">{{ following.title }} →</a>{% endif %}
+</div>
+{% endblock %}
+{% block dialogs %}
+{% if photos %}
+    <dialog id="viewer" aria-label="{{ show.title }}">
+        <form method="dialog"><button class="dismiss" aria-label="{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}">×</button></form>
+        <img alt="">
+        {% if photos|length > 1 %}
+            <div class="light-controls">{% include "exhibitions/pager.html" %}</div>
+        {% endif %}
+    </dialog>
+{% endif %}
+{% endblock %}

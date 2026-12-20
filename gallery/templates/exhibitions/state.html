@@ -1,0 +1,7 @@
+{% if show.phase == "finished" %}
+    {% if LANGUAGE_CODE == "en" %}Ended{% else %}Conclusa{% endif %}
+{% elif show.phase == "ongoing" %}
+    {% if LANGUAGE_CODE == "en" %}Now showing{% else %}In corso{% endif %}
+{% else %}
+    {% if LANGUAGE_CODE == "en" %}Upcoming{% else %}In programma{% endif %}
+{% endif %}

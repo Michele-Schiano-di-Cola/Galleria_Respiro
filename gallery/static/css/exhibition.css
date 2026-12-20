@@ -1,0 +1,85 @@
+.exhibition-page { padding-inline: var(--edge) }
+.trail { margin-bottom: 26px; flex-wrap: wrap; row-gap: 0 }
+.feature,.story { display: grid; grid-template-columns: 55fr 45fr; gap: 5vw; align-items: start }
+figure { margin: 0; min-width: 0 }
+#expand img { aspect-ratio: 1.52; background: #f4f4f4 }
+#expand img.vertical,.story .view img.vertical { object-fit: contain; background: #f6f5f2 }
+figcaption,.pager,#period,.return,.facts,.light-controls { display: flex; align-items: center }
+figcaption,.return { justify-content: space-between; gap: 14px }
+figcaption { padding: 10px 0; color: #535e75; font-size: 14px }
+.pager,.return,.information .more { color: var(--blue) }
+.pager button,.light-controls button { width: 44px; justify-content: center }
+.pager button:hover { background: #eef2ff }
+.counter { white-space: nowrap; letter-spacing: .08em; font-size: 14px; font-variant-numeric: tabular-nums; padding-inline: 8px }
+.information { padding: clamp(0px,1vw,22px) 0 0 }
+.information .label { color: var(--blue) }
+h1 { font-size: clamp(48px,4.7vw,100px); margin: 18px 0 10px; letter-spacing: -.035em; line-height: 1.06 }
+#artist { font-size: clamp(22px,1.8vw,40px); margin: 0; font-weight: 400 }
+#period { margin: 32px 0 22px; gap: 12px; font-size: clamp(17px,1.3vw,26px) }
+#period svg { color: var(--blue) }
+.facts,#ended { border-top: 1px solid #d5dae4; padding: 22px 0 30px }
+.facts { gap: 4vw }
+.facts span,.information small { color: #535e75; font-size: 15px; font-weight: 400 }
+.facts b { display: block; font-size: clamp(19px,1.38vw,26px); font-weight: 550; margin-top: 5px }
+.action { background: var(--blue); color: white; min-height: 54px; padding: 0 24px; gap: 40px; font-size: 17px; transition: background .2s }
+.action:hover { background: #0b267a }
+.information small { display: block; margin-top: 13px }
+#ended p { margin: 0 0 20px; line-height: 1.55; font-size: 18px; font-weight: 400 }
+.exhibition-page .story { align-items: center; padding: clamp(48px,5vw,100px) 0; margin-top: clamp(36px,4vw,86px); border-top: 1px solid #dde1e8 }
+.exhibition-page .story>div { padding: 0 }
+.exhibition-page .story p { max-width: 56ch }
+.exhibition-page .story img { aspect-ratio: 1.24 }
+.exhibition-page .rhythm { margin-inline: calc(-1 * var(--edge)) }
+.return { padding-block: 32px; font-size: 18px }
+.return a:hover { text-decoration: underline; text-underline-offset: 6px }
+#viewer img { max-height: 80svh; margin: auto }
+.light-controls { justify-content: center; color: white; padding: 8px 0 }
+.light-controls button { position: static; background: none; color: white; font-size: 22px }
+#viewer { padding: 0; border: 0; background: transparent; max-width: 94vw; max-height: 96svh }
+#viewer::backdrop { background: #040919ed }
+#viewer img { display: block; max-width: 94vw; object-fit: contain }
+body:has(#viewer[open]) { overflow: hidden }
+.dismiss { position: absolute; z-index: 1; right: 10px; top: 10px; background: white; color: var(--blue); font-size: 30px; width: 44px }
+.view { display: block; width: 100%; position: relative; cursor: zoom-in }
+.view img { width: 100%; display: block; object-fit: cover }
+.view:after { content: "⤢"; font-size: 25px; position: absolute; bottom: 18px; right: 18px; background: white; color: var(--blue); width: 44px; line-height: 44px }
+.view:hover:after { color: white; background: var(--blue) }
+.credits a { color: inherit }
+.pager button { font-size: 24px }
+.return a { text-decoration: none; display: flex; align-items: center; min-height: 44px }
+.story.text-only { grid-template-columns: 1fr }
+.story p { font-size: clamp(17px,1.26vw,24px) }
+.story h2 { color: var(--ink) }
+.action span { font-size: 24px }
+.feature,.story { min-width: 0 }
+.information,.story>div { min-width: 0 }
+@media(max-width:760px) { .view:after { bottom: 10px; right: 10px }
+.story h2 { font-size: clamp(26px,8vw,42px) }
+}
+@media(min-width:761px) and (max-width:1060px) { .feature,.story { grid-template-columns: 1fr 1fr; gap: 3vw }
+#expand img { aspect-ratio: 1/1.12 }
+h1 { font-size: 44px }
+#period { margin-top: 20px }
+.facts { padding: 16px 0 22px }
+.information { padding: 0 }
+}
+@media(max-width:760px) { .trail { font-size: 13px; gap: 8px; margin-bottom: 12px }
+.feature,.story { grid-template-columns: minmax(0,1fr); gap: 20px }
+.information { display: contents }
+.feature { grid-template-areas: 'status' 'title' 'artist' 'image' 'date' 'action'; gap: 0 }
+.information .label { grid-area: status }
+h1 { grid-area: title; font-size: clamp(38px,9vw,54px); margin: 10px 0 6px }
+#artist { grid-area: artist; font-size: 20px; margin-bottom: 22px }
+figure { grid-area: image }
+#period { grid-area: date; margin: 14px 0 16px }
+#active:not([hidden]),#ended:not([hidden]) { grid-area: action }
+.facts { justify-content: space-between; gap: 8px; padding: 16px 0 20px }
+.action { width: 100%; justify-content: space-between }
+.information small { text-align: center }
+.facts span,.information small { font-size: 14px }
+figcaption { font-size: 12px; padding: 2px 0; gap: 4px }
+.counter { padding-inline: 0; font-size: 12px }
+#expand img { aspect-ratio: 1.32 }
+.return { font-size: 14px; padding-block: 20px }
+.return a:last-child { text-align: right }
+}

@@ -12,7 +12,7 @@
             </button>
             <div class="site-menu" id="site-menu">
                 <a href="{% url 'gallery' %}">{% if LANGUAGE_CODE == "en" %}Gallery{% else %}La galleria{% endif %}</a>
-                <a href="{% url 'home' %}#shows">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
+                <a href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
                 <a href="{% url 'plan_visit' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
                 <div class="mobile-tools">{% include "components/account_link.html" %}{% include "components/language.html" %}</div>
             </div>
