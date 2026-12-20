@@ -1,0 +1,133 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/visit.css' %}">
+{% endblock %}
+
+{% block main_class %}public-page visit-page{% endblock %}
+{% block content %}
+<div id="plan">
+<div class="trail">
+<a href="{% url 'home' %}">Home</a>
+<span>/</span>
+<span>{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</span>
+</div>
+<h1>{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</h1>
+<div class="anchors">
+<a href="#hours">{% if LANGUAGE_CODE == "en" %}Hours{% else %}Orari{% endif %}</a>
+<a href="#tickets">{% if LANGUAGE_CODE == "en" %}Tickets and prices{% else %}Biglietti e tariffe{% endif %}</a>
+<a href="#location">{% if LANGUAGE_CODE == "en" %}Getting here{% else %}Come raggiungerci{% endif %}</a>
+<a href="#rules">{% if LANGUAGE_CODE == "en" %}Guidelines and FAQ{% else %}Regolamento e FAQ{% endif %}</a>
+</div>
+<section id="hours" class="split">
+<img src="{% static 'images/gallery/entrance.png' %}" alt="{% if LANGUAGE_CODE == "en" %}Entrance to Galleria Respiro in Chiaia{% else %}Ingresso di Galleria Respiro a Chiaia{% endif %}">
+<div>
+<div class="label">{% if LANGUAGE_CODE == "en" %}Chiaia / Naples{% else %}Chiaia / Napoli{% endif %}</div>
+<h2>{% if LANGUAGE_CODE == "en" %}Opening hours{% else %}Orari di apertura{% endif %}</h2>
+<dl>
+<div>
+<dt>{% if LANGUAGE_CODE == "en" %}Tuesday to Thursday{% else %}Da martedì a giovedì{% endif %}</dt>
+<dd>10:00 – 18:00</dd>
+</div>
+<div>
+<dt>{% if LANGUAGE_CODE == "en" %}Friday and Saturday{% else %}Venerdì e sabato{% endif %}</dt>
+<dd>10:00 – 20:00</dd>
+</div>
+<div>
+<dt>{% if LANGUAGE_CODE == "en" %}Sunday{% else %}Domenica{% endif %}</dt>
+<dd>10:00 – 18:00</dd>
+</div>
+<div>
+<dt>{% if LANGUAGE_CODE == "en" %}Monday and holidays{% else %}Lunedì e festivi{% endif %}</dt>
+<dd>{% if LANGUAGE_CODE == "en" %}Closed{% else %}Chiuso{% endif %}</dd>
+</div>
+</dl>
+<p>{% if LANGUAGE_CODE == "en" %}We open on exhibition days only. We also close on 19 September for the feast of San Gennaro.{% else %}Apriamo solo nei giorni di mostra. Il 19 settembre, per la festa di San Gennaro, la galleria resta chiusa.{% endif %}</p>
+<a class="btn primary" href="#tickets">{% if LANGUAGE_CODE == "en" %}Choose your date ↓{% else %}Scegli la data ↓{% endif %}</a>
+</div>
+</section>
+<section id="tickets">
+<h2>{% if LANGUAGE_CODE == "en" %}Tickets and prices{% else %}Biglietti e tariffe{% endif %}</h2>
+<p>{% if LANGUAGE_CODE == "en" %}Book online for up to five people at no extra cost. Pay at the gallery when you arrive.{% else %}Prenota online da 1 a 5 posti senza costi aggiuntivi. Paghi in galleria al tuo arrivo.{% endif %}</p>
+<div id="offers">
+{% for show in shows %}
+    <div class="offer" id="show-{{ show.pk }}">
+        <div class="event">
+            {% include "components/cover.html" %}
+            <span><strong>{{ show.title }}</strong>{{ show.dates }}</span>
+        </div>
+        <div class="rates">
+            <span>{% if LANGUAGE_CODE == "en" %}Full{% else %}Intero{% endif %}<b>{{ show.full_price }} €</b></span>
+            <span>{% if LANGUAGE_CODE == "en" %}Reduced{% else %}Ridotto{% endif %}<b>{{ show.reduced_price }} €</b></span>
+        </div>
+        {% if show.days %}
+            <form action="{% url 'visits' %}">
+                <input type="hidden" name="show" value="{{ show.pk }}">
+                <div class="field">
+                    <select name="day" aria-label="{% if LANGUAGE_CODE == "en" %}Visit date for{% else %}Data della visita per{% endif %} {{ show.title }}">
+                        {% for day in show.days %}
+                            <option value="{{ day|date:'Y-m-d' }}">{{ day|date:"l j F" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="more">{% if LANGUAGE_CODE == "en" %}View time slots{% else %}Vedi i turni{% endif %} →</button>
+            </form>
+        {% else %}
+            <span>{% if LANGUAGE_CODE == "en" %}No time slots available online{% else %}Nessun turno disponibile online{% endif %}</span>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>{% if LANGUAGE_CODE == "en" %}No exhibitions are currently scheduled.{% else %}Al momento non ci sono mostre in programma.{% endif %}</p>
+{% endfor %}
+</div>
+<details class="discount">
+<summary>{% if LANGUAGE_CODE == "en" %}Reduced and free admission{% else %}Riduzioni e ingressi gratuiti{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}Reduced admission applies from age 18 to 25 inclusive. Admission is free for under-18s, visitors with disabilities and one companion per visitor with a disability. Include everyone in your booking. Eligibility is checked on arrival.{% else %}Il biglietto ridotto è riservato ai visitatori dai 18 ai 25 anni compresi. Entrano gratuitamente i minori di 18 anni, le persone con disabilità e un accompagnatore per ciascuna di loro. Includi nella prenotazione anche chi entra gratis. Verifichiamo le agevolazioni all’ingresso.{% endif %}</p>
+</details>
+</section>
+<section class="split" id="location">
+<div>
+<div class="label">{% if LANGUAGE_CODE == "en" %}Via dei Mille / Naples{% else %}Via dei Mille / Napoli{% endif %}</div>
+<h2>{% if LANGUAGE_CODE == "en" %}Getting here{% else %}Come raggiungerci{% endif %}</h2>
+<h3>{% if LANGUAGE_CODE == "en" %}By metro{% else %}In metropolitana{% endif %}</h3>
+<p>{% if LANGUAGE_CODE == "en" %}Take Line 2 to Napoli Piazza Amedeo. From the square, walk along Via Vittoria Colonna towards Via dei Mille.{% else %}Prendi la linea 2 fino a Napoli Piazza Amedeo. Dalla piazza percorri Via Vittoria Colonna in direzione di Via dei Mille.{% endif %}</p>
+<h3>{% if LANGUAGE_CODE == "en" %}By funicular{% else %}In funicolare{% endif %}</h3>
+<p>{% if LANGUAGE_CODE == "en" %}Take the Chiaia funicular to Parco Margherita. Walk down to Piazza Amedeo and continue towards Via dei Mille.{% else %}Scendi alla fermata Parco Margherita della funicolare di Chiaia. Raggiungi Piazza Amedeo e prosegui verso Via dei Mille.{% endif %}</p>
+<a class="more" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=Via+dei+Mille+Napoli+Italia">{% if LANGUAGE_CODE == "en" %}View Via dei Mille on the map ↗{% else %}Apri Via dei Mille sulla mappa ↗{% endif %}</a>
+<small>{% if LANGUAGE_CODE == "en" %}The gallery is fictional. The map shows the street only.{% else %}La sede è simulata. La mappa indica soltanto la via.{% endif %}</small>
+</div>
+<img loading="lazy" src="{% static 'images/gallery/sculpture.png' %}" alt="{% if LANGUAGE_CODE == "en" %}The view of Chiaia from inside the gallery{% else %}Una strada di Chiaia vista dalla sala{% endif %}">
+</section>
+<section class="rhythm" id="rules">
+<div>
+<div class="label">{% if LANGUAGE_CODE == "en" %}Before you arrive{% else %}Prima di entrare{% endif %}</div>
+<h2>{% if LANGUAGE_CODE == "en" %}Guidelines and FAQ{% else %}Regolamento e FAQ{% endif %}</h2>
+<a href="#tickets" class="more">{% if LANGUAGE_CODE == "en" %}Back to tickets ↑{% else %}Torna ai biglietti ↑{% endif %}</a>
+</div>
+<div>
+<details open>
+<summary>{% if LANGUAGE_CODE == "en" %}What should I bring?{% else %}Cosa porto all’ingresso?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}Show your QR code or booking reference on your phone or on paper. Each visitor receives a wristband in the colour of their time slot.{% else %}Mostra il QR code o il codice della prenotazione sul telefono o su carta. Ogni visitatore riceve un braccialetto del colore del proprio turno.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}How long can I stay?{% else %}Quanto posso restare in sala?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}Visits last one or two hours. Some exhibitions let you stay for the following slot, until closing at the latest.{% else %}Ogni turno dura una o due ore. Se la mostra lo consente, puoi restare anche per il turno successivo, entro la chiusura.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}How do I look after the artworks?{% else %}Come rispetto le opere e gli altri visitatori?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}Please leave space around the artworks, avoid touching them and keep walkways clear so everyone has room to look.{% else %}Lascia spazio intorno alle opere, evita di toccarle e mantieni liberi i passaggi. Chi si ferma a guardare deve poterlo fare senza ostacolare gli altri.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}Can I change or cancel my booking?{% else %}Posso modificare o annullare la prenotazione?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}You can book, change or cancel up to one hour before the slot starts. Modify the group size, date or time within the same exhibition, subject to availability.{% else %}Puoi prenotare, modificare o annullare fino a un’ora prima dell’inizio del turno. Puoi cambiare il numero di persone, la data o l’orario tra le disponibilità della stessa mostra.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}Can I book for someone else?{% else %}Posso prenotare per altre persone?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}Yes. Only the booking holder’s name is required. They do not have to attend. Each account can have one active booking per exhibition.{% else %}Sì. È sufficiente il nome dell’intestatario, che può anche non partecipare. Ogni account può avere una sola prenotazione attiva per mostra.{% endif %}</p>
+</details>
+</div>
+</section>
+</div>
+{% endblock %}

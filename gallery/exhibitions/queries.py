@@ -1,9 +1,9 @@
-from django.db.models import Max, Min, Q, Sum
+from django.db.models import F, Max, Min, Q, Sum
 from django.utils import timezone
 
 from bookings.queries import ONLINE_NOTICE
 
-from .models import Exhibition
+from .models import Exhibition, TimeSlot
 from .schedule import archive_cutoff
 
 
@@ -32,7 +32,17 @@ def state(show, now):
 
 
 def slots_for(show):
-    return show.slots.filter(active=True).annotate(
+    return active_slots().filter(exhibition=show)
+
+
+def available_slots(show_ids, now):
+    return active_slots().filter(
+        exhibition_id__in=show_ids, starts_at__gte=now + ONLINE_NOTICE, occupied__lt=F("capacity"),
+    ).order_by("starts_at")
+
+
+def active_slots():
+    return TimeSlot.objects.filter(active=True).annotate(
         occupied=Sum("bookings__party_size", filter=Q(bookings__cancelled_at=None), default=0)
     )
 

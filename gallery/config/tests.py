@@ -1,10 +1,10 @@
 from django.conf import settings
 from django.contrib.staticfiles import finders
-from django.test import SimpleTestCase
+from django.test import TestCase
 from django.urls import reverse
 
 
-class EnvironmentTests(SimpleTestCase):
+class EnvironmentTests(TestCase):
     def test_first_visit_uses_italian_regardless_of_browser_language(self):
         response = self.client.get(reverse("home"), HTTP_ACCEPT_LANGUAGE="en-US")
         self.assertEqual(response.headers["Content-Language"], "it")

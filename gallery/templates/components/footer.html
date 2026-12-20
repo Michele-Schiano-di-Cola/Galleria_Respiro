@@ -10,15 +10,15 @@
         <p>{% if LANGUAGE_CODE == "en" %}Near Via dei Mille, Chiaia, Naples{% else %}Zona Via dei Mille, Chiaia, Napoli{% endif %}</p>
         info@galleriarespiro.example
     </div>
-    <div id="hours">
+    <div>
         <b>{% if LANGUAGE_CODE == "en" %}Opening hours{% else %}Orari di apertura{% endif %}</b>
         <p>{% if LANGUAGE_CODE == "en" %}Tue – Thu and Sun, 10 am – 6 pm{% else %}Mar – Gio e Dom, 10:00–18:00{% endif %}</p>
         <p>{% if LANGUAGE_CODE == "en" %}Fri – Sat, 10 am – 8 pm{% else %}Ven – Sab, 10:00–20:00{% endif %}</p>
         <p>{% if LANGUAGE_CODE == "en" %}Closed Mondays and holidays{% else %}Lunedì e festivi chiuso{% endif %}</p>
     </div>
     <div>
-        <a href="{% url 'visits' %}#show">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
-        <a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
+        <a href="{% url 'home' %}#shows">{% if LANGUAGE_CODE == "en" %}Exhibitions{% else %}Mostre{% endif %}</a>
+        <a href="{% url 'plan_visit' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</a>
         <button type="button" data-dialog="privacy">{% if LANGUAGE_CODE == "en" %}Privacy and cookies{% else %}Privacy e cookie{% endif %}</button>
     </div>
     <small>© {% now "Y" %} Galleria Respiro — {% if LANGUAGE_CODE == "en" %}University prototype — Simulated gallery{% else %}Prototipo universitario — Galleria simulata{% endif %}</small>

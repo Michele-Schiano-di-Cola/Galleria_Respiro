@@ -6,13 +6,17 @@ from django.views.i18n import set_language
 
 from bookings.views import visits
 
+from . import public
+
 admin.site.index_template = "bookings/admin_index.html"
 
 urlpatterns = [
     path("", include("dashboard.urls")),
     path("visits/", visits, name="visits"),
     path("api/", include("bookings.record_urls")),
-    path("", TemplateView.as_view(template_name="welcome.html"), name="home"),
+    path("", public.home, name="home"),
+    path("gallery/", TemplateView.as_view(template_name="gallery.html"), name="gallery"),
+    path("plan-your-visit/", public.plan_visit, name="plan_visit"),
     path("language/", set_language, name="set_language"),
     path("", include("accounts.urls")),
     path("api/", include("exhibitions.urls")),

@@ -1,0 +1,27 @@
+.public-page { padding-bottom: 0; overflow-wrap: anywhere }
+.public-page section { padding: var(--section) var(--edge) }
+.public-page h2 { font-size: clamp(34px,3.8vw,80px); letter-spacing: -.018em; margin: 0 0 24px }
+section p { font-size: 19px; max-width: 54ch }
+.public-page .label { letter-spacing: .14em; text-transform: uppercase; font-size: 13px; font-weight: 650 }
+.public-page section .label { color: var(--blue) }
+.trail a,.anchors a { text-decoration: none }
+.trail { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #535e75 }
+.trail a,h1,.story .more { color: var(--blue) }
+.trail a:hover { text-decoration: underline }
+.opening,.story,.rhythm { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: clamp(18px,2vw,36px) }
+.story h2,.rhythm h2 { margin-top: 18px; line-height: 1.12; letter-spacing: -.035em; font-size: clamp(35px,3.54vw,78px) }
+.rhythm { background: var(--blue); color: white; align-items: start }
+.public-page .rhythm .label,.rhythm .more { color: white }
+.rhythm details { border-top: 1px solid #ffffff80 }
+.rhythm details:last-child { border-bottom: 1px solid #ffffff80 }
+.rhythm summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 22px 0; gap: 16px; font-size: clamp(18px,1.5vw,32px); list-style: none }
+.rhythm summary::-webkit-details-marker { display: none }
+.rhythm summary:after { content: "+"; font-size: 24px }
+.rhythm details[open] summary:after { content: "−" }
+.rhythm p { margin: 0 24px 24px 0; font-size: 17px }
+@media(max-width:760px) { .public-page .label { font-size: 11px; letter-spacing: .085em }
+section p { font-size: 17px }
+.rhythm { grid-template-columns: 1fr; gap: 24px }
+.rhythm h2 { margin-bottom: 10px }
+.rhythm p { font-size: 16px }
+}

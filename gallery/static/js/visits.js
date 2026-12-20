@@ -357,8 +357,15 @@ element("reset").onclick = run(() => editor())
 run(async () => {
     catalogue = (await request("/api/exhibitions/")).exhibitions.filter(s => s.state !== "cancelled")
     for (const item of catalogue) show.add(new Option(item.title, item.id))
-    const pending = JSON.parse(sessionStorage.getItem("visit") || "null")
+    const query = new URLSearchParams(location.search)
+    const requested = catalogue.find(item => String(item.id) === query.get("show"))
+    if (requested) show.value = String(requested.id)
+    const pending = requested ? null : JSON.parse(sessionStorage.getItem("visit") || "null")
     sessionStorage.removeItem("visit")
     await editor(!staff && catalogue.some(s => s.id === pending?.exhibition_id) ? pending : null)
+    if (requested && Array.from(day.options).some(option => option.value === query.get("day"))) {
+        day.value = query.get("day")
+        updateSlots()
+    }
     await loadRows()
 })()

@@ -1,0 +1,62 @@
+.home-page { padding-top: 0 }
+.hero { height: clamp(580px,83svh,950px); position: relative; background: #123d49; color: white; overflow: hidden }
+.slide,.hero img,.slide:after { position: absolute; width: 100%; height: 100%; object-fit: cover; inset: 0 }
+.slide:after { content: ''; background: linear-gradient(90deg,#00152099,transparent 70%),linear-gradient(0deg,#00101e80,transparent 65%) }
+.caption { position: absolute; bottom: 10%; left: var(--edge); z-index: 1 }
+.caption h1 { color: white; font-size: clamp(52px,6.2vw,126px); font-weight: 450; letter-spacing: -.016em; line-height: 1.05; margin: 17px 0 12px }
+.caption p { font-size: 20px; margin: 0 0 30px }
+.hero .more { color: white; gap: 26px }
+.controls { position: absolute; bottom: 10%; right: var(--edge); z-index: 2; display: flex; align-items: center; gap: 12px }
+.controls button { width: 46px; border: 1px solid #ffffffab; justify-content: center }
+.controls span { margin-right: 12px; letter-spacing: .12em; font-size: 14px }
+.controls button:hover { background: #ffffff33 }
+.slide { transition: opacity .45s }
+.slide[inert] { opacity: 0; pointer-events: none }
+.caption { right: var(--edge) }
+.controls button { font-size: 21px }
+.controls .play { font-size: 14px }
+.pair,.tiles,.third { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(18px,2vw,36px) }
+#gallery { align-items: center }
+#gallery>div { max-width: 570px; padding-right: 3vw }
+section img { width: 100%; display: block }
+section .label,section .more { color: var(--blue) }
+#gallery .label { margin-bottom: 20px }
+section p { font-weight: 400 }
+#shows { padding-top: 0 }
+#shows .pair button { display: block; text-align: left; font-size: 18px }
+#shows img { aspect-ratio: 1.75; object-fit: cover; margin-bottom: 20px }
+#shows strong { display: block; font-weight: 500; letter-spacing: -.03em; font-size: clamp(27px,2.4vw,48px); margin: 7px 0 }
+#shows .more { margin-top: 30px }
+#experience { background: var(--blue); color: white }
+.third { grid-template-columns: repeat(3,1fr); margin-top: 50px }
+.third div { border-top: 1px solid #ffffff80; padding-top: 20px }
+.third p { margin: 0; max-width: 36ch; font-size: 17px }
+h3 { font-weight: 500; font-size: clamp(24px,2vw,38px); letter-spacing: -.03em; margin: 24px 0 12px }
+.tiles { grid-template-columns: repeat(4,1fr) }
+.tiles a { display: flex; align-items: center; text-align: center; text-decoration: none; position: relative; overflow: hidden; aspect-ratio: 4/5; justify-content: center; color: white; font-size: clamp(18px,1.65vw,34px); padding: 10px }
+.tiles img,.tiles a:after { position: absolute; inset: 0; height: 100%; object-fit: cover; transition: transform .5s }
+.tiles a:after { content: ''; background: #09132760 }
+.tiles a:hover img { transform: scale(1.045) }
+.tiles span { position: relative; z-index: 1; text-shadow: 0 1px 5px #0009 }
+@media(max-width:980px) { .tiles { grid-template-columns: repeat(2,1fr) }
+.third { grid-template-columns: 1fr }
+.third p { max-width: none }
+#gallery img { height: 100%; object-fit: cover }
+.third h3 { margin-top: 10px }
+}
+@media(max-width:760px) { .pair { grid-template-columns: 1fr }
+#gallery img { height: auto }
+.caption { bottom: 128px; right: 20px }
+.caption h1 { font-size: clamp(40px,11vw,64px) }
+.caption p { font-size: 16px; margin-bottom: 12px }
+.label { font-size: 11px }
+.controls { bottom: 35px; left: var(--edge) }
+.hero { height: 82svh; min-height: 530px }
+}
+@media(max-height:520px) { .hero { min-height: 570px }
+}
+.slide[inert] { visibility: hidden }
+ .slide { transition: opacity .45s,visibility .45s }
+ .caption h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+ .caption p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+ .hero .label { display: block }

@@ -1,0 +1,6 @@
+{% load static %}
+{% if show.cover %}
+    <img src="{% url 'exhibitions:image' show.pk show.cover.position %}" alt="{% if LANGUAGE_CODE == 'en' %}{{ show.cover.alt_en }}{% else %}{{ show.cover.alt_it }}{% endif %}">
+{% else %}
+    <img src="{% static 'images/gallery/room.png' %}" alt="">
+{% endif %}

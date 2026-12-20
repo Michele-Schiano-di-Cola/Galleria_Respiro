@@ -1,0 +1,68 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}The gallery{% else %}La galleria{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/gallery.js' %}"></script>{% endblock %}
+{% block main_class %}public-page gallery-page{% endblock %}
+{% block content %}
+<div class="intro">
+<div class="trail">
+<a href="{% url 'home' %}">Home</a>
+<span aria-hidden="true">/</span>
+<span>{% if LANGUAGE_CODE == "en" %}The gallery{% else %}La galleria{% endif %}</span>
+</div>
+<div class="opening">
+<h1>{% if LANGUAGE_CODE == "en" %}The gallery{% else %}La galleria{% endif %}</h1>
+<p>{% if LANGUAGE_CODE == "en" %}In Chiaia, Naples, we devote the whole gallery to one exhibition at a time. Take a closer look, step back or return to a favourite work.{% else %}A Chiaia, nel cuore di Napoli, dedichiamo l’intera galleria a una mostra alla volta. Puoi avvicinarti, fare un passo indietro e tornare all’opera che ti ha incuriosito.{% endif %}</p>
+</div>
+</div>
+<button class="view wide" aria-haspopup="dialog" data-dialog="photo">
+<img src="{% static 'images/gallery/room.png' %}" alt="{% if LANGUAGE_CODE == "en" %}The exhibition space with the blue sculpture and windows overlooking Chiaia{% else %}La sala espositiva con la scultura blu e le vetrate su Chiaia{% endif %}">
+</button>
+<section class="story">
+<button class="view" aria-haspopup="dialog" data-dialog="photo">
+<img src="{% static 'images/gallery/sculpture.png' %}" alt="{% if LANGUAGE_CODE == "en" %}A street in Chiaia seen through the sculpture{% else %}Una strada di Chiaia vista attraverso la scultura{% endif %}">
+</button>
+<div>
+<div class="label">{% if LANGUAGE_CODE == "en" %}The space{% else %}Lo spazio{% endif %}</div>
+<h2>
+<span>{% if LANGUAGE_CODE == "en" %}Space for art.{% else %}Spazio alle opere.{% endif %}</span>
+<br>
+<span>{% if LANGUAGE_CODE == "en" %}Time to look.{% else %}Tempo allo sguardo.{% endif %}</span>
+</h2>
+<p>{% if LANGUAGE_CODE == "en" %}From Via dei Mille, a few steps take you to our windows. Daylight moves across the concrete floor and the white walls. From the bench, the street becomes part of the exhibition.{% else %}Da Via dei Mille bastano pochi passi per arrivare alle nostre vetrate. La luce del giorno attraversa il pavimento in cemento e sale sulle pareti bianche. Dalla panca, anche la strada entra nella mostra.{% endif %}</p>
+<p>{% if LANGUAGE_CODE == "en" %}Each exhibition changes the way you move through the room. A painting invites you closer to see the brushstrokes. A sculpture asks you to walk around it. We leave room for both.{% else %}A ogni mostra cambia il modo di attraversare la sala. Per distinguere le pennellate di un dipinto ti avvicini. Per scoprire l’altro lato di una scultura le giri intorno. Lasciamo spazio a entrambi i gesti.{% endif %}</p>
+<a class="more" href="{% url 'home' %}#shows">{% if LANGUAGE_CODE == "en" %}Explore exhibitions →{% else %}Scopri le mostre →{% endif %}</a>
+</div>
+</section>
+<section class="rhythm">
+<div>
+<div class="label">{% if LANGUAGE_CODE == "en" %}Visiting Respiro{% else %}La visita{% endif %}</div>
+<h2>{% if LANGUAGE_CODE == "en" %}At your own pace{% else %}Al tuo ritmo{% endif %}</h2>
+<a class="more" href="{% url 'plan_visit' %}">{% if LANGUAGE_CODE == "en" %}Plan your visit →{% else %}Pianifica la visita →{% endif %}</a>
+</div>
+<div>
+<details open>
+<summary>{% if LANGUAGE_CODE == "en" %}Why are admissions limited?{% else %}Perché limitiamo gli ingressi?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}We admit 30, 35 or 40 visitors per time slot, depending on the exhibition. The limit of 60 visitors in the gallery also applies when two groups overlap.{% else %}Per ogni fascia entrano 30, 35 o 40 persone, in base alla mostra. Anche quando due gruppi si incontrano in sala, il limite resta di 60 visitatori.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}How long can I stay?{% else %}Quanto tempo posso restare?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}A visit lasts one or two hours. Some exhibitions allow you to stay for one extra slot, up to closing time. The colour of your wristband identifies your group.{% else %}La visita dura una o due ore. Alcune mostre consentono di restare anche per il turno successivo, entro l’orario di chiusura. Il colore del braccialetto identifica il tuo gruppo.{% endif %}</p>
+</details>
+<details>
+<summary>{% if LANGUAGE_CODE == "en" %}How do I find a quieter time?{% else %}Come scelgo un orario tranquillo?{% endif %}</summary>
+<p>{% if LANGUAGE_CODE == "en" %}When you book, look for the suggested time slots. Our estimate includes visitors who may stay from the preceding slot.{% else %}Durante la prenotazione cerca le fasce consigliate. Per stimare quante persone troverai in sala consideriamo anche chi può restare dal turno precedente.{% endif %}</p>
+</details>
+</div>
+</section>
+{% endblock %}
+{% block dialogs %}
+<dialog id="photo" aria-label="{% if LANGUAGE_CODE == "en" %}Gallery photo{% else %}Foto della galleria{% endif %}">
+    <form method="dialog"><button aria-label="{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}">×</button></form>
+    <img alt="">
+</dialog>
+{% endblock %}

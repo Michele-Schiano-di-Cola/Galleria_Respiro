@@ -1,0 +1,71 @@
+#plan { padding-inline: var(--edge); --space: clamp(52px,6vw,112px); --line: 1px solid #d5dae4 }
+#plan h1 { margin: 14px 0 20px; font-size: clamp(44px,6.1vw,120px) }
+.anchors { display: flex; gap: clamp(18px,3vw,60px); margin-bottom: 36px; color: var(--blue) }
+.anchors a { font-size: clamp(16px,1.26vw,22px); gap: 10px }
+.anchors a:after { content: "↓"; transition: transform .2s }
+.anchors a:hover:after { transform: translateY(3px) }
+#plan section { padding: var(--space) 0; scroll-margin-top: 0 }
+#plan #hours { padding-top: 0 }
+#plan #rules { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge) }
+.split { display: grid; grid-template-columns: 55fr 45fr; align-items: center; gap: 5vw }
+.split img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1.55; object-position: 18% center }
+#plan h2 { font-size: clamp(34px,3.35vw,76px); margin-bottom: 18px; line-height: 1.12 }
+#plan .label { margin-bottom: 16px }
+#plan p { font-size: clamp(16px,1.2vw,24px); line-height: 1.52; margin: 0 0 22px }
+#plan #rules p { margin-right: 20px }
+#plan dl { margin: 26px 0 20px }
+#plan dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-top: var(--line); font-size: clamp(16px,1.3vw,26px) }
+#plan dd { margin: 0; color: var(--blue); font-variant-numeric: tabular-nums; white-space: nowrap }
+.btn.primary { padding: 0 24px; min-height: 50px; background: var(--blue); color: white; justify-content: center; transition: background .2s }
+.btn.primary:hover { background: #0b267a }
+#tickets { border-block: var(--line) }
+#plan #tickets p { max-width: 80ch }
+#offers { margin-top: 32px }
+.offer { display: grid; grid-template-columns:  minmax(0,1.25fr) minmax(0,1fr) minmax(210px,1fr); gap: 3vw; padding: 26px 0; border-top: var(--line); align-items: center }
+.offer .event { gap: 20px; line-height: 1.4 }
+.discount summary:hover { color: var(--blue) }
+.offer img { width: clamp(78px,7vw,138px); aspect-ratio: 1; object-fit: cover }
+.offer strong { margin: 0 0 5px; line-height: 1.12; font-size: clamp(22px,1.9vw,38px) }
+.offer .rates { display: flex; justify-content: space-evenly; gap: 24px; color: #535e75 }
+.offer b { display: block; color: #171c2b; font-size: clamp(22px,1.8vw,40px); font-weight: 500; margin-top: 3px }
+.offer .more { margin-top: 5px }
+.discount { border-block: var(--line) }
+.discount summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 18px; min-height: 68px; font-size: 18px }
+.discount summary:after { content: "+"; font-size: 24px; color: var(--blue) }
+.discount[open] summary:after { content: "−" }
+#location { grid-template-columns: 45fr 55fr }
+#location img { height: clamp(460px,36vw,740px); object-position: center 47% }
+#location h3 { margin: 28px 0 6px; font-size: clamp(20px,1.5vw,32px) }
+#location small { display: block; color: #535e75; margin-top: 16px; font-size: 14px }
+@media(min-width:761px) and (max-width:1000px) { .split,#location { grid-template-columns: 1fr 1.15fr; gap: 3vw }
+.offer { grid-template-columns: 1.3fr .8fr 1fr }
+.offer img { display: none }
+.offer select { font-size: 14px }
+.offer .rates { gap: 12px }
+.split img { object-position: 7% center }
+#location img { height: 100% }
+}
+@media(max-width:760px) { #plan h1 { font-size: clamp(32px,9.3vw,64px); margin: 10px 0 20px }
+.anchors { display: grid; grid-template-columns: .94fr 1.06fr; gap: 0 10px; margin-bottom: 24px }
+.anchors a { justify-content: space-between; gap: 3px; font-size: clamp(13px,3.48vw,17px); border-top: var(--line) }
+.split,#location { grid-template-columns: 1fr; gap: 28px }
+.split img,#location img { height: auto; aspect-ratio: 1.5 }
+#plan dl div { font-size: 15px }
+#plan .btn.primary { width: 100% }
+.offer { grid-template-columns: 1fr; gap: 18px }
+.offer .event { gap: 14px }
+.offer .rates { justify-content: start; gap: 32px }
+.offer .rates b { display: inline; margin-left: 10px; font-size: 18px }
+.offer select { min-height: 46px }
+.offer .more { margin-bottom: 0 }
+#plan #rules { gap: 22px }
+#location img { order: -1 }
+#plan h2 { font-size: clamp(28px,7.7vw,38px) }
+}
+.anchors a,.event { display: flex; align-items: center; min-height: 44px }
+.offer strong { display: block; font-weight: 500; letter-spacing: -.03em }
+#location h3 { font-weight: 500 }
+.offer form { min-width: 0 }
+@media(max-width:760px) { .anchors a { gap: 2px }
+.btn.primary { width: 100% }
+}

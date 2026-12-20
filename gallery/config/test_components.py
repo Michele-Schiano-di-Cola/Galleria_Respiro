@@ -1,11 +1,11 @@
 from django.contrib.staticfiles import finders
-from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from .preview import components
 
 
-class ComponentTests(SimpleTestCase):
+class ComponentTests(TestCase):
     def test_assets(self):
         for asset in (
             "css/variables.css", "css/layout.css", "css/components.css",

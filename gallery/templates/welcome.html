@@ -1,12 +1,129 @@
 {% extends "base_public.html" %}
+{% load static %}
+{% block title %}Home — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/carousel.js' %}"></script>{% endblock %}
+{% block main_class %}public-page home-page{% endblock %}
 {% block content %}
-    <section class="container intro" id="gallery">
-        <span class="eyebrow">{% if LANGUAGE_CODE == "en" %}Naples, Italy{% else %}Napoli, Italia{% endif %}</span>
-        <h1>Galleria Respiro</h1>
-        <p>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</p>
-        <div class="actions">
-            <a class="btn" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Visits and bookings{% else %}Visite e prenotazioni{% endif %} {% include "components/icon.html" with name="external" %}</a>
-            <a class="more" href="{% url 'admin:index' %}">{% if LANGUAGE_CODE == "en" %}Administration{% else %}Amministrazione{% endif %}</a>
+<div class="hero" aria-label="{% if LANGUAGE_CODE == "en" %}Featured exhibitions{% else %}Mostre in evidenza{% endif %}">
+    {% for show in shows %}
+        <div class="slide" {% if not forloop.first %}inert{% endif %}>
+            {% include "components/cover.html" %}
+            <div class="caption">
+                <div class="label">{% if show.phase == "ongoing" %}{% if LANGUAGE_CODE == "en" %}Now showing{% else %}In corso{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Upcoming{% else %}In programma{% endif %}{% endif %} / {{ show.dates }}</div>
+                <h1>{{ show.title }}</h1>
+                <p>{{ show.artist_names }}</p>
+                <button class="more" data-dialog="summary-{{ show.pk }}">{% if LANGUAGE_CODE == "en" %}Explore the exhibition{% else %}Scopri la mostra{% endif %} →</button>
+            </div>
         </div>
-    </section>
+    {% empty %}
+        <div class="slide">
+            <img src="{% static 'images/gallery/room.png' %}" alt="">
+            <div class="caption">
+                <div class="label">Chiaia / {% if LANGUAGE_CODE == "en" %}Naples{% else %}Napoli{% endif %}</div>
+                <h1>Galleria Respiro</h1>
+                <a class="more" href="{% url 'gallery' %}">{% if LANGUAGE_CODE == "en" %}The gallery{% else %}La galleria{% endif %} →</a>
+            </div>
+        </div>
+    {% endfor %}
+    {% if shows|length > 1 %}
+        <div class="controls">
+            <span></span>
+            <button class="play" data-play="{% if LANGUAGE_CODE == "en" %}Play{% else %}Avvia{% endif %}" data-pause="{% if LANGUAGE_CODE == "en" %}Pause{% else %}Pausa{% endif %}"></button>
+            <button data-step="-1" aria-label="{% if LANGUAGE_CODE == "en" %}Previous{% else %}Precedente{% endif %}">←</button>
+            <button data-step="1" aria-label="{% if LANGUAGE_CODE == "en" %}Next{% else %}Successiva{% endif %}">→</button>
+        </div>
+    {% endif %}
+</div>
+<section id="gallery" class="pair">
+<div>
+<div class="label">Chiaia &nbsp; / &nbsp; {% if LANGUAGE_CODE == "en" %}Naples, Italy{% else %}Napoli, Italia{% endif %}</div>
+<h2>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</h2>
+<p>{% if LANGUAGE_CODE == "en" %}Daylight pours through the windows just off Via dei Mille. Between paintings, sculptures and installations, there’s room to step back, come closer and look again.{% else %}A pochi passi da Via dei Mille, la luce entra dalle grandi vetrate. Tra dipinti, sculture e installazioni c’è spazio per fare un passo indietro, avvicinarsi, tornare a guardare.{% endif %}</p>
+<a class="more" href="{% url 'gallery' %}">{% if LANGUAGE_CODE == "en" %}The Respiro experience →{% else %}L’esperienza Respiro →{% endif %}</a>
+</div>
+<img src="{% static 'images/gallery/room.png' %}" alt="Galleria Respiro, Chiaia">
+</section>
+<section id="shows">
+    <h2>{% if LANGUAGE_CODE == "en" %}Upcoming exhibitions{% else %}Mostre in programma{% endif %}</h2>
+    <div class="pair">
+        {% for show in shows %}
+            <button data-dialog="summary-{{ show.pk }}">
+                {% include "components/cover.html" %}
+                <span class="label">{{ show.dates }}</span>
+                <strong>{{ show.title }}</strong>
+                <span>{{ show.artist_names }}</span>
+            </button>
+        {% empty %}
+            <p>{% if LANGUAGE_CODE == "en" %}New dates will be published here.{% else %}Le prossime date saranno pubblicate qui.{% endif %}</p>
+        {% endfor %}
+    </div>
+    {% if past %}<button class="more" data-dialog="archive">{% if LANGUAGE_CODE == "en" %}Past exhibitions{% else %}Mostre passate{% endif %} →</button>{% endif %}
+</section>
+<section id="experience">
+<h2>{% if LANGUAGE_CODE == "en" %}The Respiro experience{% else %}L’esperienza Respiro{% endif %}</h2>
+<div class="third">
+<div>
+<small>01</small>
+<h3>{% if LANGUAGE_CODE == "en" %}Room to look{% else %}Ingressi limitati{% endif %}</h3>
+<p>{% if LANGUAGE_CODE == "en" %}Each time slot admits 30, 35 or 40 visitors. Everyone counts towards the limit, including people with free tickets.{% else %}Ogni turno accoglie 30, 35 o 40 persone. Anche chi entra gratuitamente ha un posto riservato.{% endif %}</p>
+</div>
+<div>
+<small>02</small>
+<h3>{% if LANGUAGE_CODE == "en" %}Time for your visit{% else %}Il tempo della visita{% endif %}</h3>
+<p>{% if LANGUAGE_CODE == "en" %}Visits last one or two hours. Some exhibitions allow you to stay for the next time slot, until closing at the latest.{% else %}Le visite durano una o due ore. In alcune mostre puoi restare anche per il turno successivo, entro la chiusura.{% endif %}</p>
+</div>
+<div>
+<small>03</small>
+<h3>{% if LANGUAGE_CODE == "en" %}A quieter visit{% else %}Visita in tranquillità{% endif %}</h3>
+<p>{% if LANGUAGE_CODE == "en" %}We suggest quieter times by counting bookings and visitors who may stay from the previous slot.{% else %}Ti suggeriamo le fasce meno affollate considerando anche chi potrebbe trattenersi dal turno precedente.{% endif %}</p>
+</div>
+</div>
+</section>
+<section id="visit">
+<h2>{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Pianifica la visita{% endif %}</h2>
+<div class="tiles">
+<a href="{% url 'plan_visit' %}#tickets">
+<img src="{% static 'images/gallery/tickets.jpg' %}" alt="">
+<span>{% if LANGUAGE_CODE == "en" %}Tickets and bookings{% else %}Biglietti e prenotazioni{% endif %}</span>
+</a>
+<a href="{% url 'plan_visit' %}#hours">
+<img src="{% static 'images/gallery/hours.jpg' %}" alt="">
+<span>{% if LANGUAGE_CODE == "en" %}Hours and prices{% else %}Orari e tariffe{% endif %}</span>
+</a>
+<a href="{% url 'plan_visit' %}#location">
+<img src="{% static 'images/gallery/room.png' %}" style="object-position:0%" alt="">
+<span>{% if LANGUAGE_CODE == "en" %}Getting here{% else %}Come raggiungerci{% endif %}</span>
+</a>
+<a href="{% url 'plan_visit' %}#rules">
+<img src="{% static 'images/gallery/rules.jpg' %}" alt="">
+<span>{% if LANGUAGE_CODE == "en" %}Visitor guidelines{% else %}Regolamento{% endif %}</span>
+</a>
+</div>
+</section>
+{% endblock %}
+{% block dialogs %}
+{% for show in shows %}
+    <dialog class="modal" id="summary-{{ show.pk }}" aria-labelledby="title-{{ show.pk }}">
+        <h2 id="title-{{ show.pk }}">{{ show.title }}</h2>
+        <p>{{ show.artist_names }}<br>{{ show.dates }}</p>
+        {{ show.description|linebreaks }}
+        <form class="actions" method="dialog">
+            <a class="btn" href="{% url 'plan_visit' %}#show-{{ show.pk }}">{% if LANGUAGE_CODE == "en" %}Dates and tickets{% else %}Date e biglietti{% endif %}</a>
+            <button class="btn outline">{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}</button>
+        </form>
+    </dialog>
+{% endfor %}
+{% if past %}
+    <dialog class="modal" id="archive" aria-labelledby="archive-title">
+        <h2 id="archive-title">{% if LANGUAGE_CODE == "en" %}Past exhibitions{% else %}Mostre passate{% endif %}</h2>
+        {% for show in past %}
+            <p><strong>{{ show.title }}</strong><br>{{ show.artist_names }}<br>{{ show.dates }}</p>
+        {% endfor %}
+        <form method="dialog"><button class="btn outline">{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}</button></form>
+    </dialog>
+{% endif %}
 {% endblock %}
