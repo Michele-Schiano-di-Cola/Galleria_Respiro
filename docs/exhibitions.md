@@ -13,7 +13,7 @@ La fase 9.2 espone API JSON. Il prefisso è `/api/`. Per le operazioni di scritt
 | GET `staff/exhibitions/` | Elenco completo, comprese bozze e storico amministrativo. |
 | GET `staff/exhibitions/7/` | Dati in entrambe le lingue, eccezioni al calendario e numero di revisione. |
 
-Gli identificativi sono di esempio. La disponibilità conta i nuovi ingressi. Il campo `potential_visitors` somma le persone prenotate al turno e le persone autorizzate a rimanere dal turno precedente. Il suggerimento `suggested` seleziona tutte le fasce future con il minimo valore tra quelle con abbastanza posti. Gli addetti verificano le uscite effettive.
+Gli identificativi sono di esempio. La disponibilità conta i nuovi ingressi. Il campo `potential_visitors` somma le persone prenotate al turno e le persone autorizzate a rimanere dal turno precedente. Il suggerimento `suggested` seleziona tutte le fasce ancora prenotabili online con il minimo valore tra quelle con abbastanza posti. Gli addetti verificano le uscite effettive.
 
 ## Preparare la mostra
 
@@ -55,7 +55,7 @@ Per ripetere l’esempio scegliere date future. Sono disponibili le categorie `p
 - La prima apertura e l’ultima chiusura devono rispettare l’orario giornaliero e produrre turni interi di 60 o 120 minuti. Un turno disabilitato lascia invariata la codifica dei successivi. La sequenza giornaliera A–J corrisponde a blu, giallo, verde, rosso, viola, arancione, bianco, nero, rosa e azzurro.
 - Una singola generazione è limitata a 10.000 turni per contenere l’uso di memoria. Le eccezioni sono date locali o inizi di turno locali senza fuso. L’uscita massima `exit_by` comprende soltanto il turno successivo contiguo della stessa giornata. L’estensione è ammessa solo con 30 ingressi, per un massimo di 60 persone in sala. Con capienza 35 o 40 il server rifiuta l’estensione esplicita e la disattiva se il campo è omesso.
 - Intero dai 26 anni, ridotto tra 18 e 25 inclusi, gratuito per minori e persone con disabilità con un accompagnatore. Le agevolazioni hanno precedenza sulla tariffa ordinaria. Il personale verifica i requisiti all’ingresso. La prenotazione conserva le quantità per tariffa e i prezzi in centesimi. Non sono richiesti documenti o motivi sanitari. Ogni partecipante occupa un posto.
-- Il servizio interno `bookings.services.reserve` permette di collaudare gli effetti delle modifiche amministrative. La gestione delle prenotazioni dal sito visitatori sarà sviluppata nella fase dedicata.
+- Il servizio `bookings.services.reserve` gestisce le [prenotazioni online e in sede](bookings.md). Il numero di ingressi rimasti è distinto dal campo `online_open`. Un turno con posti disponibili può essere chiuso alle prenotazioni online.
 
 ## Anteprima e conferma
 

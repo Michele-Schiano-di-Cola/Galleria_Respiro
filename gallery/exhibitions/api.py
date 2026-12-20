@@ -10,6 +10,8 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.cache import never_cache
 
+from bookings.queries import ONLINE_NOTICE
+
 from . import images, queries, services
 from .forms import EDITABLE, TEXT_FIELDS, TIME_FIELDS
 from .models import Exhibition, ExhibitionImage
@@ -28,7 +30,8 @@ def slot_data(slot, now, published):
         "letter": slot.letter,
         "wristband_color": slot.wristband_color,
         "capacity": slot.capacity,
-        "available": slot.capacity - slot.occupied if published and slot.starts_at > now else 0,
+        "available": slot.capacity - slot.occupied if published and slot.ends_at > now else 0,
+        "online_open": published and slot.starts_at >= now + ONLINE_NOTICE,
     }
 
 

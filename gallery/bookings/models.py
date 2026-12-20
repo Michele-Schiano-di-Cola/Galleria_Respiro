@@ -6,7 +6,11 @@ from django.db.models import F, Q
 
 
 class Booking(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bookings")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="bookings")
+    guest_name = models.CharField(max_length=150, blank=True)
+    terms_accepted_at = models.DateTimeField(null=True)
+    payment_verified_at = models.DateTimeField(null=True)
+    cancelled_by_visitor = models.BooleanField(default=False)
     slot = models.ForeignKey("exhibitions.TimeSlot", on_delete=models.PROTECT, related_name="bookings")
     booking_code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     full_count = models.PositiveSmallIntegerField(default=0)
@@ -45,3 +49,21 @@ class Notification(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+
+class Movement(models.Model):
+    class Direction(models.TextChoices):
+        ENTRY = "entry"
+        EXIT = "exit"
+
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name="movements")
+    staff = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    direction = models.CharField(max_length=5, choices=Direction)
+    people = models.PositiveSmallIntegerField()
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(people__range=(1, 5)), name="valid_movement_size"),
+            models.CheckConstraint(condition=Q(direction__in=["entry", "exit"]), name="valid_movement_direction"),
+        ]

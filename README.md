@@ -2,7 +2,7 @@
 
 *Spazio alle opere. Tempo allo sguardo.*
 
-Prototipo locale di una galleria d’arte simulata a Napoli. Le [API degli account](docs/accounts.md) gestiscono registrazione, accesso, profilo, recupero password e ruoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. Le [API delle mostre](docs/exhibitions.md) gestiscono calendario, immagini, tariffe, turni e avvisi. La gestione delle prenotazioni da parte del visitatore e le schermate grafiche sono previste nelle fasi successive.
+Prototipo locale di una galleria d’arte simulata a Napoli. Le [API degli account](docs/accounts.md) gestiscono registrazione, accesso, profilo, recupero password e ruoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. Le [API delle mostre](docs/exhibitions.md) gestiscono calendario, immagini, tariffe, turni e avvisi. La [gestione delle prenotazioni](docs/bookings.md) offre riepilogo, PDF, QR, accessi e avvisi. La pagina operativa usa l’identità grafica provvisoria.
 
 ## Avvio su Windows
 
@@ -15,6 +15,12 @@ Se la cartella `.venv` è già configurata, aggiorna le dipendenze dopo aver sca
 ```
 
 Apri [Galleria Respiro](http://127.0.0.1:8000/) e usa il selettore IT/EN. Per arrestare il server premi Ctrl+C nel terminale. Se la porta 8000 è già occupata, puoi usare 8001 sia nel comando sia nel browser.
+
+## Provare le prenotazioni
+
+Apri [Visite e prenotazioni](http://127.0.0.1:8000/visits/). Il visitatore può registrarsi, consultare le disponibilità e confermare la visita. Per provare il percorso completo occorre una [mostra pubblicata](docs/exhibitions.md) con turni futuri. L’installazione iniziale non inserisce visite fittizie.
+
+Dopo l’accesso come Admin o Head Admin, il collegamento **Crea prenotazione visitatore** nel pannello Django apre l’accoglienza. Qui è possibile prenotare per ospiti senza account, cercare un codice, controllare le tariffe e registrare ingressi e uscite.
 
 ## Prima configurazione
 

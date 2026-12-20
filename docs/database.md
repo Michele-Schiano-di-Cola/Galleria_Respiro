@@ -2,7 +2,7 @@
 
 La galleria simulata ha sede a Napoli. Il sito parte in italiano e permette di scegliere l’inglese. La prenotazione identifica una fascia oraria della mostra ed è valida per tutto il gruppo. Cambiare lingua conserva la stessa mostra, gli stessi turni e la stessa disponibilità.
 
-![Diagramma delle sette entità e delle loro relazioni](relationships.png)
+![Diagramma delle otto entità e delle loro relazioni](relationships.png)
 
 [Diagramma vettoriale](relationships.svg)
 
@@ -17,7 +17,9 @@ La chiave primaria (PK) identifica una riga. Una chiave esterna (FK) rimanda all
 | Booking → Notification | Una prenotazione può ricevere più avvisi, accessibili soltanto dal suo intestatario. |
 | Exhibition → TimeSlot | Ogni fascia appartiene a una sola mostra. Una bozza può essere vuota. Una mostra pubblicata ha almeno un turno. |
 | TimeSlot → Booking | Una fascia può ricevere molte prenotazioni. Ogni prenotazione riguarda un solo turno. |
-| User → Booking | Un account può effettuare più prenotazioni nel tempo. Ogni gruppo ha un unico account di riferimento. |
+| User → Booking | Un account può effettuare più prenotazioni nel tempo. Una prenotazione in sede può avere un intestatario senza account. |
+| Booking → Movement | Ogni movimento registra quante persone sono entrate o uscite e quando. |
+| User → Movement | Il riferimento al membro del personale è facoltativo dopo la cancellazione del suo account. |
 
 Il diagramma rappresenta le entità del progetto. Le tabelle tecniche che Django utilizza per sessioni, gruppi e permessi restano fuori dallo schema. Lo schema comprende le strutture necessarie alle variazioni amministrative delle prenotazioni.
 
@@ -29,7 +31,7 @@ Il modello `accounts.User` estende `AbstractUser`. L’email univoca viene salva
 
 Un visitatore attivo può prenotare. Il personale ha `is_staff` attivo e gli Head Admin hanno anche `is_superuser` attivo. Un vincolo del database esclude la combinazione di superutente senza accesso staff. Il ruolo è calcolato a partire da questi campi. Le [regole di gestione degli account](accounts.md) si applicano sul server.
 
-La proprietà `can_book` permette di distinguere i visitatori attivi dal personale. Le prenotazioni e le relative notifiche sono collegate all’utente con cancellazione a cascata.
+La proprietà `can_book` permette di distinguere i visitatori attivi dal personale. L’eliminazione dell’account chiude le prenotazioni future, rimuove gli avvisi e scollega le prenotazioni dal profilo. Le prenotazioni con ingressi registrati sono conservate per mantenere coerente il conteggio delle presenze.
 
 ### Exhibition · mostra
 
@@ -77,7 +79,10 @@ Ogni fascia ha `id`, `exhibition_id`, `starts_at`, `ends_at`, `exit_by`, `letter
 | Campo | Significato e regola |
 |---|---|
 | `id`, `booking_code` | Identificatore interno e codice univoco mostrato al visitatore. |
-| `user_id`, `slot_id` | Account dell’intestatario e turno scelto. Dal turno si risale alla mostra. |
+| `user_id`, `slot_id` | Account facoltativo e turno scelto. Dal turno si risale alla mostra. |
+| `guest_name` | Nominativo del solo intestatario per la prenotazione in sede senza account. |
+| `terms_accepted_at`, `payment_verified_at` | Momento della conferma delle condizioni e della verifica del pagamento all’ingresso. |
+| `cancelled_by_visitor` | Distingue la disdetta del visitatore dall’annullamento amministrativo. |
 | `party_size` | Colonna calcolata dalla somma di `full_count`, `reduced_count` e `free_count`. Ogni persona occupa un posto, da 1 a 5 per gruppo. |
 | `unit_price_cents`, `reduced_price_cents` | Tariffe al momento della conferma. Una variazione successiva del listino lascia invariato il totale già comunicato. |
 | `created_at`, `cancelled_at` | Data di creazione e data di disdetta facoltativa. Una disdetta deve essere successiva o uguale alla creazione. |
@@ -87,6 +92,10 @@ Le prenotazioni con `cancelled_at` nullo occupano posti. Le disdette amministrat
 È ammessa una sola prenotazione attiva per account e mostra, anche su giorni differenti. Il servizio interno la verifica nella stessa transazione che assegna i posti, risalendo dal turno alla mostra. Un vincolo di unicità condizionato su utente e turno protegge anche dai duplicati nella stessa fascia. Dopo la disdetta è possibile prenotare di nuovo se la fascia è disponibile. [Vincoli dei modelli Django](https://docs.djangoproject.com/en/5.2/ref/models/constraints/#uniqueconstraint).
 
 Il calendario settimanale prevede chiusura il lunedì, apertura dalle 10:00 alle 18:00 il martedì, mercoledì, giovedì e domenica, e dalle 10:00 alle 20:00 il venerdì e il sabato. Tutti gli orari sono locali.
+
+### Movement · ingressi e uscite
+
+Il campo `direction` distingue entrata e uscita. Il campo `people` conta da una a cinque persone. L’addetto può registrare più operazioni per gruppi che si separano. Il servizio impone che la somma degli ingressi sia al massimo pari ai biglietti prenotati e che le uscite non superino gli ingressi. I movimenti già registrati rimangono collegati alla prenotazione. Il limite di 60 presenze si verifica in transazione anche se un visitatore supera il proprio tempo.
 
 ### Notification · avvisi
 
@@ -103,7 +112,7 @@ Ogni avviso conserva il riferimento alla prenotazione, il tipo di intervento, la
 
 Per «Visita in tranquillità» si escludono prima le fasce che non possono ospitare tutto il gruppo. Fra le altre si scelgono quelle con minore affollamento potenziale. La stima cambia con le prenotazioni. Chi rimane dal turno precedente non consuma un secondo ingresso.
 
-Il servizio di prenotazione verifica la disponibilità e salva l’intero gruppo nella stessa transazione. Per le riduzioni di capienza vengono annullati gruppi interi partendo dal più recente. La [guida alle API](exhibitions.md) descrive anteprima e conferma. La gestione delle prenotazioni da parte del visitatore è prevista nella fase successiva.
+Il servizio di prenotazione verifica la disponibilità e salva l’intero gruppo nella stessa transazione. Per le riduzioni di capienza vengono annullati gruppi interi partendo dal più recente. La [guida alle API](exhibitions.md) descrive anteprima e conferma. Le [API di prenotazione](bookings.md) gestiscono anche modifica, disdetta e registrazione dei movimenti.
 
 **Esempio.** Una fascia da 30 posti ha già 27 persone prenotate. Un gruppo di tre trova esattamente posto e, a 12 € per biglietto, riceve un totale di 36 € da pagare in sede. Se 18 visitatori del turno precedente possono restare, dopo la conferma la stima arriva a 48. La disdetta del gruppo ripristina tre posti e riporta la stima a 45.
 
@@ -113,7 +122,7 @@ Su uno schema ridotto in memoria sono state accettate le otto configurazioni val
 
 Il database ha respinto una traduzione duplicata, una lingua diversa da IT ed EN, gruppi da 0 o 6 persone e un duplicato attivo sullo stesso turno. Una modifica del prezzo da 12 a 14 € ha lasciato a 36 € l’importo della precedente prenotazione per tre persone. Questi risultati riguardano il modello sperimentale. Restano da verificare le migrazioni definitive, l’interfaccia e le API Django.
 
-## 5. Verifiche previste sul prototipo
+## 5. Scenari di verifica sul prototipo
 
 - Aprire il sito da un browser configurato in inglese senza preferenze salvate. La prima pagina deve comparire in italiano.
 - Passare da IT a EN dopo avere scelto tre posti. Verificare che mostra, data, turno, importo e disponibilità restino invariati e che il cambio lingua non crei prenotazioni.

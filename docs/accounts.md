@@ -13,7 +13,7 @@ Il prototipo utilizza sessioni Django. La registrazione pubblica crea un visitat
 | Eliminare un altro Admin | No | No | Sì |
 | Eliminare un altro Head Admin | No | No | No |
 
-Nessun utente può cambiare la propria email. Se l’ultimo Head Admin si elimina, il comando `createsuperuser` torna disponibile. La proprietà `can_book` vale solo per i visitatori attivi. Il servizio interno di prenotazione verifica la condizione lato server.
+Nessun utente può cambiare la propria email. Se l’ultimo Head Admin si elimina, il comando `createsuperuser` torna disponibile. La proprietà `can_book` vale solo per i visitatori attivi. Il servizio di prenotazione verifica la condizione lato server. Il personale può registrare per conto di terzi una [prenotazione in sede](bookings.md). La cancellazione dell’account annulla le prenotazioni future e rimuove le notifiche personali. I movimenti rimangono disponibili senza il collegamento all’utente, così una cancellazione durante la visita non altera il conteggio delle persone presenti.
 
 ## API
 

@@ -169,7 +169,7 @@ class ExhibitionTests(TestCase):
         public = Client()
         response = public.get(self.public + "images/0/")
         self.assertEqual(response["Content-Type"], "image/jpeg")
-        response.close()
+        self.assertTrue(b"".join(response.streaming_content).startswith(b"\xff\xd8"))
         self.assertEqual(public.get(self.public).json()["title"], "Il mare")
         public.cookies["django_language"] = "en"
         data = public.get(self.public).json()

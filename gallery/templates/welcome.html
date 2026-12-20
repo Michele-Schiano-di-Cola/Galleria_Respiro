@@ -3,6 +3,7 @@
 {% block content %}
     <h1>Galleria Respiro</h1>
     <p>{% if LANGUAGE_CODE == "en" %}Space for art. Time to look.{% else %}Spazio alle opere. Tempo allo sguardo.{% endif %}</p>
+    <a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Visits and bookings{% else %}Visite e prenotazioni{% endif %}</a>
     <footer>
         <span>{% if LANGUAGE_CODE == "en" %}Local development server{% else %}Server di sviluppo locale{% endif %}</span>
         <a href="{% url 'admin:index' %}">{% if LANGUAGE_CODE == "en" %}Administration{% else %}Amministrazione{% endif %}</a>

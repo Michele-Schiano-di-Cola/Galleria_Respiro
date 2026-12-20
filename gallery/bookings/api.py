@@ -20,7 +20,7 @@ def notifications(request):
         title = next(
             row.title for row in slot.exhibition.translations.all() if row.language == request.LANGUAGE_CODE
         )
-        if notice.kind == "schedule_updated":
+        if notice.kind in ("schedule_updated", "booking_updated"):
             message = "Your visit details have changed." if request.LANGUAGE_CODE == "en" else "I dettagli della visita sono cambiati."
         elif request.LANGUAGE_CODE == "en":
             message = "The gallery has cancelled your booking."

@@ -3,7 +3,13 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 from django.views.i18n import set_language
 
+from bookings.views import visits
+
+admin.site.index_template = "bookings/admin_index.html"
+
 urlpatterns = [
+    path("visits/", visits, name="visits"),
+    path("api/", include("bookings.record_urls")),
     path("", TemplateView.as_view(template_name="welcome.html"), name="home"),
     path("language/", set_language, name="set_language"),
     path("", include("accounts.urls")),

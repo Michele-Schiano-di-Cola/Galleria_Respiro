@@ -1,6 +1,8 @@
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
+from bookings.services import detach_account
+
 from .models import Role, User
 
 
@@ -31,9 +33,11 @@ def update_profile(form):
     return user
 
 
+@transaction.atomic
 def delete_own_account(user, password):
     if not user.check_password(password):
         raise PermissionDenied
+    detach_account(user)
     user.delete()
 
 
@@ -46,4 +50,5 @@ def delete_managed_account(actor, user_id):
         raise PermissionDenied
     if target.role == Role.ADMIN and actor.role != Role.HEAD_ADMIN:
         raise PermissionDenied
+    detach_account(target)
     target.delete()

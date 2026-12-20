@@ -1,0 +1,286 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from threading import Barrier
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.db import connections
+from django.test import Client, TestCase, TransactionTestCase
+from django.utils import timezone
+
+from exhibitions.models import Exhibition, ExhibitionTranslation, TimeSlot
+
+from . import queries, services
+from .models import Booking, Movement, Notification
+
+User = get_user_model()
+PUBLIC = "/api/bookings/"
+STAFF = "/api/staff/bookings/"
+
+
+def exhibition(start):
+    show = Exhibition.objects.create(
+        status="published", start_date=start.date(), end_date=start.date(),
+        price_cents=1500, reduced_price_cents=800, allow_extension=True,
+    )
+    for language, title in (("it", "Il mare"), ("en", "The sea")):
+        ExhibitionTranslation.objects.create(exhibition=show, language=language, title=title)
+    return show
+
+
+def slot(show, start):
+    return TimeSlot.objects.create(
+        exhibition=show, starts_at=start, ends_at=start + timedelta(hours=1),
+        exit_by=start + timedelta(hours=2), capacity=30, wristband_color="blue", letter="A",
+    )
+
+
+def tickets(turn, count=1):
+    return {"slot_id": turn.pk, "terms_accepted": True, "full_count": count}
+
+
+def fill(turn, total):
+    for index in range(0, total, 5):
+        Booking.objects.create(
+            guest_name=f"Guest {index}", slot=turn, full_count=min(5, total-index),
+            unit_price_cents=1500, reduced_price_cents=800,
+        )
+
+
+class BookingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.start = timezone.make_aware(datetime(2028, 2, 15, 11))
+        cls.show = exhibition(cls.start)
+        cls.first = slot(cls.show, cls.start)
+        cls.second = slot(cls.show, cls.start + timedelta(hours=1))
+        cls.user = User.objects.create_user("test@example.org", first_name="Ada", last_name="Verdi")
+        cls.other = User.objects.create_user("other@example.org")
+        cls.admin = User.objects.create_user("admin@example.org", is_staff=True)
+
+    def setUp(self):
+        self.clock = self.enterContext(patch("django.utils.timezone.now"))
+        self.clock.return_value = self.start - timedelta(hours=3)
+        self.client.force_login(self.user)
+
+    def send(self, path, data, status=200, method="post"):
+        response = getattr(self.client, method)(path, data, content_type="application/json")
+        self.assertEqual(response.status_code, status, response.content[:400])
+        return response.json()
+
+    def create(self, **fields):
+        data = self.send(PUBLIC, tickets(self.first) | fields, 201)
+        self.code = data["booking_code"]
+        self.detail = PUBLIC + self.code + "/"
+        self.staff = STAFF + self.code + "/"
+        return data
+
+    def move(self, direction, people, status=200, payment=True):
+        return self.send(self.staff + "movements/", {
+            "people": people, "direction": direction, "payment_verified": payment,
+        }, status)
+
+    def test_booking_session_and_permissions(self):
+        self.assertEqual(Client().get(PUBLIC).status_code, 401)
+        self.assertEqual(self.client.get(STAFF).status_code, 403)
+        self.assertEqual(self.client.get("/api/staff/attendance/").status_code, 403)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(PUBLIC, tickets(self.first), content_type="application/json").status_code, 403)
+        self.client.force_login(self.admin)
+        self.send(PUBLIC, tickets(self.first), 403)
+        self.send(STAFF, tickets(self.first), 400)
+        self.assertContains(self.client.get("/admin/"), "Crea prenotazione visitatore")
+
+    def test_only_one_booking_and_correct_total(self):
+        row = self.create(full_count=2, reduced_count=1, free_count=2)
+        self.assertEqual(row["total_cents"], 3800)
+        self.assertEqual(row["party_size"], 5)
+        self.assertEqual(row["state"], "confirmed")
+        self.send(PUBLIC, tickets(self.second), 409)
+        self.assertEqual(Booking.objects.count(), 1)
+
+    def test_invalid_tickets_and_untrusted_fields(self):
+        for fields in ({"full_count": True}, {"free_count": 5}, {"reduced_count": -1},
+                       {"full_count": 0}, {"price_cents": 0}, {"guest_name": "Guest"},
+                       {"terms_accepted": False}, {"terms_accepted": "true"}, {"user_id": 1}):
+            self.send(PUBLIC, tickets(self.first) | fields, 400)
+        self.assertFalse(Booking.objects.exists())
+
+    def test_shared_one_hour_deadline(self):
+        self.clock.return_value = self.start - timedelta(hours=1)
+        self.create()
+        self.client.force_login(self.other)
+        self.clock.return_value += timedelta(seconds=1)
+        self.send(PUBLIC, tickets(self.first), 400)
+        first = self.client.get(f"/api/exhibitions/{self.show.pk}/").json()["slots"][0]
+        self.assertFalse(first["online_open"])
+        self.assertFalse(first["suggested"])
+        self.assertEqual(first["available"], 29)
+        self.client.force_login(self.user)
+        self.clock.return_value = self.start - timedelta(hours=1)
+        self.send(self.detail, {"free_count": 1}, method="patch")
+        self.clock.return_value += timedelta(seconds=1)
+        self.send(self.detail, {"full_count": 2}, 400, "patch")
+        self.send(self.detail, {}, 400, "delete")
+        row = self.client.get(self.detail).json()
+        self.assertFalse(row["can_cancel"])
+        self.assertFalse(row["can_edit"])
+        self.assertIsNone(Booking.objects.get().cancelled_at)
+
+    def test_move_requires_one_hour_before_destination(self):
+        self.create(slot_id=self.second.pk)
+        self.clock.return_value = self.start - timedelta(minutes=59, seconds=59)
+        self.send(self.detail, {"slot_id": self.first.pk}, 400, "patch")
+        self.assertEqual(Booking.objects.get().slot_id, self.second.pk)
+
+    def test_original_rates_and_price_notice(self):
+        self.create()
+        self.show.price_cents = 2000
+        self.show.reduced_price_cents = 900
+        self.show.save()
+        row = self.send(self.detail, {"full_count": 2, "reduced_count": 1, "slot_id": self.second.pk}, method="patch")
+        self.assertEqual(row["total_cents"], 3800)
+        self.assertEqual(row["slot_id"], self.second.pk)
+        self.assertIn("tariffe originali", row["price_notice"])
+        self.client.cookies["django_language"] = "en"
+        self.assertIn("original rates", self.client.get(self.detail).json()["price_notice"])
+
+    def test_update_excludes_own_party_and_refuses_other_exhibitions(self):
+        self.create(full_count=5)
+        fill(self.first, 25)
+        fill(self.second, 30)
+        self.send(self.detail, {"full_count": 3, "free_count": 2}, method="patch")
+        self.send(self.detail, {"slot_id": self.second.pk}, 409, "patch")
+        later = self.start + timedelta(days=1)
+        other = slot(exhibition(later), later)
+        self.send(self.detail, {"slot_id": other.pk}, 400, "patch")
+        self.assertEqual(Booking.objects.get(user=self.user).slot_id, self.first.pk)
+
+    def test_documents_and_cancellation(self):
+        row = self.create()
+        self.assertTrue(self.client.get(row["pdf"]).content.startswith(b"%PDF"))
+        self.assertTrue(self.client.get(row["qr"]).content.startswith(b"\x89PNG"))
+        self.clock.return_value = self.start - timedelta(hours=1)
+        self.assertEqual(self.send(self.detail, {}, method="delete")["state"], "cancelled_by_visitor")
+        self.assertEqual(self.client.get(row["pdf"]).status_code, 410)
+        self.send(PUBLIC, tickets(self.second), 201)
+
+    def test_other_visitors_cannot_access_or_redeem_a_code(self):
+        row = self.create()
+        self.client.force_login(self.other)
+        for url in (row["pdf"], row["qr"], self.detail):
+            self.assertEqual(self.client.get(url).status_code, 404)
+        self.send(self.detail, {"full_count": 5}, 404, "patch")
+        self.send(self.detail, {}, 404, "delete")
+        self.move("entry", 1, 403)
+
+    def test_walk_in_during_slot_and_search(self):
+        self.client.force_login(self.admin)
+        self.clock.return_value = self.start + timedelta(minutes=1)
+        row = self.send(STAFF, tickets(self.first) | {"guest_name": "Anna Neri"}, 201)
+        self.assertTrue(row["walk_in"])
+        self.assertIsNone(Booking.objects.get().user_id)
+        for term in ("Anna Neri", row["booking_code"]):
+            result = self.client.get(STAFF, {"q": term, "slot": self.first.pk, "date": "2028-02-15"})
+            self.assertEqual(len(result.json()["bookings"]), 1)
+        self.clock.return_value = self.first.ends_at
+        self.send(STAFF, tickets(self.first) | {"guest_name": "Anna Neri"}, 400)
+
+    def test_staff_edits_send_notifications(self):
+        self.create()
+        self.client.force_login(self.admin)
+        self.send(self.staff, {"full_count": 2}, 400, "patch")
+        self.send(self.staff, {"full_count": 2, "reason": "Richiesta telefonica"}, method="patch")
+        self.send(self.staff, {"reason": "Chiusura"}, method="delete")
+        self.assertEqual(Notification.objects.count(), 2)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(self.detail).json()["state"], "cancelled_by_gallery")
+        notices = self.client.get("/api/accounts/notifications/").json()["notifications"]
+        self.assertIn("cambiati", notices[1]["message"])
+
+    def test_partial_movements_and_late_exit(self):
+        self.create(full_count=4)
+        self.client.force_login(self.admin)
+        self.move("entry", 2, 400)
+        self.clock.return_value = self.start
+        self.move("entry", 2, 400, payment=False)
+        self.assertEqual(self.move("entry", 2)["state"], "checked_in")
+        self.move("exit", 3, 400)
+        self.move("exit", 1)
+        self.move("entry", 2)
+        self.move("entry", 1, 400)
+        self.assertEqual(queries.attendance()["in_slot"], 3)
+        self.clock.return_value = self.first.ends_at
+        self.assertEqual(queries.attendance()["extended"], 3)
+        self.clock.return_value = self.first.exit_by
+        self.assertEqual(queries.attendance()["overdue"], 3)
+        self.assertEqual(self.move("exit", 3)["state"], "completed")
+        self.assertEqual(queries.occupancy(), 0)
+        stats = self.client.get("/api/staff/attendance/").json()
+        self.assertEqual(stats["admissions_today"], 4)
+        self.assertEqual(stats["checked_in_bookings_today"], 1)
+
+    def test_no_show_and_history_cutoff(self):
+        self.create()
+        self.clock.return_value = self.first.ends_at
+        self.assertEqual(self.client.get(self.detail).json()["state"], "no_show")
+        self.assertEqual(queries.attendance()["no_show_bookings_today"], 1)
+        self.clock.return_value = self.start.replace(year=2030)
+        self.client.force_login(self.user)
+        self.assertEqual(len(self.client.get(PUBLIC).json()["bookings"]), 1)
+        self.clock.return_value += timedelta(days=1)
+        self.assertEqual(self.client.get(self.detail).status_code, 404)
+
+    def test_sixty_people_block_further_entry(self):
+        self.create()
+        self.clock.return_value = self.start
+        self.client.force_login(self.admin)
+        past = slot(self.show, self.start - timedelta(hours=1))
+        earlier = slot(self.show, self.start - timedelta(hours=2))
+        for turn in (past, earlier):
+            fill(turn, 30)
+            for booking in turn.bookings.all():
+                Movement.objects.create(booking=booking, staff=self.admin, direction="entry", people=5)
+        self.move("entry", 1, 409)
+        self.assertEqual(queries.occupancy(), 60)
+
+    def test_deleting_account_preserves_live_attendance(self):
+        self.create()
+        self.clock.return_value = self.start
+        self.client.force_login(self.admin)
+        self.move("entry", 1)
+        self.client.delete(f"/api/accounts/staff/users/{self.user.pk}/")
+        self.assertIsNone(Booking.objects.get().user_id)
+        self.assertEqual(queries.occupancy(), 1)
+        self.move("exit", 1)
+
+
+class ConcurrentBookingTests(TransactionTestCase):
+    def test_last_place_and_rebooking_after_cancellation(self):
+        start = timezone.now() + timedelta(days=2)
+        turn = slot(exhibition(start), start)
+        fill(turn, 29)
+        clients = [Client(), Client()]
+        for index, client in enumerate(clients):
+            client.force_login(User.objects.create_user(f"race{index}@example.org"))
+        barrier = Barrier(2)
+
+        def compete(client):
+            try:
+                barrier.wait(timeout=10)
+                return client.post(PUBLIC, tickets(turn), content_type="application/json")
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(compete, clients))
+        codes = [response.status_code for response in responses]
+        self.assertEqual(sorted(codes), [201, 409])
+        self.assertEqual(sum(turn.bookings.values_list("party_size", flat=True)), 30)
+        winner = codes.index(201)
+        code = responses[winner].json()["booking_code"]
+        self.assertEqual(clients[winner].delete(PUBLIC + code + "/").status_code, 200)
+        retry = clients[1 - winner].post(PUBLIC, tickets(turn), content_type="application/json")
+        self.assertEqual(retry.status_code, 201)
+        self.assertEqual(sum(turn.bookings.filter(cancelled_at=None).values_list("party_size", flat=True)), 30)

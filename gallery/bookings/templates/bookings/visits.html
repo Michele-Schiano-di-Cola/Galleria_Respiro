@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Galleria Respiro · {% if LANGUAGE_CODE == "en" %}Visits{% else %}Visite{% endif %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/visits.css' %}">
+<div id="visits" data-staff="{{ user.is_staff|yesno:'1,0' }}" data-auth="{{ user.is_authenticated|yesno:'1,0' }}">
+    <nav>
+        <a href="/">Galleria Respiro</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        {% if user.is_authenticated %}<button id="logout">{% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}</button>{% endif %}
+    </nav>
+    <h1>{% if user.is_staff %}{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Organizza la visita{% endif %}{% endif %}</h1>
+    <output id="message" role="status" hidden></output>
+    <div id="attendance" hidden></div>
+    <div class="columns">
+        <section>
+            <h2 id="editor-title"></h2>
+            <form id="create">
+                <label>{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}<select id="show" required></select></label>
+                <label>{% if LANGUAGE_CODE == "en" %}Date{% else %}Data{% endif %}<select id="day" required></select></label>
+                {% if user.is_staff %}
+                    <label id="guest-label">{% if LANGUAGE_CODE == "en" %}Booking holder{% else %}Intestatario{% endif %}<input id="guest" maxlength="150" required></label>
+                {% endif %}
+                <div id="prices"></div>
+                <small id="policy"></small>
+                <output id="notice" hidden></output>
+                <label>{% if LANGUAGE_CODE == "en" %}Time slot{% else %}Fascia oraria{% endif %}<select id="slot" required></select></label>
+                <div id="summary"></div>
+                <label id="terms-label" class="check">
+                    <input type="checkbox" id="terms" required>
+                    <span>{% if LANGUAGE_CODE == "en" %}I accept the visit conditions. Entry during the booked slot only, payment and proof of eligibility at reception, departure by the time shown.{% else %}Accetto le condizioni di visita. Ingresso nel turno prenotato, pagamento e verifica delle agevolazioni in sede, uscita entro l’orario indicato.{% endif %}</span>
+                </label>
+                <button class="primary" id="save"></button>
+                <button type="button" id="reset" hidden>{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
+            </form>
+        </section>
+        <section>
+            {% if not user.is_authenticated %}
+                <h2>{% if LANGUAGE_CODE == "en" %}Sign in to confirm{% else %}Accedi per confermare{% endif %}</h2>
+                <form id="login">
+                    <label>Email<input type="email" name="email" autocomplete="email" required></label>
+                    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+                    <fieldset id="signup" hidden disabled>
+                        <label>{% if LANGUAGE_CODE == "en" %}First name{% else %}Nome{% endif %}<input name="first_name" required></label>
+                        <label>{% if LANGUAGE_CODE == "en" %}Last name{% else %}Cognome{% endif %}<input name="last_name" required></label>
+                        <label>{% if LANGUAGE_CODE == "en" %}Repeat password{% else %}Ripeti password{% endif %}<input type="password" name="password2" autocomplete="new-password" required></label>
+                    </fieldset>
+                    <button class="primary" id="access"></button>
+                    <button id="toggle" type="button"></button>
+                </form>
+            {% else %}
+                <h2>{% if LANGUAGE_CODE == "en" %}Bookings{% else %}Prenotazioni{% endif %}</h2>
+                {% if user.is_staff %}
+                    <form id="filters">
+                        <input name="q" aria-label="Ricerca / Search" placeholder="{% if LANGUAGE_CODE == 'en' %}Name or QR code{% else %}Nome o codice QR{% endif %}">
+                        <input type="date" name="date" aria-label="Data / Date">
+                        <input type="number" name="exhibition" min="1" placeholder="ID mostra / Exhibition ID">
+                        <input type="number" name="slot" min="1" placeholder="ID turno / Slot ID">
+                        <button>{% if LANGUAGE_CODE == "en" %}Search{% else %}Cerca{% endif %}</button>
+                    </form>
+                {% else %}
+                    <label class="check"><input id="history" type="checkbox">{% if LANGUAGE_CODE == "en" %}Show history{% else %}Mostra storico{% endif %}</label>
+                {% endif %}
+                <div id="items"></div>
+                <div id="notifications"></div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+<script src="{% static 'js/visits.js' %}" defer></script>
+{% endblock %}

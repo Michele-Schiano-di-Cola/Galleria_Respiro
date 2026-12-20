@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+from tempfile import gettempdir
+from uuid import uuid4
 
 from django.core.management.utils import get_random_secret_key
 
@@ -68,6 +70,7 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "respiro.sqlite3",
+        "TEST": {"NAME": Path(gettempdir()) / f"respiro-test-{uuid4().hex}.sqlite3"},
         "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 5},
     }
 }

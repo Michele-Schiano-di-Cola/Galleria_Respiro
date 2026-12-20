@@ -1,6 +1,8 @@
 from django.db.models import Max, Min, Q, Sum
 from django.utils import timezone
 
+from bookings.queries import ONLINE_NOTICE
+
 from .models import Exhibition
 from .schedule import archive_cutoff
 
@@ -42,7 +44,7 @@ def attendance(slots, now, group_size):
     for slot in slots:
         remaining = previous.occupied if previous and previous.exit_by > slot.starts_at else 0
         estimates[slot.pk] = slot.occupied + remaining
-        if slot.starts_at > now and slot.capacity - slot.occupied >= group_size:
+        if slot.starts_at >= now + ONLINE_NOTICE and slot.capacity - slot.occupied >= group_size:
             candidates[slot.pk] = estimates[slot.pk]
         previous = slot
     minimum = min(candidates.values(), default=None)

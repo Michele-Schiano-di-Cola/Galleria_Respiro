@@ -1,0 +1,59 @@
+#visits {
+    --ink: #173b37;
+    --rule: #c6d3cf;
+    color: var(--ink);
+    padding-bottom: 4rem;
+}
+
+#visits [hidden] { display: none; }
+#visits nav, #visits .line, #attendance, #filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+#visits nav { margin: 1.2rem 0 2.8rem; }
+#visits nav a:first-child { font: 1.45rem Georgia, serif; text-decoration: none; margin-right: auto; }
+#visits h1 { font-size: clamp(2.6rem, 6vw, 4.7rem); margin: 0 0 2.5rem; }
+#visits h2 { font: 1.7rem Georgia, serif; margin: 1.4rem 0; }
+#visits h3 { margin: .4rem 0; font: 1.4rem Georgia, serif; }
+#visits .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; }
+#visits section { border-top: 2px solid; min-width: 0; }
+#visits label { display: block; font-size: .93rem; margin-bottom: 1rem; }
+#visits .check { display: flex; align-items: baseline; gap: .6rem; }
+#visits input:not([type="checkbox"]), #visits select {
+    box-sizing: border-box;
+    font: inherit;
+    width: 100%;
+    padding: .68rem;
+    color: inherit;
+    background: white;
+    border: 1px solid var(--rule);
+    margin-top: .3rem;
+}
+#visits fieldset { border: 0; padding: 0; margin: 0; }
+#visits #prices input { width: 5rem; }
+#visits #filters input { width: 45%; flex: 1 1 40%; }
+#visits button { border: 1px solid var(--rule); font: inherit; margin: .35rem .3rem .35rem 0; }
+#visits .primary, #visits button:hover { color: white; background: var(--ink); }
+#visits button:disabled { opacity: .55; cursor: default; }
+#visits article { padding: 1rem 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+#visits article div { margin: .45rem 0; }
+#visits output, #attendance, #summary:not(:empty) {
+    display: block;
+    padding: 1rem;
+    background: #e2eee8;
+    margin-bottom: 1.2rem;
+    white-space: pre-line;
+}
+#visits #attendance { display: flex; }
+#visits #message { scroll-margin-top: 1rem; }
+#visits summary { cursor: pointer; }
+#visits .line { display: flex; }
+#visits #message.error { background: #f9e5d8; color: #842e14; }
+#visits small { display: block; margin: .8rem 0; }
+#visits img { display: block; width: 165px; }
+@media (max-width: 760px) {
+    #visits .columns { grid-template-columns: 1fr; gap: 2rem; }
+}
