@@ -3,10 +3,11 @@ from datetime import date, datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db.models import F, Q, Sum
+from django.urls import reverse
 from django.utils import timezone
 
 from bookings.models import Booking, Movement
-from bookings.tickets import COLORS
+from bookings.tickets import COLORS, wristband
 from exhibitions.models import Exhibition, TimeSlot
 
 
@@ -96,8 +97,14 @@ def live(language):
             "starts_at": timezone.localtime(slot.starts_at), "ends_at": timezone.localtime(slot.ends_at),
             "exit_by": timezone.localtime(slot.exit_by), "letter": slot.letter,
             "color": COLORS[slot.wristband_color][1], "inside": inside, "reserved": slot.reserved,
+            "label": wristband(slot, language), "capacity": slot.capacity,
+            "entries": totals["entered"], "exits": totals["exited"],
             "late_minutes": max(0, int((now - slot.exit_by).total_seconds() // 60)),
         })
+    featured = show or following
+    cover = None
+    if featured and featured.images.filter(position=0).exists():
+        cover = reverse("exhibitions:image", args=[featured.pk, 0])
     alerts = []
     if overdue:
         alerts.append("late")
@@ -106,6 +113,7 @@ def live(language):
     if upcoming and upcoming.starts_at <= now + timedelta(minutes=10):
         alerts.append("soon")
     return {
+        "cover": cover, "opening": following.start_date if following else None,
         "timestamp": timezone.localtime(now), "current": names.get(show.pk) if show else None,
         "following": names.get(following.pk) if following else None,
         "present": present, "capacity": 60, "remaining": 60 - present, "expected": expected,

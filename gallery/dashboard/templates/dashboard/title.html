@@ -1,0 +1,1 @@
+{% if section == "statistics" %}{% if LANGUAGE_CODE == "en" %}Statistics{% else %}Statistiche{% endif %}{% elif section == "finance" %}{% if LANGUAGE_CODE == "en" %}Financial analysis{% else %}Analisi economica{% endif %}{% elif user.is_staff %}Dashboard{% else %}{% if LANGUAGE_CODE == "en" %}Restricted access{% else %}Accesso riservato{% endif %}{% endif %}

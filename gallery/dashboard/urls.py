@@ -6,7 +6,8 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("dashboard/", views.dashboard, name="overview"),
-    path("dashboard/finance/", views.dashboard, {"financial": True}, name="finance"),
+    path("dashboard/statistics/", views.dashboard, {"section": "statistics"}, name="statistics"),
+    path("dashboard/finance/", views.dashboard, {"section": "finance", "financial": True}, name="finance"),
     path("api/dashboard/live/", api.live, name="live"),
 ]
 

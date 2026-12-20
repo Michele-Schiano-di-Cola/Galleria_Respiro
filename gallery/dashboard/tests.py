@@ -74,7 +74,8 @@ class DashboardTests(TestCase):
                 self.client.force_login(self.visitor)
             else:
                 self.client.logout()
-            for url in ("/dashboard/", "/api/dashboard/live/", "/api/dashboard/statistics/",
+            for url in ("/dashboard/", "/dashboard/statistics/", "/dashboard/finance/",
+                        "/api/dashboard/live/", "/api/dashboard/statistics/",
                         "/api/dashboard/statistics/csv/", "/api/dashboard/statistics/pdf/",
                         "/api/dashboard/finance/"):
                 self.assertEqual(self.client.get(url).status_code, 403)
@@ -99,6 +100,9 @@ class DashboardTests(TestCase):
         self.assertEqual(data["regular"], 28)
         self.assertEqual(data["expected"], 4)
         self.assertEqual(data["bands"][0]["late_minutes"], 110)
+        current = next(row for row in data["bands"] if row["state"] == "regular")
+        self.assertEqual((current["entries"], current["exits"], current["inside"]), (30, 2, 28))
+        self.assertEqual((current["label"], current["capacity"]), ("A  /  Blu", 30))
         self.assertCountEqual(data["alerts"], ["late", "capacity", "soon"])
 
     def test_previous_day_overdue_is_still_counted(self):
@@ -184,3 +188,33 @@ class DashboardTests(TestCase):
         self.assertEqual(data["metrics"]["free"], 1)
         self.assertEqual(data["methods"]["unknown"], 2300)
         self.assertEqual(data["daily"], {"2027-02-09": 2300})
+
+    def test_staff_pages_and_localized_reports(self):
+        overview = self.client.get("/dashboard/")
+        self.assertContains(overview, 'id="slot-details"')
+        self.assertContains(overview, 'href="/dashboard/statistics/"')
+        self.assertNotContains(overview, "chart.umd.js")
+        report = self.client.get("/dashboard/statistics/")
+        self.assertContains(report, 'id="compare"')
+        self.assertContains(report, 'data-pdf="/api/dashboard/statistics/pdf/"')
+        self.assertNotContains(report, "/api/dashboard/finance/")
+        self.client.force_login(self.head)
+        self.client.cookies["django_language"] = "en"
+        finance = self.client.get("/dashboard/finance/")
+        self.assertContains(finance, "Financial analysis")
+        self.assertContains(finance, 'data-csv="/api/dashboard/finance/csv/"')
+        self.assertNotContains(finance, 'id="compare"')
+        self.assertNotContains(finance, 'class="lock"')
+
+    def test_live_between_exhibitions(self):
+        tomorrow = self.now + timedelta(days=1)
+        self.show.start_date = self.show.end_date = tomorrow.date()
+        self.show.save()
+        self.slot.delete()
+        self.create_slot(self.show, 1440)
+        data = self.client.get("/api/dashboard/live/").json()
+        self.assertIsNone(data["current"])
+        self.assertIsNone(data["cover"])
+        self.assertEqual(data["following"], "Luce")
+        self.assertEqual(data["opening"], tomorrow.date().isoformat())
+        self.assertEqual(data["bands"][0]["state"], "next")

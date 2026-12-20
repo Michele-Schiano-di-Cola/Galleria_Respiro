@@ -1,71 +1,14 @@
 {% extends "dashboard/layout.html" %}
 {% load static %}
-{% block content %}
-<div id="dashboard" data-section="{{ financial|yesno:'finance,statistics' }}">
-    <div class="heading">
-        <div>
-            <div class="eyebrow">{% if financial %}Head Admin{% else %}Dashboard{% endif %} · {% if en == "en" %}Naples{% else %}Napoli{% endif %}</div>
-            <h1 id="title"></h1>
-        </div>
-        {% if not financial %}
-        <div id="refresh-box" hidden>
-            <span id="stamp"></span>
-            <button id="refresh" type="button">{% if en == "en" %}Refresh{% else %}Aggiorna{% endif %}</button>
-        </div>
-        {% endif %}
-    </div>
-    <div id="error" role="alert" hidden></div>
-    {% if not financial %}
-    <section id="live" hidden>
-        <div id="summary" class="cards"></div>
-        <div id="alerts" aria-live="polite"></div>
-        <div class="grid" id="live-content"></div>
-    </section>
+{% block scripts %}
+    {% if section != "overview" %}<script defer src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>{% endif %}
+    {{ block.super }}
+{% endblock %}
+{% block panel %}
+    <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to view the data.{% else %}Attiva JavaScript per consultare i dati.{% endif %}</noscript>
+    {% if section == "overview" %}
+        {% include "dashboard/overview.html" %}
+    {% else %}
+        {% include "dashboard/report.html" %}
     {% endif %}
-    <section id="reports" hidden>
-        <form id="filters">
-            <label>{% if en == "en" %}Period{% else %}Periodo{% endif %}
-                <select name="period" id="period">
-                    {% if en == "en" %}
-                    <option value="all">All dates</option><option value="today">Today</option>
-                    <option value="7">Last 7 days</option><option value="30">Last 30 days</option>
-                    <option value="month">This month</option><option value="year">This year</option>
-                    <option value="custom">Custom dates</option>
-                    {% else %}
-                    <option value="all">Tutto il periodo</option><option value="today">Oggi</option>
-                    <option value="7">Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option>
-                    <option value="month">Mese corrente</option><option value="year">Anno corrente</option>
-                    <option value="custom">Intervallo personalizzato</option>
-                    {% endif %}
-                </select>
-            </label>
-            <label hidden>{% if en == "en" %}From{% else %}Dal{% endif %}<input name="start" type="date" disabled required></label>
-            <label hidden>{% if en == "en" %}To{% else %}Al{% endif %}<input name="end" type="date" disabled required></label>
-            <label>{% if en == "en" %}Exhibition{% else %}Mostra{% endif %}
-                <select name="show" id="show">
-                    <option value="">{% if en == "en" %}All exhibitions{% else %}Tutte le mostre{% endif %}</option>
-                    {% for pk, name in exhibitions %}<option value="{{ pk }}">{{ name }}</option>{% endfor %}
-                </select>
-            </label>
-            {% if not financial %}
-            <label>{% if en == "en" %}Compare with{% else %}Confronta con{% endif %}
-                <select name="compare" id="compare" disabled>
-                    <option value="">{% if en == "en" %}No comparison{% else %}Nessun confronto{% endif %}</option>
-                    {% for pk, name in exhibitions %}<option value="{{ pk }}">{{ name }}</option>{% endfor %}
-                </select>
-            </label>
-            {% endif %}
-            <button class="primary">{% if en == "en" %}Apply{% else %}Applica{% endif %}</button>
-        </form>
-        <div id="results" hidden>
-            <div class="downloads"><strong id="selection"></strong>
-                <a id="csv" download>↓ CSV</a><a id="pdf" download>↓ PDF</a>
-            </div>
-            <div id="metrics"></div>
-            <div id="charts" class="grid"></div>
-        </div>
-    </section>
-</div>
-<script src="{% static 'vendor/chartjs/chart.umd.js' %}" defer></script>
-<script src="{% static 'js/dashboard.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,84 @@
+<form id="filters" data-section="{{ section }}"
+    {% if financial %}
+        data-url="{% url 'dashboard:finance_json' %}" data-csv="{% url 'dashboard:finance_csv' %}" data-pdf="{% url 'dashboard:finance_pdf' %}"
+    {% else %}
+        data-url="{% url 'dashboard:statistics_json' %}" data-csv="{% url 'dashboard:statistics_csv' %}" data-pdf="{% url 'dashboard:statistics_pdf' %}"
+    {% endif %}>
+    <label class="field">{% if LANGUAGE_CODE == "en" %}Exhibition{% else %}Mostra{% endif %}
+        <select id="show" name="show">
+            <option value="">{% if LANGUAGE_CODE == "en" %}All exhibitions{% else %}Tutte le mostre{% endif %}</option>
+            {% for pk, name in exhibitions %}<option value="{{ pk }}">{{ name }}</option>{% endfor %}
+        </select>
+    </label>
+    {% if not financial %}
+        <label class="field">{% if LANGUAGE_CODE == "en" %}Compare with{% else %}Confronta con{% endif %}
+            <select id="compare" name="compare" disabled>
+                <option value="">{% if LANGUAGE_CODE == "en" %}No comparison{% else %}Nessun confronto{% endif %}</option>
+                {% for pk, name in exhibitions %}<option value="{{ pk }}">{{ name }}</option>{% endfor %}
+            </select>
+        </label>
+    {% endif %}
+    <label class="field">{% if LANGUAGE_CODE == "en" %}Period{% else %}Periodo{% endif %}
+        <select id="period" name="period">
+            <option value="all">{% if LANGUAGE_CODE == "en" %}All dates{% else %}Tutte le date{% endif %}</option>
+            <option value="today">{% if LANGUAGE_CODE == "en" %}Today{% else %}Oggi{% endif %}</option>
+            <option value="7">{% if LANGUAGE_CODE == "en" %}Last 7 days{% else %}Ultimi 7 giorni{% endif %}</option>
+            <option value="30">{% if LANGUAGE_CODE == "en" %}Last 30 days{% else %}Ultimi 30 giorni{% endif %}</option>
+            <option value="month">{% if LANGUAGE_CODE == "en" %}This month{% else %}Mese corrente{% endif %}</option>
+            <option value="year">{% if LANGUAGE_CODE == "en" %}This year{% else %}Anno corrente{% endif %}</option>
+            <option value="custom">{% if LANGUAGE_CODE == "en" %}Custom range{% else %}Personalizzato{% endif %}</option>
+        </select>
+    </label>
+    <div id="dates" hidden>
+        <label class="field">{% if LANGUAGE_CODE == "en" %}From{% else %}Dal{% endif %}<input name="start" type="date" min="1900-01-01" max="9998-12-31" disabled required></label>
+        <label class="field">{% if LANGUAGE_CODE == "en" %}To{% else %}Al{% endif %}<input name="end" type="date" min="1900-01-01" max="9998-12-31" disabled required></label>
+    </div>
+</form>
+<div id="results" hidden>
+    <div class="row-title">
+        <div aria-live="polite">
+            <h2 id="selection"></h2>
+            <p class="note" id="range"></p>
+        </div>
+        <div class="actions">
+            <a class="btn outline" id="csv" download>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>CSV
+            </a>
+            <a class="btn outline" id="pdf" download>{% if LANGUAGE_CODE == "en" %}Download PDF{% else %}Scarica PDF{% endif %}</a>
+        </div>
+    </div>
+    <section id="summary">
+        <dl class="indicators" id="metrics"></dl>
+        <div class="plots">
+            <div>
+                <div class="row-title">
+                    {% if financial %}
+                        <h3 id="trend-title">{% if LANGUAGE_CODE == "en" %}Daily revenue{% else %}Incassi giornalieri{% endif %}</h3>
+                    {% else %}
+                        <h3 id="trend-title">{% if LANGUAGE_CODE == "en" %}Recorded entries{% else %}Ingressi registrati{% endif %}</h3>
+                        <div class="chart-switch">
+                            <button type="button" aria-pressed="true" data-group="daily">{% if LANGUAGE_CODE == "en" %}By day{% else %}Per giorno{% endif %}</button>
+                            <button type="button" aria-pressed="false" data-group="hourly">{% if LANGUAGE_CODE == "en" %}By time slot{% else %}Per fascia{% endif %}</button>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="plot-meta"><span>{% if financial %}Euro (€){% else %}{% if LANGUAGE_CODE == "en" %}People{% else %}Persone{% endif %}{% endif %}</span><span id="peak"></span></div>
+                <div class="chart-area"><canvas id="trend" role="img" aria-labelledby="trend-title" aria-describedby="peak"></canvas></div>
+                <p id="axis" class="note"></p>
+                <details id="values">
+                    <summary>{% if LANGUAGE_CODE == "en" %}Chart data{% else %}Dati del grafico{% endif %}</summary>
+                    <table class="data-table"></table>
+                </details>
+            </div>
+            <div class="distribution">
+                <h3>{% if financial %}{% if LANGUAGE_CODE == "en" %}Payment methods{% else %}Modalità di pagamento{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Bookings by channel{% else %}Prenotazioni per canale{% endif %}{% endif %}</h3>
+                <div class="donut">
+                    <span>{% if LANGUAGE_CODE == "en" %}Total{% else %}Totale{% endif %}<strong id="total"></strong></span>
+                </div>
+                <div id="legend"></div>
+            </div>
+        </div>
+    </section>
+    <table class="data-table" id="indicators"></table>
+    <p class="note">{% if financial %}{% if LANGUAGE_CODE == "en" %}Potential revenue covers future bookings payable at the gallery.{% else %}Gli incassi potenziali riguardano le prenotazioni future da pagare in galleria.{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}A dash indicates that a ratio cannot be calculated yet.{% else %}Il trattino indica che il rapporto non è ancora calcolabile.{% endif %}{% endif %}</p>
+</div>

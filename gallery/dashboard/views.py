@@ -5,8 +5,8 @@ from .queries import titles
 
 
 @staff_only
-def dashboard(request, financial=False):
-    return render(request, "dashboard/index.html", {
-        "financial": financial,
-        "exhibitions": titles(request.LANGUAGE_CODE).items(),
-    })
+def dashboard(request, section="overview", financial=False):
+    context = {"section": section, "financial": financial}
+    if section != "overview":
+        context["exhibitions"] = titles(request.LANGUAGE_CODE).items()
+    return render(request, "dashboard/index.html", context)

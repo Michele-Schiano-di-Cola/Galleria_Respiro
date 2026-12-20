@@ -1,40 +1,52 @@
+{% extends "base_staff.html" %}
 {% load static %}
-<!doctype html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard · Galleria Respiro</title>
+{% block title %}{% include "dashboard/title.html" %} — Galleria Respiro{% endblock %}
+{% block styles %}
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-</head>
-<body>
-{% with en=LANGUAGE_CODE|slice:":2" %}
-<header>
-    <div class="wrap top">
-        <a class="brand" href="/">Galleria Respiro</a>
-        <a href="{% url 'visits' %}">{% if en == "en" %}Reception{% else %}Accoglienza{% endif %}</a>
-        <a href="{% url 'admin:index' %}">Admin</a>
-        <form action="{% url 'set_language' %}" method="post" id="languages">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            {% for code, name in LANGUAGES %}<button name="language" value="{{ code }}" aria-pressed="{% if LANGUAGE_CODE == code %}true{% else %}false{% endif %}">{{ code|upper }}</button>{% endfor %}
-        </form>
-    </div>
-</header>
-<main class="wrap">
+{% endblock %}
+{% block scripts %}
+    {% if user.is_staff %}<script type="module" src="{% static 'js/dashboard.js' %}"></script>{% endif %}
+{% endblock %}
+{% block main_class %}container dashboard{% endblock %}
+{% block header %}
+    {% if user.is_staff %}{{ block.super }}{% else %}{% include "components/header.html" %}{% endif %}
+{% endblock %}
+{% block content %}
     {% if user.is_staff %}
-    <nav>
-        <a href="/dashboard/" data-page="overview">{% if en == "en" %}Overview{% else %}Panoramica{% endif %}</a>
-        <a href="/dashboard/#monitor" data-page="monitor">{% if en == "en" %}Live attendance{% else %}Monitoraggio{% endif %}</a>
-        <a href="/dashboard/#statistics" data-page="statistics">{% if en == "en" %}Exhibitions{% else %}Statistiche mostre{% endif %}</a>
-        <a href="/dashboard/finance/" data-page="finance" {% if not user.is_superuser %}class="restricted"{% endif %}>
-            {% if not user.is_superuser %}<span class="lock" aria-hidden="true"></span>{% endif %}
-            {% if en == "en" %}Finances{% else %}Analisi economica{% endif %}
-        </a>
-    </nav>
+        <div class="dash-heading">
+            <span class="mobile-role">{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+            <h1>{% include "dashboard/title.html" %}</h1>
+            {% if section == "overview" %}
+                <div class="refresh-tools">
+                    <span id="stamp"></span>
+                    <button class="btn outline" id="refresh" type="button">
+                        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a9 9 0 0 1 17 1M3 14a9 9 0 0 0 17 1"/></svg>
+                        {% if LANGUAGE_CODE == "en" %}Refresh{% else %}Aggiorna{% endif %}
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+        <nav class="dash-tabs" aria-label="Dashboard">
+            <a href="{% url 'dashboard:overview' %}" {% if section == "overview" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Overview{% else %}Panoramica{% endif %}</a>
+            <a href="{% url 'dashboard:statistics' %}" {% if section == "statistics" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Statistics{% else %}Statistiche{% endif %}</a>
+            <a href="{% url 'dashboard:finance' %}" {% if section == "finance" %}aria-current="page"{% endif %}>
+                {% if not user.is_superuser %}{% include "dashboard/lock.html" %}{% endif %}
+                {% if LANGUAGE_CODE == "en" %}Financial analysis{% else %}Analisi economica{% endif %}
+            </a>
+        </nav>
+        <div class="alert error" role="alert" id="dashboard-error" hidden></div>
     {% endif %}
-    {% block content %}{% endblock %}
-</main>
-{% endwith %}
-</body>
-</html>
+    {% block panel %}{% endblock %}
+{% endblock %}
+{% block footer %}
+    {% if user.is_staff %}
+        <footer class="staff-footer">
+            <span>Galleria Respiro, {% if LANGUAGE_CODE == "en" %}Naples{% else %}Napoli{% endif %}</span>
+            <div class="actions">
+                <a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}</a>
+                <a href="{% url 'admin:index' %}">Django Admin</a>
+                <button id="staff-logout" data-url="{% url 'accounts:logout' %}" data-login="{% url 'accounts:sign_in' %}">{% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}</button>
+            </div>
+        </footer>
+    {% else %}{% include "components/footer.html" %}{% endif %}
+{% endblock %}

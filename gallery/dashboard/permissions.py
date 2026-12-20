@@ -15,7 +15,7 @@ def staff_only(view):
         if not user.is_active or not user.is_staff or (kwargs.get("financial") and not user.is_superuser):
             if request.path.startswith("/api/"):
                 return JsonResponse({"error": "permission_denied"}, status=403)
-            return render(request, "dashboard/locked.html", status=403)
+            return render(request, "dashboard/locked.html", {"section": kwargs.get("section")}, status=403)
         return view(request, *args, **kwargs)
 
     return protected

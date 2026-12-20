@@ -1,15 +1,15 @@
 {% extends "dashboard/layout.html" %}
-{% block content %}
-<section class="locked">
-    <span class="lock" aria-hidden="true"></span>
-    {% if en == "en" %}
-    <h1>Restricted access</h1>
-    <p>You do not have access to this area.</p>
-    {% if user.is_staff %}<p>Only Head Admins can view financial reports.</p><a href="/dashboard/">Back to dashboard</a>{% else %}<a href="/">Home</a>{% endif %}
-    {% else %}
-    <h1>Accesso riservato</h1>
-    <p>Non hai accesso a questa area.</p>
-    {% if user.is_staff %}<p>Solo gli Head Admin possono consultare l’analisi economica.</p><a href="/dashboard/">Torna alla dashboard</a>{% else %}<a href="/">Torna alla galleria</a>{% endif %}
-    {% endif %}
-</section>
+{% block panel %}
+    <section class="locked-panel">
+        {% include "dashboard/lock.html" %}
+        {% if user.is_staff %}
+            <h2>{% if LANGUAGE_CODE == "en" %}You do not have access to this area{% else %}Non hai accesso a quest’area{% endif %}</h2>
+            <p>{% if LANGUAGE_CODE == "en" %}Only Head Admins can view financial data and reports.{% else %}L’analisi economica e i relativi report sono riservati agli Head Admin.{% endif %}</p>
+            <a class="btn" href="{% url 'dashboard:overview' %}">{% if LANGUAGE_CODE == "en" %}Back to overview{% else %}Torna alla panoramica{% endif %}</a>
+        {% else %}
+            <h1>{% if LANGUAGE_CODE == "en" %}Restricted access{% else %}Accesso riservato{% endif %}</h1>
+            <p>{% if LANGUAGE_CODE == "en" %}You do not have access to this area.{% else %}Non hai accesso a questa area.{% endif %}</p>
+            <a class="btn" href="{% url 'home' %}">{% if LANGUAGE_CODE == "en" %}Back to gallery{% else %}Torna alla galleria{% endif %}</a>
+        {% endif %}
+    </section>
 {% endblock %}

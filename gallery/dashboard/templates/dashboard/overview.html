@@ -1,0 +1,39 @@
+{% load static %}
+<section id="live" data-url="{% url 'dashboard:live' %}" data-visits="{% url 'visits' %}" data-default="{% static 'images/gallery/room.png' %}" hidden>
+    <div class="live-summary">
+        <img id="cover" alt="">
+        <div class="exhibition">
+            <span class="eyebrow" id="show-state"></span>
+            <h2 id="exhibition-name"></h2>
+            <p id="show-date"></p>
+        </div>
+        <div class="occupancy">
+            <div class="gauge"><span id="percent"></span></div>
+            <div>{% if LANGUAGE_CODE == "en" %}Visitors inside{% else %}Visitatori in sala{% endif %}
+                <div class="attendance"><strong id="present"></strong> / <span id="capacity"></span></div>
+            </div>
+            <span class="free"><span id="remaining"></span> {% if LANGUAGE_CODE == "en" %}places available{% else %}posti liberi{% endif %}</span>
+        </div>
+        <dl class="indicators">
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Today's entries{% else %}Ingressi di oggi{% endif %}</dt><dd id="admissions"></dd></div>
+            <div><dt id="expected-label"></dt><dd id="expected"></dd></div>
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Extended stay{% else %}Permanenza estesa{% endif %}</dt><dd id="extended"></dd></div>
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Overdue{% else %}Oltre l’orario{% endif %}</dt><dd id="overdue"></dd></div>
+        </dl>
+    </div>
+    <div class="alert warning" id="warnings" role="status" hidden>
+        {% include "components/icon.html" with name="warning" %}
+        <span></span><button type="button" class="more"></button>
+    </div>
+    <div class="row-title" id="monitor">
+        <h2>{% if LANGUAGE_CODE == "en" %}Time slots and wristbands{% else %}Turni e braccialetti{% endif %}</h2>
+        <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 5v7l4 2"/></svg>{% if LANGUAGE_CODE == "en" %}Refreshes every 10 seconds{% else %}Aggiornamento ogni 10 secondi{% endif %}</span>
+    </div>
+    <div id="bands"></div>
+    <p class="note">{% if LANGUAGE_CODE == "en" %}Attendance depends on the entries and exits recorded by staff.{% else %}Le presenze dipendono dagli ingressi e dalle uscite registrati dal personale.{% endif %}</p>
+    <dialog class="modal" id="slot-details" aria-labelledby="slot-title">
+        <form method="dialog"><button aria-label="{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}" autofocus>×</button></form>
+        <div id="slot-data"></div>
+        <a class="more">{% if LANGUAGE_CODE == "en" %}Open in reception{% else %}Apri in accoglienza{% endif %} →</a>
+    </dialog>
+</section>
