@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}{% if LANGUAGE_CODE == "en" %}Book a visit{% else %}Prenota la visita{% endif %} — Galleria Respiro{% endblock %}
 {% block styles %}
+<link rel="stylesheet" href="{% static 'css/access.css' %}">
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 <link rel="stylesheet" href="{% static 'css/booking.css' %}">
 {% endblock %}
@@ -61,7 +62,7 @@
                 <div id="fares"></div>
                 <p class="hint">{% if LANGUAGE_CODE == "en" %}Eligibility is checked at the entrance. No documents need to be uploaded.{% else %}Verifichiamo le agevolazioni all’ingresso. Non devi caricare documenti.{% endif %}</p>
             </div>
-            {% if not user.is_authenticated %}{% include "bookings/access.html" %}{% endif %}
+            {% if not user.is_authenticated %}{% include "accounts/form.html" with mode="login" embedded=True %}{% endif %}
             <div id="review" hidden>
                 <h2>{% if LANGUAGE_CODE == "en" %}Review your booking{% else %}Controlla la prenotazione{% endif %}</h2>
                 <p>{% if LANGUAGE_CODE == "en" %}Booking holder{% else %}La prenotazione è intestata a{% endif %} {{ booking_data.visitor }}. {% if LANGUAGE_CODE == "en" %}You can also book for others.{% else %}Puoi prenotare anche per altre persone.{% endif %}</p>

@@ -1,0 +1,58 @@
+<form class="auth" id="access" method="post" data-mode="{{ mode }}" {% if embedded %}hidden{% endif %}
+    data-login="{% url 'accounts:login' %}" data-register="{% url 'accounts:register' %}"
+    data-reset="{% url 'accounts:password_reset' %}" data-staff="{% url 'dashboard:overview' %}"
+    data-profile="{% url 'visits' %}#items" novalidate>
+    {% csrf_token %}
+    {% if embedded %}<h2 tabindex="-1">{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}</h2>{% else %}<h1 tabindex="-1">{% include "accounts/title.html" %}</h1>{% endif %}
+    <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to sign in.{% else %}Attiva JavaScript per accedere.{% endif %}</noscript>
+    <p data-view="login" {% if mode != "login" %}hidden{% endif %}>
+        {% if embedded %}{% if LANGUAGE_CODE == "en" %}Sign in to confirm your visit. Your selections have been kept.{% else %}Accedi per confermare la visita. Le tue scelte sono state mantenute.{% endif %}
+        {% else %}{% if LANGUAGE_CODE == "en" %}Manage your bookings and find your tickets.{% else %}Gestisci le tue prenotazioni e ritrova i biglietti delle tue visite.{% endif %}{% endif %}
+    </p>
+    <p data-view="register" {% if mode != "register" %}hidden{% endif %}>{% if LANGUAGE_CODE == "en" %}Create your visitor account.{% else %}Crea il tuo account visitatore.{% endif %}</p>
+    <p data-view="reset" {% if mode != "reset" %}hidden{% endif %}>{% if LANGUAGE_CODE == "en" %}Enter your account email to request a reset link.{% else %}Inserisci l’email del tuo account per richiedere un collegamento di recupero.{% endif %}</p>
+    <div data-view="sent" hidden role="status">
+        <p>{% if LANGUAGE_CODE == "en" %}If the address is registered, the reset link is available in the terminal running Django. It is valid for one hour.{% else %}Se l’indirizzo è registrato, il link di recupero è disponibile nel terminale in cui hai avviato Django. È valido per un’ora.{% endif %}</p>
+        <p>{% if LANGUAGE_CODE == "en" %}This local version does not send email.{% else %}In questa versione locale non viene inviata alcuna email.{% endif %}</p>
+    </div>
+    <div class="fields">
+        <div class="names" data-view="register" {% if mode != "register" %}hidden{% endif %}>
+            <div class="inputRow">
+                <label for="first">{% if LANGUAGE_CODE == "en" %}First name{% else %}Nome{% endif %}</label>
+                <input id="first" name="first_name" autocomplete="given-name" maxlength="150" aria-describedby="first-error" required {% if mode != "register" %}disabled{% endif %}>
+                <span class="error" id="first-error"></span>
+            </div>
+            <div class="inputRow">
+                <label for="last">{% if LANGUAGE_CODE == "en" %}Last name{% else %}Cognome{% endif %}</label>
+                <input id="last" name="last_name" autocomplete="family-name" maxlength="150" aria-describedby="last-error" required {% if mode != "register" %}disabled{% endif %}>
+                <span class="error" id="last-error"></span>
+            </div>
+        </div>
+        <div class="inputRow">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="{% if LANGUAGE_CODE == "en" %}name@example.com{% else %}nome@esempio.it{% endif %}" maxlength="254" aria-describedby="email-tip email-error" required>
+            <small id="email-tip" class="tip" data-view="register" {% if mode != "register" %}hidden{% endif %}>{% if LANGUAGE_CODE == "en" %}You cannot change this address after registering.{% else %}Dopo la registrazione non potrai modificare questo indirizzo.{% endif %}</small>
+            <span class="error" id="email-error"></span>
+        </div>
+        {% include "accounts/password.html" with field_id="password1" field_name="password1" %}
+        {% include "accounts/password.html" with field_id="password2" field_name="password2" secondary=True %}
+        <div class="forgot" data-view="login" {% if mode != "login" %}hidden{% endif %}>
+            <a class="link" data-mode="reset" href="{% url 'accounts:recover' %}">{% if LANGUAGE_CODE == "en" %}Forgot your password?{% else %}Password dimenticata?{% endif %}</a>
+        </div>
+        <div class="error" role="alert" id="auth-error"></div>
+        <button class="cta" type="submit"><span>{% if mode == "register" %}{% if LANGUAGE_CODE == "en" %}Create account{% else %}Crea account{% endif %}{% elif mode == "reset" %}{% if LANGUAGE_CODE == "en" %}Request link{% else %}Richiedi il link{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}{% endif %}</span> →</button>
+    </div>
+    <div class="switch" data-view="login" {% if mode != "login" %}hidden{% endif %}>
+        {% if LANGUAGE_CODE == "en" %}New to the gallery?{% else %}Non hai un account?{% endif %} <a class="link" data-mode="register" href="{% url 'accounts:sign_up' %}">{% if LANGUAGE_CODE == "en" %}Register{% else %}Registrati{% endif %}</a>
+    </div>
+    <div class="switch" data-view="register" {% if mode != "register" %}hidden{% endif %}>
+        {% if LANGUAGE_CODE == "en" %}Already registered?{% else %}Hai già un account?{% endif %} <a class="link" data-mode="login" href="{% url 'accounts:sign_in' %}">{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}</a>
+    </div>
+    <div class="switch" data-view="reset sent" {% if mode != "reset" %}hidden{% endif %}>
+        <a class="link" data-mode="login" href="{% url 'accounts:sign_in' %}">← {% if LANGUAGE_CODE == "en" %}Back to sign in{% else %}Torna ad Accedi{% endif %}</a>
+    </div>
+    <div class="demo">
+        <span>{% if LANGUAGE_CODE == "en" %}Local prototype. Use fictional data only.{% else %}Prototipo locale. Usa solo dati fittizi.{% endif %}</span>
+        <button type="button" class="link" data-fill>{% if LANGUAGE_CODE == "en" %}Use sample data{% else %}Usa dati di prova{% endif %}</button>
+    </div>
+</form>

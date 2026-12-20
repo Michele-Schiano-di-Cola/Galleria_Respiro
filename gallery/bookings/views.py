@@ -15,6 +15,8 @@ from .models import Booking
 @never_cache
 @ensure_csrf_cookie
 def visits(request):
+    if not request.user.is_authenticated:
+        return redirect("accounts:sign_in")
     return render(request, "bookings/visits.html")
 
 

@@ -2,7 +2,6 @@ const element = id => document.getElementById(id)
 const english = document.documentElement.lang === "en"
 const tr = (it, en) => english ? en : it
 const staff = element("visits").dataset.staff === "1"
-const authenticated = element("visits").dataset.auth === "1"
 const endpoint = staff ? "/api/staff/bookings/" : "/api/bookings/"
 const money = cents => (cents / 100).toLocaleString(english ? "en-IE" : "it-IT", {style: "currency", currency: "EUR"})
 const dayOf = value => value.slice(0, 10)
@@ -141,8 +140,7 @@ async function editor(record = null) {
     editing = record?.booking_code ? record : null
     element("editor-title").textContent = editing ? tr("Modifica prenotazione", "Edit booking") :
         staff ? tr("Crea prenotazione visitatore", "Create visitor booking") : tr("Nuova prenotazione", "New booking")
-    element("save").textContent = !authenticated ? tr("Continua con l'accesso", "Continue to sign in") :
-        editing ? tr("Salva modifiche", "Save changes") : tr("Conferma prenotazione", "Confirm booking")
+    element("save").textContent = editing ? tr("Salva modifiche", "Save changes") : tr("Conferma prenotazione", "Confirm booking")
     element("reset").hidden = !editing
     show.disabled = Boolean(editing)
     element("terms").checked = false
@@ -256,7 +254,6 @@ async function movement(row, direction, method) {
 }
 
 async function loadRows() {
-    if (!authenticated) return
     const query = staff ? "?" + new URLSearchParams(new FormData(element("filters"))) : ""
     rows = (await request(endpoint + query)).bookings
     renderRows()
@@ -294,11 +291,6 @@ async function refresh() {
 
 element("create").onsubmit = run(async () => {
     const data = {...counts(), slot_id: Number(slot.value)}
-    if (!authenticated) {
-        sessionStorage.setItem("visit", JSON.stringify({...data, exhibition_id: current.id}))
-        element("login").elements.email.focus()
-        return
-    }
     if (editing) {
         if (staff) {
             data.reason = prompt(tr("Motivazione", "Reason"))
@@ -316,34 +308,15 @@ element("create").onsubmit = run(async () => {
     message(tr("Prenotazione salvata.", "Booking saved."))
 })
 
-if (!authenticated) {
-    const signup = element("signup")
-    function toggle(register) {
-        signup.hidden = signup.disabled = !register
-        element("access").textContent = register ? tr("Registrati", "Register") : tr("Accedi", "Sign in")
-        element("toggle").textContent = register ? tr("Ho già un account", "I have an account") : tr("Crea account", "Create account")
-    }
-    toggle(false)
-    element("toggle").onclick = () => toggle(signup.hidden)
-    element("login").onsubmit = run(async () => {
-        const {email, password, ...rest} = Object.fromEntries(new FormData(element("login")))
-        if (current && slot.value) sessionStorage.setItem("visit", JSON.stringify({...counts(), exhibition_id: current.id, slot_id: Number(slot.value)}))
-        if (!signup.hidden) await request("/api/accounts/register/", "POST", {...rest, email, password1: password})
-        const result = await request("/api/accounts/login/", "POST", {email, password})
-        if (result.user.role !== "visitor") location.assign("/dashboard/")
-        else location.reload()
-    })
-} else {
-    element("logout").onclick = run(async () => {
-        await request("/api/accounts/logout/", "POST")
-        location.reload()
-    })
-    if (staff) {
-        element("filters").elements.slot.value = new URLSearchParams(location.search).get("slot") || ""
-        element("filters").onsubmit = run(loadRows)
-    }
-    else element("history").onchange = renderRows
+element("logout").onclick = run(async () => {
+    await request("/api/accounts/logout/", "POST")
+    location.replace("/")
+})
+if (staff) {
+    element("filters").elements.slot.value = new URLSearchParams(location.search).get("slot") || ""
+    element("filters").onsubmit = run(loadRows)
 }
+else element("history").onchange = renderRows
 
 document.querySelector("header form").addEventListener("submit", () => {
     if (current && slot.value && !editing) {

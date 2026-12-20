@@ -1,0 +1,19 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% block heading %}{% endblock %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/access.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/access.js' %}"></script>{% endblock %}
+{% block main_class %}public-page identity{% endblock %}
+{% block content %}
+<div class="trail">
+    <a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span>
+    <span id="crumb">{% block crumb %}{% endblock %}</span>
+</div>
+<div class="authLayout">
+    <img src="{% static 'images/gallery/sculpture.png' %}" alt="">
+    {% block panel %}{% endblock %}
+</div>
+{% endblock %}

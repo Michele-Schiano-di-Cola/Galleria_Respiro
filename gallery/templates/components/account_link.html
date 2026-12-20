@@ -1,4 +1,4 @@
-<a class="account-link" href="{% if user.is_staff %}{% url 'dashboard:overview' %}{% else %}{% url 'visits' %}{% if user.is_authenticated %}#items{% else %}#login{% endif %}{% endif %}">
+<a class="account-link" href="{% if user.is_staff %}{% url 'dashboard:overview' %}{% elif user.is_authenticated %}{% url 'visits' %}#items{% else %}{% url 'accounts:sign_in' %}{% endif %}">
     {% include "components/icon.html" with name="user" %}
     <span>{% if user.is_staff %}Dashboard{% elif user.is_authenticated %}{{ user.first_name|default:"Account" }}{% else %}{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}{% endif %}</span>
 </a>

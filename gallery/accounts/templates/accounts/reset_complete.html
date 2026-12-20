@@ -1,6 +1,10 @@
-{% extends "base.html" %}
-
-{% block content %}
-    <h2>{% if LANGUAGE_CODE == "en" %}Password updated{% else %}Password aggiornata{% endif %}</h2>
-    <a href="{% url 'home' %}">{% if LANGUAGE_CODE == "en" %}Back to the gallery{% else %}Torna alla galleria{% endif %}</a>
+{% extends "accounts/layout.html" %}
+{% block heading %}{% if LANGUAGE_CODE == "en" %}Password updated{% else %}Password aggiornata{% endif %}{% endblock %}
+{% block crumb %}{% if LANGUAGE_CODE == "en" %}Password updated{% else %}Password aggiornata{% endif %}{% endblock %}
+{% block panel %}
+<div class="auth">
+    <h1>{% if LANGUAGE_CODE == "en" %}Password updated{% else %}Password aggiornata{% endif %}</h1>
+    <p>{% if LANGUAGE_CODE == "en" %}You can now sign in with your new password.{% else %}Ora puoi accedere con la nuova password.{% endif %}</p>
+    <a class="cta" href="{% url 'accounts:sign_in' %}">{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %} →</a>
+</div>
 {% endblock %}

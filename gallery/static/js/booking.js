@@ -1,5 +1,5 @@
 import { request } from "./api.js"
-import { setupAccess } from "./booking-access.js"
+import { setupAccess } from "./access.js"
 
 const $ = selector => document.querySelector(selector)
 const english = document.documentElement.lang === "en"
@@ -54,7 +54,7 @@ function report(message, type = "error") {
 
 function saveDraft(target = step) {
     if (!show || saving || ticket) return
-    const draft = {url: pageUrl, day: day.value, id: selected?.id, fares, target, time: Date.now()}
+    const draft = {mode: $("#access")?.dataset.mode, url: pageUrl, day: day.value, id: selected?.id, fares, target, time: Date.now()}
     sessionStorage.setItem(draftKey, JSON.stringify(draft))
 }
 
@@ -304,6 +304,7 @@ async function start() {
     report(t("Caricamento dei turni…", "Loading time slots…"), "info")
     const draft = readDraft()
     if (draft) fares = draft.fares
+    if ($("#access")) setupAccess($("#access"), resumeBooking, draft?.mode)
     try {
         await loadSlots(draft?.day || original?.starts_at.slice(0, 10) || query.get("day"), draft?.id || original?.slot_id)
     } catch {
@@ -317,10 +318,10 @@ async function start() {
     if (draft?.id && !selected) report(t("Il turno non è più disponibile.", "This time slot is no longer available."))
 }
 
-if ($("#access")) setupAccess($("#access"), report, () => {
+function resumeBooking() {
     saveDraft(4)
     location.reload()
-})
+}
 for (const form of document.querySelectorAll(".languages")) form.addEventListener("submit", () => saveDraft())
 for (const button of document.querySelectorAll("[data-step]")) button.onclick = () => go(Number(button.dataset.step))
 for (const button of document.querySelectorAll("[data-size]")) button.onclick = () => {

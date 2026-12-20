@@ -1,14 +1,21 @@
-{% extends "base.html" %}
-
-{% block content %}
-    <h2>{% if LANGUAGE_CODE == "en" %}Reset password{% else %}Reimposta la password{% endif %}</h2>
+{% extends "accounts/layout.html" %}
+{% block heading %}{% if LANGUAGE_CODE == "en" %}New password{% else %}Nuova password{% endif %}{% endblock %}
+{% block crumb %}{% if LANGUAGE_CODE == "en" %}New password{% else %}Nuova password{% endif %}{% endblock %}
+{% block panel %}
+<div class="auth">
+    <h1>{% if LANGUAGE_CODE == "en" %}New password{% else %}Nuova password{% endif %}</h1>
     {% if validlink %}
         <form method="post">
             {% csrf_token %}
-            {{ form.as_div }}
-            <button type="submit">{% if LANGUAGE_CODE == "en" %}Save password{% else %}Salva password{% endif %}</button>
+            {% include "accounts/password.html" with field_id="new_password1" field_name="new_password1" change=True errors=form.new_password1.errors %}
+            {% include "accounts/password.html" with field_id="new_password2" field_name="new_password2" change=True secondary=True errors=form.new_password2.errors %}
+            <div class="error" role="alert">{{ form.non_field_errors|join:" " }}</div>
+            <button type="submit" class="cta">{% if LANGUAGE_CODE == "en" %}Save password{% else %}Salva password{% endif %} →</button>
         </form>
     {% else %}
         <p>{% if LANGUAGE_CODE == "en" %}Invalid or expired link. Request a new one.{% else %}Link non valido o scaduto. Richiedine uno nuovo.{% endif %}</p>
+        <a class="cta" href="{% url 'accounts:recover' %}">{% if LANGUAGE_CODE == "en" %}Request a new link{% else %}Richiedi un nuovo link{% endif %} →</a>
     {% endif %}
+    <div class="backLogin"><a class="link" href="{% url 'accounts:sign_in' %}">← {% if LANGUAGE_CODE == "en" %}Back to sign in{% else %}Torna ad Accedi{% endif %}</a></div>
+</div>
 {% endblock %}

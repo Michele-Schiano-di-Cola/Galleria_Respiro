@@ -131,33 +131,8 @@ aside .cover img { aspect-ratio: 2.6 }
 .slot b:empty { display: none }
 .slot i { justify-self: center }
 }
-.auth { width: 100%; max-width: 510px; margin-right: auto; padding-block: 12px; --muted: #535e75 }
-.auth h1 { font-size: clamp(44px,4.7vw,86px); margin: 0 0 16px; line-height: 1.04 }
-.auth p,#booking .auth p { font-size: 17px; font-weight: 400; margin: 0 0 24px; line-height: 1.48 }
-.auth .inputRow { margin-bottom: 18px; min-width: 0 }
-.auth .names { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
-.auth label,#booking .auth label { display: block; font-size: 15px; margin-bottom: 8px }
-.auth input { width: 100%; font: inherit; color: #171c2b; border: 1px solid #9faabe; min-height: 48px; padding: 10px 14px; border-radius: 0; background: white }
-.auth input:focus { border-color: var(--blue); outline: 2px solid #1034A625 }
-.auth input[aria-invalid=true] { border-color: #d51939 }
-.auth input::placeholder { font-weight: 400; color: #626e82 }
-.auth .field { position: relative }
-.auth .field input[type=password],.auth .field input.revealed { padding-right: 52px }
-.auth .eye { width: 48px; position: absolute; inset: 0 2px 0 auto; justify-content: center; color: var(--muted) }
-.auth .eye:hover { color: var(--blue) }
-.auth .eye[aria-pressed=false] .slash { display: none }
-.auth .cta { display: flex; width: 100%; justify-content: center; background: var(--blue); color: white; min-height: 52px; padding: 10px 20px; gap: 20px; font-size: 17px; font-weight: 600; margin-top: 22px }
-.auth .cta:hover { background: #0b267a }
-.auth .cta:disabled { opacity: .6 }
-.auth .link { color: var(--blue); min-height: unset; font-weight: 600; text-align: left }
-.auth .link:hover { text-decoration: underline; text-underline-offset: 5px }
-.auth .forgot { display: flex; justify-content: flex-end; margin-top: -3px; font-size: 15px }
-.auth .switch { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 22px }
-.auth .tip,.auth .error { font-size: 14px; line-height: 1.45; color: var(--muted); font-weight: 400; margin-top: 6px; display: block }
-.auth .error { color: #d51939 }
-.auth .error:empty { display: none }
 #booking .auth { max-width: 580px; padding-top: 0 }
-#booking .primary,.steps button,.auth .cta,.auth .eye { display: inline-flex; align-items: center; text-decoration: none }
+#booking .primary,.steps button { display: inline-flex; align-items: center; text-decoration: none }
 #booking .back { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center }
 #booking .back:hover { text-decoration: underline }
 #booking .steps button:disabled,.slot:disabled,#booking .primary:disabled { opacity: 1 }
@@ -168,8 +143,6 @@ aside .cover img { aspect-ratio: 2.6 }
 #booking .slot b { color: #007342 }
 #booking select { appearance: none; padding-right: 44px; background: white url("../icons/chevron.svg") right 16px center / 16px no-repeat; cursor: pointer }
 #booking .fare select { padding-right: 38px }
-#booking .auth input { padding-right: 12px }
-#booking .auth .field input { padding-right: 48px }
 #booking .note { display: block }
 #booking .line { flex-wrap: wrap }
 #booking .stub { min-width: 0 }
@@ -178,7 +151,7 @@ aside .cover img { aspect-ratio: 2.6 }
 #booking .choices strong { font-size: 26px }
 #booking .slot i { justify-self: end }
 }
-@media(max-width:370px) { .auth .names { display: block }
+@media(max-width:370px) {
 #booking .slot { gap: 4px }
 #booking .fare select { font-size: 14px }
 #booking .actions { align-items: stretch; flex-direction: column-reverse }

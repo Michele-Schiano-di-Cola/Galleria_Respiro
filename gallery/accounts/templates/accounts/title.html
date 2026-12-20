@@ -1,0 +1,1 @@
+{% if mode == "register" %}{% if LANGUAGE_CODE == "en" %}Register{% else %}Registrati{% endif %}{% elif mode == "reset" %}{% if LANGUAGE_CODE == "en" %}Reset password{% else %}Recupera password{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}{% endif %}
