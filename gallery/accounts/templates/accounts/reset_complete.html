@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>{% if LANGUAGE_CODE == "en" %}Password updated{% else %}Password aggiornata{% endif %}</h2>
+    <a href="{% url 'home' %}">{% if LANGUAGE_CODE == "en" %}Back to the gallery{% else %}Torna alla galleria{% endif %}</a>
+{% endblock %}

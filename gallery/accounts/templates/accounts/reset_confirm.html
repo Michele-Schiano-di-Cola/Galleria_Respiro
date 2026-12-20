@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>{% if LANGUAGE_CODE == "en" %}Reset password{% else %}Reimposta la password{% endif %}</h2>
+    {% if validlink %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button type="submit">{% if LANGUAGE_CODE == "en" %}Save password{% else %}Salva password{% endif %}</button>
+        </form>
+    {% else %}
+        <p>{% if LANGUAGE_CODE == "en" %}Invalid or expired link. Request a new one.{% else %}Link non valido o scaduto. Richiedine uno nuovo.{% endif %}</p>
+    {% endif %}
+{% endblock %}

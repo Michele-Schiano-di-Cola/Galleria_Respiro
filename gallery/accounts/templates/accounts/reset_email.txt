@@ -1,0 +1,5 @@
+{% if language == "en" %}Set a new password within one hour using this link.
+If you did not request a reset, ignore this message.{% else %}Usa questo link entro un'ora per scegliere una nuova password.
+Se non hai richiesto il recupero, ignora questo messaggio.{% endif %}
+
+{{ protocol }}://{{ domain }}{% url 'accounts:reset_confirm' uidb64=uid token=token %}

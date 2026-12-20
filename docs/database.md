@@ -23,7 +23,11 @@ Il diagramma rappresenta le entità del progetto. Le tabelle tecniche che Django
 
 ### User · account
 
-Si usa il modello utenti di Django. Il diagramma riporta solo i campi principali. L’ospite consulta il sito senza un account. Il visitatore autenticato accede alle proprie prenotazioni. Per il personale si usano il flag di accesso amministrativo e i permessi associati alle operazioni. Il codice di prenotazione da solo non autorizza la modifica di una prenotazione.
+Il modello `accounts.User` estende `AbstractUser`. L’email univoca viene salvata in minuscolo e identifica l’utente al login. Il profilo permette di modificare nome e cognome. Django gestisce l’hash della password e le sessioni. Il diagramma riporta solo i campi principali.
+
+Un visitatore attivo può prenotare. Il personale ha `is_staff` attivo e gli Head Admin hanno anche `is_superuser` attivo. Un vincolo del database esclude la combinazione di superutente senza accesso staff. Il ruolo è calcolato a partire da questi campi. Le [regole di gestione degli account](accounts.md) si applicano sul server.
+
+Il codice di prenotazione da solo non autorizza la modifica di una prenotazione. Il collegamento con lo storico e la gestione delle prenotazioni alla cancellazione dell’account saranno definiti nel modulo prenotazioni.
 
 ### Exhibition · mostra
 

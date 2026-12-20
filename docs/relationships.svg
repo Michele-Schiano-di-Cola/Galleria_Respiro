@@ -104,12 +104,12 @@
 <text x="806" y="655" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">int</text>
 <path d="M494 665h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
 <text x="494" y="688" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0">UQ</text>
-<text x="532" y="688" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">username</text>
+<text x="532" y="688" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">email</text>
 <text x="806" y="688" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
 <path d="M494 698h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
 <text x="494" y="721" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
-<text x="532" y="721" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">email</text>
-<text x="806" y="721" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">text</text>
+<text x="532" y="721" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">is_superuser</text>
+<text x="806" y="721" font-size="15" fill="#516574" font-weight="400" font-family="Arial, sans-serif" text-anchor="end" letter-spacing="0">bool</text>
 <path d="M494 731h312" stroke="#e5eceb" stroke-width="1" fill="none" stroke-linejoin="round"/>
 <text x="494" y="754" font-size="14" fill="#006855" font-weight="700" font-family="Arial, sans-serif" text-anchor="start" letter-spacing="0"></text>
 <text x="532" y="754" font-size="17" fill="#152e3b" font-weight="400" font-family="Consolas, monospace" text-anchor="start" letter-spacing="0">is_active</text>

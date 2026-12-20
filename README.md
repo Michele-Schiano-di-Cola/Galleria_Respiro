@@ -2,13 +2,14 @@
 
 *Spazio alle opere. Tempo allo sguardo.*
 
-Ambiente di sviluppo per il prototipo di una galleria d’arte simulata a Napoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. I moduli per mostre e prenotazioni sono predisposti per lo sviluppo successivo.
+Prototipo locale di una galleria d’arte simulata a Napoli. Le [API degli account](docs/accounts.md) gestiscono registrazione, accesso, profilo, recupero password e ruoli. La pagina iniziale permette di verificare la lingua IT/EN e l’accesso all’amministrazione di Django. I moduli per mostre e prenotazioni sono predisposti per lo sviluppo successivo.
 
 ## Avvio su Windows
 
 Se la cartella `.venv` è già configurata, dalla radice del progetto apri PowerShell ed esegui
 
 ```powershell
+.\.venv\Scripts\python.exe .\gallery\manage.py migrate
 .\.venv\Scripts\python.exe .\gallery\manage.py runserver 127.0.0.1:8000
 ```
 
@@ -49,11 +50,12 @@ Set-Location gallery
 ..\.venv\Scripts\python.exe manage.py test
 ```
 
-Per creare un account amministrativo locale, dalla stessa cartella esegui `..\.venv\Scripts\python.exe manage.py createsuperuser`. Inserisci le credenziali richieste nel terminale. L’[area amministrativa](http://127.0.0.1:8000/admin/) richiede un account abilitato. Il progetto non contiene credenziali predefinite.
+Per creare il primo Head Admin, dalla cartella `gallery` esegui `..\.venv\Scripts\python.exe manage.py createsuperuser`. Inserisci email, nome, cognome e password nel terminale. Il comando è disponibile solo se non esistono Head Admin. Per gli account successivi usa le [API di gestione](docs/accounts.md). L’[area amministrativa](http://127.0.0.1:8000/admin/) consente al personale di consultare gli utenti in sola lettura. Il progetto non contiene credenziali predefinite.
 
 ## Configurazione locale
 
-- Django 5.2 usa SQLite nel file `gallery/db.sqlite3`. Le migrazioni iniziali creano le tabelle di sistema.
+- Django 5.2 usa SQLite nel file `gallery/respiro.sqlite3`. La migrazione iniziale include `accounts.User`. Il file di sviluppo precedente `gallery/db.sqlite3`, se presente, rimane separato. I suoi dati non vengono importati.
+- Per il recupero della password il link monouso compare nel terminale del server e scade dopo un’ora. Usa dati fittizi e mantieni riservato il terminale.
 - Il fuso orario è `Europe/Rome`. La prima visita usa l’italiano e la scelta esplicita IT/EN viene ricordata nel browser.
 - Al primo avvio Django legge `DJANGO_SECRET_KEY` oppure genera una chiave locale in `gallery/.secret_key`. Git ignora questo file, il database, l’ambiente virtuale e i contenuti caricati.
 - La configurazione è destinata allo sviluppo locale, con debug attivo e accesso limitato agli indirizzi locali.
