@@ -117,7 +117,7 @@ def cancel(actor, code, reason=""):
 
 
 @transaction.atomic
-def record_movement(actor, code, direction, people, payment_verified=False):
+def record_movement(actor, code, direction, people, payment_verified=False, payment_method=None):
     require_staff(actor)
     if type(people) is not int or not 1 <= people <= 5:
         raise ValidationError("invalid_people")
@@ -135,8 +135,13 @@ def record_movement(actor, code, direction, people, payment_verified=False):
         if not booking.payment_verified_at:
             if payment_verified is not True:
                 raise ValidationError("payment_check_required")
+            if booking.total_cents == 0:
+                payment_method = Booking.Payment.FREE
+            elif payment_method not in (Booking.Payment.CASH, Booking.Payment.CARD, Booking.Payment.OTHER):
+                raise ValidationError("payment_method_required")
+            booking.payment_method = payment_method
             booking.payment_verified_at = now
-            booking.save(update_fields=["payment_verified_at"])
+            booking.save(update_fields=["payment_verified_at", "payment_method"])
     elif direction == Movement.Direction.EXIT:
         if booking.exited + people > booking.entered:
             raise ValidationError("too_many_exits")

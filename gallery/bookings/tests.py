@@ -77,7 +77,7 @@ class BookingTests(TestCase):
 
     def move(self, direction, people, status=200, payment=True):
         return self.send(self.staff + "movements/", {
-            "people": people, "direction": direction, "payment_verified": payment,
+            "people": people, "direction": direction, "payment_verified": payment, "payment_method": "card",
         }, status)
 
     def test_booking_session_and_permissions(self):

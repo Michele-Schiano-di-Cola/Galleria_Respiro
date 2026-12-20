@@ -6,7 +6,7 @@
 <div id="visits" data-staff="{{ user.is_staff|yesno:'1,0' }}" data-auth="{{ user.is_authenticated|yesno:'1,0' }}">
     <nav>
         <a href="/">Galleria Respiro</a>
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        {% if user.is_staff %}<a href="/dashboard/">Dashboard</a><a href="{% url 'admin:index' %}">Admin</a>{% endif %}
         {% if user.is_authenticated %}<button id="logout">{% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}</button>{% endif %}
     </nav>
     <h1>{% if user.is_staff %}{% if LANGUAGE_CODE == "en" %}Reception{% else %}Accoglienza{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Plan your visit{% else %}Organizza la visita{% endif %}{% endif %}</h1>

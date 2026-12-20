@@ -9,6 +9,13 @@ class Booking(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="bookings")
     guest_name = models.CharField(max_length=150, blank=True)
     terms_accepted_at = models.DateTimeField(null=True)
+    class Payment(models.TextChoices):
+        CASH = "cash"
+        CARD = "card"
+        OTHER = "other"
+        FREE = "free"
+
+    payment_method = models.CharField(max_length=8, choices=Payment, blank=True, default="")
     payment_verified_at = models.DateTimeField(null=True)
     cancelled_by_visitor = models.BooleanField(default=False)
     slot = models.ForeignKey("exhibitions.TimeSlot", on_delete=models.PROTECT, related_name="bookings")
@@ -29,6 +36,10 @@ class Booking(models.Model):
 
     class Meta:
         constraints = [
+            models.CheckConstraint(
+                condition=Q(payment_method__in=["", "cash", "card", "other", "free"]),
+                name="valid_payment_method",
+            ),
             models.CheckConstraint(condition=Q(party_size__range=(1, 5)), name="group_size"),
             models.UniqueConstraint(
                 fields=["user", "slot"], condition=Q(cancelled_at=None), name="active_slot_booking"

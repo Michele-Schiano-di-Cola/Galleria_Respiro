@@ -3,6 +3,7 @@
 {% block content %}
     <section class="module">
         <h2>Galleria Respiro</h2>
+        <p><a href="/dashboard/"><strong>Dashboard</strong></a></p>
         <p><a href="{% url 'visits' %}#create">{% if LANGUAGE_CODE == "en" %}Create visitor booking{% else %}Crea prenotazione visitatore{% endif %}</a></p>
         <p><a href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}Bookings and attendance{% else %}Prenotazioni e accessi{% endif %}</a></p>
     </section>

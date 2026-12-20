@@ -165,9 +165,10 @@ class Movements(BookingView):
     staff = True
 
     def post(self, request, code):
-        data = body(request, ("direction", "people", "payment_verified"))
+        data = body(request, ("direction", "people", "payment_verified", "payment_method"))
         services.record_movement(
             request.user, code, data.get("direction"), data.get("people"), data.get("payment_verified"),
+            data.get("payment_method"),
         )
         return self.result(request, code)
 

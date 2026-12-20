@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · Galleria Respiro</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+{% with en=LANGUAGE_CODE|slice:":2" %}
+<header>
+    <div class="wrap top">
+        <a class="brand" href="/">Galleria Respiro</a>
+        <a href="{% url 'visits' %}">{% if en == "en" %}Reception{% else %}Accoglienza{% endif %}</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+        <form action="{% url 'set_language' %}" method="post" id="languages">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for code, name in LANGUAGES %}<button name="language" value="{{ code }}" aria-pressed="{% if LANGUAGE_CODE == code %}true{% else %}false{% endif %}">{{ code|upper }}</button>{% endfor %}
+        </form>
+    </div>
+</header>
+<main class="wrap">
+    {% if user.is_staff %}
+    <nav>
+        <a href="/dashboard/" data-page="overview">{% if en == "en" %}Overview{% else %}Panoramica{% endif %}</a>
+        <a href="/dashboard/#monitor" data-page="monitor">{% if en == "en" %}Live attendance{% else %}Monitoraggio{% endif %}</a>
+        <a href="/dashboard/#statistics" data-page="statistics">{% if en == "en" %}Exhibitions{% else %}Statistiche mostre{% endif %}</a>
+        <a href="/dashboard/finance/" data-page="finance" {% if not user.is_superuser %}class="restricted"{% endif %}>
+            {% if not user.is_superuser %}<span class="lock" aria-hidden="true"></span>{% endif %}
+            {% if en == "en" %}Finances{% else %}Analisi economica{% endif %}
+        </a>
+    </nav>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+{% endwith %}
+</body>
+</html>

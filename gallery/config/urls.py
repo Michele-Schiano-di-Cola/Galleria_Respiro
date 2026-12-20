@@ -8,6 +8,7 @@ from bookings.views import visits
 admin.site.index_template = "bookings/admin_index.html"
 
 urlpatterns = [
+    path("", include("dashboard.urls")),
     path("visits/", visits, name="visits"),
     path("api/", include("bookings.record_urls")),
     path("", TemplateView.as_view(template_name="welcome.html"), name="home"),

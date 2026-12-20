@@ -1,0 +1,15 @@
+{% extends "dashboard/layout.html" %}
+{% block content %}
+<section class="locked">
+    <span class="lock" aria-hidden="true"></span>
+    {% if en == "en" %}
+    <h1>Restricted access</h1>
+    <p>You do not have access to this area.</p>
+    {% if user.is_staff %}<p>Only Head Admins can view financial reports.</p><a href="/dashboard/">Back to dashboard</a>{% else %}<a href="/">Home</a>{% endif %}
+    {% else %}
+    <h1>Accesso riservato</h1>
+    <p>Non hai accesso a questa area.</p>
+    {% if user.is_staff %}<p>Solo gli Head Admin possono consultare l’analisi economica.</p><a href="/dashboard/">Torna alla dashboard</a>{% else %}<a href="/">Torna alla galleria</a>{% endif %}
+    {% endif %}
+</section>
+{% endblock %}

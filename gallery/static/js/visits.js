@@ -223,19 +223,34 @@ function renderRows() {
         if (staff) {
             add(card, "div", tr("Entrati ", "Admitted ") + row.entered + tr(" · Presenti ", " · Inside ") + row.present)
             if (row.overdue_minutes) add(card, "strong", tr("Ritardo di ", "Overdue by ") + row.overdue_minutes + " min")
-            if (row.can_enter) button(card, tr("Registra ingresso", "Check in"), () => movement(row, "entry"))
+            if (row.can_enter) {
+                let method
+                if (!row.payment_verified && row.total_cents > 0) {
+                    const label = add(card, "label", tr("Modalità di pagamento", "Payment method"))
+                    method = add(label, "select", "")
+                    method.required = true
+                    method.add(new Option(tr("Seleziona", "Select"), ""))
+                    method.add(new Option(tr("Contanti", "Cash"), "cash"))
+                    method.add(new Option(tr("Carta", "Card"), "card"))
+                    method.add(new Option(tr("Altro", "Other"), "other"))
+                }
+                button(card, tr("Registra ingresso", "Check in"), () => {
+                    if (method && !method.reportValidity()) return
+                    return movement(row, "entry", method?.value)
+                })
+            }
             if (row.present) button(card, tr("Registra uscita", "Check out"), () => movement(row, "exit"))
         }
     }
     if (!list.children.length) add(list, "div", tr("Nessuna prenotazione.", "No bookings."))
 }
 
-async function movement(row, direction) {
+async function movement(row, direction, method) {
     const amount = direction === "entry" ? row.party_size - row.entered : row.present
     const people = Number(prompt(tr("Quante persone?", "How many people?"), amount))
     if (!people) return
     if (direction === "entry" && !row.payment_verified && !confirm(tr("Pagamento e agevolazioni verificati?", "Payment and eligibility checked?"))) return
-    await request(endpoint + row.booking_code + "/movements/", "POST", {direction, people, payment_verified: true})
+    await request(endpoint + row.booking_code + "/movements/", "POST", {direction, people, payment_verified: true, payment_method: method})
     await loadRows()
 }
 
@@ -313,15 +328,19 @@ if (!authenticated) {
         const {email, password, ...rest} = Object.fromEntries(new FormData(element("login")))
         if (current && slot.value) sessionStorage.setItem("visit", JSON.stringify({...counts(), exhibition_id: current.id, slot_id: Number(slot.value)}))
         if (!signup.hidden) await request("/api/accounts/register/", "POST", {...rest, email, password1: password})
-        await request("/api/accounts/login/", "POST", {email, password})
-        location.reload()
+        const result = await request("/api/accounts/login/", "POST", {email, password})
+        if (result.user.role !== "visitor") location.assign("/dashboard/")
+        else location.reload()
     })
 } else {
     element("logout").onclick = run(async () => {
         await request("/api/accounts/logout/", "POST")
         location.reload()
     })
-    if (staff) element("filters").onsubmit = run(loadRows)
+    if (staff) {
+        element("filters").elements.slot.value = new URLSearchParams(location.search).get("slot") || ""
+        element("filters").onsubmit = run(loadRows)
+    }
     else element("history").onchange = renderRows
 }
 

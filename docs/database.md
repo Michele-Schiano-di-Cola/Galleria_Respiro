@@ -81,6 +81,7 @@ Ogni fascia ha `id`, `exhibition_id`, `starts_at`, `ends_at`, `exit_by`, `letter
 | `id`, `booking_code` | Identificatore interno e codice univoco mostrato al visitatore. |
 | `user_id`, `slot_id` | Account facoltativo e turno scelto. Dal turno si risale alla mostra. |
 | `guest_name` | Nominativo del solo intestatario per la prenotazione in sede senza account. |
+| `payment_method` | Metodo registrato al primo ingresso. Contanti, carta, altro o gratuito. Prima della verifica o per dati storici senza indicazione rimane vuoto. |
 | `terms_accepted_at`, `payment_verified_at` | Momento della conferma delle condizioni e della verifica del pagamento all’ingresso. |
 | `cancelled_by_visitor` | Distingue la disdetta del visitatore dall’annullamento amministrativo. |
 | `party_size` | Colonna calcolata dalla somma di `full_count`, `reduced_count` e `free_count`. Ogni persona occupa un posto, da 1 a 5 per gruppo. |

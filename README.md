@@ -16,6 +16,10 @@ Se la cartella `.venv` è già configurata, aggiorna le dipendenze dopo aver sca
 
 Apri [Galleria Respiro](http://127.0.0.1:8000/) e usa il selettore IT/EN. Per arrestare il server premi Ctrl+C nel terminale. Se la porta 8000 è già occupata, puoi usare 8001 sia nel comando sia nel browser.
 
+## Dashboard del personale
+
+Dopo l’accesso da [Visite e prenotazioni](http://127.0.0.1:8000/visits/) con un account del personale si apre la [dashboard](http://127.0.0.1:8000/dashboard/). Il pannello Django contiene anche un collegamento diretto. La [guida della dashboard](docs/dashboard.md) spiega indicatori, confronto, filtri ed esportazioni. L’analisi economica è riservata agli Head Admin. Chart.js è incluso nei file statici e funziona offline.
+
 ## Provare le prenotazioni
 
 Apri [Visite e prenotazioni](http://127.0.0.1:8000/visits/). Il visitatore può registrarsi, consultare le disponibilità e confermare la visita. Per provare il percorso completo occorre una [mostra pubblicata](docs/exhibitions.md) con turni futuri. L’installazione iniziale non inserisce visite fittizie.
