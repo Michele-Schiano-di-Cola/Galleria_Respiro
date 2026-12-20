@@ -168,23 +168,35 @@ function filter() {
     render()
 }
 
+function searchedCode() {
+    const code = query.value.trim().replaceAll("-", "").toLowerCase()
+    if (/^[a-f0-9]{32}$/.test(code)) return code.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5")
+}
+
+async function outsideSchedule(code, rows) {
+    if (!code || rows.some(row => row.booking_code === code)) return null
+    try {
+        return await request(api + code + "/")
+    } catch (error) {
+        if (error.status !== 404) throw error
+        return null
+    }
+}
+
 get("lookup").onsubmit = async event => {
     event.preventDefault()
-    const code = query.value.trim().replaceAll("-", "")
+    const term = query.value
     slot.value = ""
     state.value = "all"
-    filter()
-    if (!matches().length && /^[a-f0-9]{32}$/i.test(code)) {
-        const uuid = code.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5").toLowerCase()
-        try {
-            const row = await request(api + uuid + "/")
-            if (query.value.trim().replaceAll("-", "") !== code) return
-            searchResult = row
-            render()
-        } catch (error) {
-            if (error.status !== 404) message(explain(error))
-        }
-    }
+    page = 1
+    selected = null
+    directory.replaceChildren()
+    detail.replaceChildren()
+    previousDetail = undefined
+    document.querySelector(".reception .pagination").hidden = true
+    get("matches").textContent = t("Ricerca in corso…", "Searching…")
+    message("")
+    if (!await reload() || term !== query.value) return
     const rows = matches()
     if (rows.length === 1) open(rows[0])
 }
@@ -214,10 +226,13 @@ async function reload(result, created = false) {
     const url = new URL(endpoint, location.origin)
     if (initialSlot && /^\d{1,18}$/.test(initialSlot)) url.searchParams.set("slot", initialSlot)
     try {
+        const code = created ? null : searchedCode()
         const response = await request(url)
+        const extra = await outsideSchedule(code, response.bookings)
         if (version !== revision || (get("dialog").open && !get("operation").inert)) return
         const preferred = data ? slot.value : initialSlot
         if (!data && initialSlot) state.value = "all"
+        searchResult = code === searchedCode() ? extra : null
         data = response
         data.bookings.sort((a, b) => priority(a) - priority(b))
         summary()
@@ -231,7 +246,6 @@ async function reload(result, created = false) {
         if (slot.selectedIndex < 0) slot.selectedIndex = 0
         desk.hidden = false
         if (result) {
-            searchResult = null
             selected = result.booking_code
             if (created) {
                 slot.value = query.value = ""
@@ -244,7 +258,10 @@ async function reload(result, created = false) {
         if (index >= 0) page = Math.floor(index / size) + 1
         render()
         if (created && result && index >= 0) open(matches()[index])
+        return true
     } catch (error) {
+        if (version !== revision) return
+        get("matches").textContent = ""
         message(result ? t("Operazione registrata. Aggiorna i dati prima di continuare.", "Saved. Refresh before continuing.") : explain(error))
         if (result) desk.hidden = true
     }
