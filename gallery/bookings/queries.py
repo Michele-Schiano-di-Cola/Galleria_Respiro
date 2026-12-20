@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from exhibitions.schedule import archive_cutoff
 
-from .models import Booking, Movement
+from .models import Booking, Movement, Notification
 
 ONLINE_NOTICE = timedelta(hours=1)
 
@@ -77,3 +77,31 @@ def state(row, now):
     if row.entered == row.party_size or now >= row.slot.ends_at:
         return "completed" if row.entered else "no_show"
     return "in_progress" if now >= row.slot.starts_at else "confirmed"
+
+
+def notification_data(user, language):
+    notices = Notification.objects.filter(booking__user=user).select_related(
+        "booking__slot__exhibition"
+    ).prefetch_related("booking__slot__exhibition__translations")
+    results = []
+    for notice in notices:
+        slot = notice.booking.slot
+        title = next(
+            row.title for row in slot.exhibition.translations.all() if row.language == language
+        )
+        if notice.kind in ("schedule_updated", "booking_updated"):
+            message = "Your visit details have changed." if language == "en" else "I dettagli della visita sono cambiati."
+        elif language == "en":
+            message = "The gallery has cancelled your booking."
+        else:
+            message = "La galleria ha annullato la tua prenotazione."
+        results.append({
+            "message": message, "exhibition_id": slot.exhibition_id,
+            "exit_by": timezone.localtime(slot.exit_by), "letter": slot.letter,
+            "wristband_color": slot.wristband_color,
+            "id": notice.pk, "kind": notice.kind, "reason": notice.reason,
+            "exhibition": title, "booking_code": notice.booking.booking_code,
+            "starts_at": timezone.localtime(slot.starts_at), "read_at": notice.read_at,
+            "created_at": notice.created_at,
+        })
+    return results

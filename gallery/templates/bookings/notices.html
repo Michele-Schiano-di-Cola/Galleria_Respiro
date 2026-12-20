@@ -1,0 +1,28 @@
+{% for notice in notices %}
+    <article class="notice">
+        <span class="label">{% if notice.read_at %}{% if LANGUAGE_CODE == "en" %}Read{% else %}Letta{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Unread{% else %}Da leggere{% endif %}{% endif %}</span>
+        <h3>{{ notice.exhibition }}</h3>
+        <p class="fine">{{ notice.starts_at|date:"j F Y" }} / {{ notice.starts_at|time:"H:i" }}</p>
+        <p>{{ notice.message }} {{ notice.reason }}</p>
+        <div class="options">
+            {% if notice.active %}
+                <a class="more" href="{% url 'booking' %}?ticket={{ notice.booking_code }}">{% if LANGUAGE_CODE == "en" %}View ticket{% else %}Apri biglietto{% endif %} →</a>
+            {% endif %}
+            {% if not notice.read_at %}
+                <button class="outlined" data-read="{% url 'bookings:mark_read' notice.id %}">{% if LANGUAGE_CODE == "en" %}Mark as read{% else %}Segna come letta{% endif %}</button>
+            {% endif %}
+        </div>
+    </article>
+{% endfor %}
+{% for item in rates %}
+    <article class="notice">
+        <span class="label">{% if LANGUAGE_CODE == "en" %}Original rates{% else %}Tariffe originali{% endif %}</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.price_notice }} {% if LANGUAGE_CODE == "en" %}Full{% else %}Intero{% endif %} {{ item.full_price }} €, {% if LANGUAGE_CODE == "en" %}reduced{% else %}ridotto{% endif %} {{ item.reduced_price }} €.</p>
+        <a class="more" href="{% url 'booking' %}?ticket={{ item.booking_code }}">{% if LANGUAGE_CODE == "en" %}View ticket{% else %}Apri biglietto{% endif %} →</a>
+    </article>
+{% endfor %}
+{% if not notices and not rates %}
+    <h3>{% if LANGUAGE_CODE == "en" %}No notifications{% else %}Nessuna notifica{% endif %}</h3>
+    <p>{% if LANGUAGE_CODE == "en" %}Updates about your bookings will appear here.{% else %}Qui troverai gli aggiornamenti sulle tue prenotazioni.{% endif %}</p>
+{% endif %}

@@ -1,0 +1,112 @@
+#account { padding-inline: var(--edge); padding-bottom: 72px; --line: #cbd3e3; --dim: #4d5971; --danger: #d51939 }
+#account h1 { font-size: clamp(48px,5.1vw,94px); overflow-wrap: anywhere }
+#account h2 { line-height: 1.1; letter-spacing: -.04em; font-size: clamp(34px,3.3vw,72px); margin: 9px 0 }
+#account p { font-weight: 400; line-height: 1.55; margin: 6px 0 16px; max-width: 65ch }
+#account button,#account a,#account input { transition: background .18s,color .18s }
+#account :focus-visible { outline: 2px solid #1d59ed; outline-offset: 3px }
+.welcome,.tabs,.options,.details,.pairFields { display: flex; align-items: center; gap: 24px }
+.welcome,.tabs { justify-content: space-between }
+.welcome { margin: 20px 0 32px }
+.welcome a { flex-shrink: 0 }
+.tabs { border-bottom: 1px solid var(--line); margin-bottom: clamp(32px,3.6vw,66px); color: var(--dim); gap: clamp(18px,3.2vw,62px) }
+.tabs :is(button,a) { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; min-height: 60px; border-bottom: 3px solid transparent; margin-bottom: -1px }
+.tabs :is(button,a):hover,.tabs :is(button,a)[aria-current] { color: var(--blue); border-color: currentColor }
+.tabs .leave { margin-left: auto }
+.tabs small { background: var(--blue); color: white; min-width: 21px; padding: 2px 6px; border-radius: 20px }
+.solid,.outlined { display: inline-flex; align-items: center; text-decoration: none; background: var(--blue); color: white; justify-content: center; min-height: 50px; padding: 0 24px; gap: 16px; border: 1px solid var(--blue); font-weight: 600 }
+.solid:hover { background: #092785 }
+.outlined { background: white; color: var(--blue) }
+.outlined:hover { background: #eff3ff }
+.visit { display: grid; grid-template-columns: 45% 1fr; gap: clamp(36px,5vw,110px); align-items: center }
+.visit+.visit { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 48px }
+.visit img { display: block; width: 100%; height: 100%; min-height: 310px; max-height: 520px; aspect-ratio: 1.4; object-fit: cover }
+.state { display: flex; align-items: center; gap: 8px; color: #00834a; font-size: 15px }
+.state svg { width: 18px }
+.visit h2 a { color: inherit; text-decoration: none }
+.visit h2 a:hover { color: var(--blue) }
+.artist { color: var(--dim); font-size: 18px }
+#account dl { display: grid; grid-template-columns: 1.3fr 1fr; gap: 19px 16px; margin: 26px 0 28px; border-top: 1px solid var(--line); padding-top: 22px }
+#account dt { font-size: 14px; color: var(--dim); margin-bottom: 4px }
+#account dd { margin: 0; font-size: clamp(16px,1.3vw,24px) }
+.options { gap: 14px; flex-wrap: wrap }
+.options .more { margin-left: 10px }
+#account .warn { color: var(--danger) }
+#account .muted { color: var(--dim) }
+#account .fine { font-size: 14px; color: var(--dim); margin: 18px 0 0 }
+#account .alert { padding: 14px 18px; background: #eff3ff; color: var(--blue); font-size: 15px; max-width: none; margin: 0 0 22px }
+#account dialog { background: white; color: inherit; width: min(510px,92vw); padding: 36px }
+#account dialog::backdrop { background: #08183d9e }
+#account dialog button { position: static; width: auto; font-size: 16px }
+#account h3 { margin: 0 0 16px; font-weight: 500; letter-spacing: -.025em; font-size: clamp(25px,2.1vw,42px) }
+#account .destructive { color: white; background: var(--danger); border-color: var(--danger) }
+#account form { max-width: 710px }
+#account input { padding: 12px; font: inherit; width: 100%; border: 1px solid #aeb9d1; margin: 7px 0 18px; border-radius: 0 }
+#account label { display: block; width: 100% }
+#account input[readonly] { background: #f4f6fb; color: #47516a }
+#account form p[role=alert] { color: var(--danger) }
+#account form p:empty { display: none }
+.person { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6vw; align-items: start }
+.person+.person,.notice+.notice { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 36px }
+.notice .label { display: block; color: var(--blue); margin-bottom: 12px }
+.notice .options { gap: 30px }
+#account .leave { color: var(--blue) }
+.leave svg { width: 18px }
+@media(max-width:980px) { .visit { grid-template-columns: 38% 1fr; gap: 30px }
+.solid,.outlined { padding-inline: 16px; gap: 10px }
+.options { gap: 12px }
+.options .more { margin: 0 }
+.tabs { gap: 22px }
+.person { grid-template-columns: 1fr 1.55fr }
+}
+@media(max-width:800px) { .visit,.person { grid-template-columns: 100%; gap: 20px }
+.visit img { min-height: 0; aspect-ratio: 1.85; max-height: 340px }
+.tabs { gap: 17px; font-size: 15px }
+.tabs :is(button,a) { min-height: 50px }
+.welcome { margin: 10px 0 20px }
+.welcome h1 { font-size: 40px!important }
+#account { padding-bottom: 44px }
+.person { gap: 8px }
+}
+@media(max-width:620px) { .tabs { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 14px; margin-bottom: 26px }
+.tabs .leave { position: absolute; top: 106px; right: var(--edge); min-height: 44px }
+.tabs :is(button,a) { justify-content: center; gap: 6px }
+.welcome { align-items: flex-start; flex-direction: column; gap: 12px }
+.welcome a { min-height: 44px; padding: 0; background: white; color: var(--blue); border: 0 }
+.welcome a:hover { color: #061b62 }
+.welcome { margin-bottom: 8px }
+#account h2 { font-size: 33px }
+.options { font-size: 15px }
+.pairFields { display: block }
+#account dialog { padding: 24px }
+#account .trail { font-size: 13px; gap: 6px }
+#account dl { margin: 18px 0 22px; gap: 14px 10px; padding-top: 16px }
+.visit img { aspect-ratio: 1.68 }
+.visit .options .solid { flex: 1 }
+.visit .options .more { margin-left: auto }
+.visit .options .outlined { padding-inline: 12px }
+.artist { font-size: 16px }
+}
+@media(max-width:380px) { .visit .options .solid { flex-basis: 100% }
+.tabs { font-size: 14px }
+.leave svg { display: none }
+#account .trail a,#account .trail span { display: none }
+}
+#account .alert.error { color: var(--red); background: #fff0f2 }
+#account .alert.success { color: #007343; background: #eafff3 }
+#account .destructive:hover { background: #b8102c }
+#account .solid span { font-size: 21px; font-weight: 400 }
+#account .tabs small { font-size: 13px; text-align: center }
+#account .notice .fine { margin: 0 }
+#account .visit>div,#account .person>*,#account label { min-width: 0 }
+#account .visit img { align-self: center }
+#account .tabs .leave { gap: 7px }
+#account .tabs .leave:hover { border-color: currentColor }
+#account .trail { min-height: 24px }
+#account .state .icon { height: 18px }
+#account .options .more { min-height: 44px }
+#account .visit .options { row-gap: 12px }
+#account .visit h2 a:hover { text-decoration: none }
+@media(max-width:620px) { #account .tabs .leave { top: calc(var(--header-space) - 10px) }
+.visit img { height: auto }
+.welcome a { gap: 12px }
+}

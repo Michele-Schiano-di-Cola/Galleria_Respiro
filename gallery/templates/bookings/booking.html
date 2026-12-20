@@ -27,7 +27,7 @@
         <p>{% if LANGUAGE_CODE == "en" %}Manage your booking from your account.{% else %}Puoi gestire la prenotazione dalla tua area personale.{% endif %}</p>
         <div class="actions">
             <a class="back" href="{% url 'booking' %}">{% if LANGUAGE_CODE == "en" %}Other exhibitions{% else %}Altre mostre{% endif %}</a>
-            <a class="primary" href="{% url 'visits' %}#items">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %} →</a>
+            <a class="primary" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %} →</a>
         </div>
     </div>
     <div class="choices">
@@ -101,7 +101,7 @@
             </div>
         </div>
         <div class="ticketFoot">
-            <a class="back" href="{% url 'visits' %}#items">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %}</a>
+            <a class="back" href="{% url 'visits' %}">{% if LANGUAGE_CODE == "en" %}My bookings{% else %}Le mie prenotazioni{% endif %}</a>
             <a class="primary" id="pdf" download>{% if LANGUAGE_CODE == "en" %}Download PDF{% else %}Scarica PDF{% endif %} ↓</a>
         </div>
     </div>

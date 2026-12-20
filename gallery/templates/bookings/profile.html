@@ -1,0 +1,52 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}My account{% else %}Area personale{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/profile.js' %}"></script>{% endblock %}
+{% block main_class %}public-page profile-page{% endblock %}
+{% block content %}
+<div id="account" data-login="{% url 'accounts:sign_in' %}" data-user="{{ user.pk }}">
+    <div class="trail">
+        <a href="{% url 'home' %}">Home</a><span aria-hidden="true">›</span>{% if LANGUAGE_CODE == "en" %}My account{% else %}Area personale{% endif %}
+    </div>
+    <div class="welcome">
+        <h1>{% if LANGUAGE_CODE == "en" %}Hello{% else %}Ciao{% endif %}, <span id="greeting">{{ user.first_name|default:user.email }}</span></h1>
+        <a class="solid" href="{% url 'booking' %}">{% if LANGUAGE_CODE == "en" %}New booking{% else %}Nuova prenotazione{% endif %} <span aria-hidden="true">→</span></a>
+    </div>
+    <nav class="tabs" aria-label="{% if LANGUAGE_CODE == "en" %}My account{% else %}Area personale{% endif %}">
+        <a href="{% url 'visits' %}" {% if tab == "bookings" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Bookings{% else %}Prenotazioni{% endif %}</a>
+        <a href="?tab=history" {% if tab == "history" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}History{% else %}Storico{% endif %}</a>
+        <a href="?tab=notifications" {% if tab == "notifications" %}aria-current="page"{% endif %}>
+            {% if LANGUAGE_CODE == "en" %}Notifications{% else %}Notifiche{% endif %}
+            <small id="unread" {% if not unread %}hidden{% endif %}>{{ unread }}</small>
+        </a>
+        <a href="?tab=settings" {% if tab == "settings" %}aria-current="page"{% endif %}>{% if LANGUAGE_CODE == "en" %}Profile{% else %}Profilo{% endif %}</a>
+        <button class="leave" data-url="{% url 'accounts:logout' %}">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></svg>
+            {% if LANGUAGE_CODE == "en" %}Sign out{% else %}Esci{% endif %}
+        </button>
+    </nav>
+    <div role="status" id="feedback" tabindex="-1" hidden></div>
+    {% if tab == "settings" %}
+        {% include "bookings/settings.html" %}
+    {% elif tab == "notifications" %}
+        {% include "bookings/notices.html" %}
+    {% else %}
+        {% for item in bookings %}
+            {% include "bookings/visit_card.html" %}
+        {% empty %}
+            {% if tab == "history" %}
+                <h3>{% if LANGUAGE_CODE == "en" %}No past bookings{% else %}Lo storico è vuoto{% endif %}</h3>
+                <p>{% if LANGUAGE_CODE == "en" %}Past visits and cancelled bookings will appear here.{% else %}Qui troverai le visite passate e le prenotazioni annullate.{% endif %}</p>
+            {% else %}
+                <h3>{% if LANGUAGE_CODE == "en" %}No upcoming visits{% else %}Non hai visite in programma{% endif %}</h3>
+                <p>{% if LANGUAGE_CODE == "en" %}Choose an exhibition and book a time slot for up to five visitors.{% else %}Scegli una mostra e prenota un turno per un massimo di cinque persone.{% endif %}</p>
+            {% endif %}
+            <a class="more" href="{% url 'catalogue' %}">{% if LANGUAGE_CODE == "en" %}Explore exhibitions{% else %}Esplora le mostre{% endif %} →</a>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

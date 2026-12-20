@@ -1,0 +1,7 @@
+<p role="alert"></p>
+<div class="options">
+    <button class="outlined" type="button" data-close autofocus>{% if LANGUAGE_CODE == "en" %}Go back{% else %}Indietro{% endif %}</button>
+    <button class="solid destructive" type="submit">
+        {% if removal %}{% if LANGUAGE_CODE == "en" %}Delete account{% else %}Elimina account{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Confirm cancellation{% else %}Conferma annullamento{% endif %}{% endif %}
+    </button>
+</div>

@@ -184,7 +184,7 @@ function tickets() {
 function go(target, focus = true) {
     if (saving) return
     if (target === 0) {
-        location.assign(original ? "/visits/#items" : location.pathname)
+        location.assign(original ? "/visits/" : location.pathname)
         return
     }
     step = target
@@ -276,7 +276,7 @@ async function confirmBooking() {
             }
         }
         if (["editing_closed", "booking_locked"].includes(error.message)) {
-            location.assign("/visits/#items")
+            location.assign("/visits/")
             return
         }
         if ([401, 403].includes(error.status)) {

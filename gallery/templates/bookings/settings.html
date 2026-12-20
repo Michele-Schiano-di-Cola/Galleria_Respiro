@@ -1,0 +1,49 @@
+<div class="person">
+    <div>
+        <h3>{% if LANGUAGE_CODE == "en" %}Personal details{% else %}Dati personali{% endif %}</h3>
+        <p>{% if LANGUAGE_CODE == "en" %}Your email identifies your account and cannot be changed.{% else %}L’email identifica il tuo account e non può essere modificata.{% endif %}</p>
+    </div>
+    <form method="post" action="{% url 'accounts:profile' %}" data-action="personal">
+        {% csrf_token %}
+        <div class="pairFields">
+            <label>{% if LANGUAGE_CODE == "en" %}First name{% else %}Nome{% endif %}<input name="first_name" value="{{ user.first_name }}" maxlength="150" autocomplete="given-name" required></label>
+            <label>{% if LANGUAGE_CODE == "en" %}Last name{% else %}Cognome{% endif %}<input name="last_name" value="{{ user.last_name }}" maxlength="150" autocomplete="family-name" required></label>
+        </div>
+        <label>Email<input type="email" value="{{ user.email }}" autocomplete="email" readonly></label>
+        <p role="alert"></p>
+        <button class="solid" type="submit">{% if LANGUAGE_CODE == "en" %}Save changes{% else %}Salva modifiche{% endif %}</button>
+    </form>
+</div>
+<div class="person">
+    <div>
+        <h3>{% if LANGUAGE_CODE == "en" %}Change password{% else %}Modifica password{% endif %}</h3>
+        <p>{% if LANGUAGE_CODE == "en" %}Use at least 8 characters. Choose a test password for this prototype.{% else %}Usa almeno 8 caratteri. Per questa simulazione scegli una password di prova.{% endif %}</p>
+    </div>
+    <form method="post" action="{% url 'accounts:password_change' %}" data-action="password">
+        {% csrf_token %}
+        <input type="hidden" autocomplete="username" value="{{ user.email }}">
+        <label>{% if LANGUAGE_CODE == "en" %}Current password{% else %}Password attuale{% endif %}<input name="old_password" type="password" autocomplete="current-password" required></label>
+        <div class="pairFields">
+            <label>{% if LANGUAGE_CODE == "en" %}New password{% else %}Nuova password{% endif %}<input name="new_password1" type="password" autocomplete="new-password" required></label>
+            <label>{% if LANGUAGE_CODE == "en" %}Confirm password{% else %}Conferma password{% endif %}<input name="new_password2" type="password" autocomplete="new-password" required></label>
+        </div>
+        <p role="alert"></p>
+        <button class="outlined" type="submit">{% if LANGUAGE_CODE == "en" %}Update password{% else %}Aggiorna password{% endif %}</button>
+    </form>
+</div>
+<div class="person">
+    <div>
+        <h3>{% if LANGUAGE_CODE == "en" %}Delete account{% else %}Elimina account{% endif %}</h3>
+        <p>{% if LANGUAGE_CODE == "en" %}Future bookings will be cancelled and you will lose access to your history.{% else %}Le prenotazioni future saranno annullate e perderai l’accesso allo storico.{% endif %}</p>
+    </div>
+    <div><button class="more warn" data-dialog="remove">{% if LANGUAGE_CODE == "en" %}Delete account{% else %}Elimina account{% endif %}</button></div>
+    <dialog class="modal" id="remove" aria-labelledby="remove-title">
+        <h3 id="remove-title">{% if LANGUAGE_CODE == "en" %}Delete account?{% else %}Eliminare l’account?{% endif %}</h3>
+        <p>{% if LANGUAGE_CODE == "en" %}Enter your current password. This permanently deletes your account and cancels future bookings.{% else %}Conferma con la password attuale. L’eliminazione è definitiva e annullerà le prenotazioni future.{% endif %}</p>
+        <form method="post" action="{% url 'accounts:delete' %}" data-action="remove">
+            {% csrf_token %}
+            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+            {% include "bookings/confirmation.html" with removal=True %}
+        </form>
+    </dialog>
+</div>

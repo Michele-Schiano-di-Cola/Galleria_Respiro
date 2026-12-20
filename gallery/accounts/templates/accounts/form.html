@@ -1,7 +1,7 @@
 <form class="auth" id="access" method="post" data-mode="{{ mode }}" {% if embedded %}hidden{% endif %}
     data-login="{% url 'accounts:login' %}" data-register="{% url 'accounts:register' %}"
     data-reset="{% url 'accounts:password_reset' %}" data-staff="{% url 'dashboard:overview' %}"
-    data-profile="{% url 'visits' %}#items" novalidate>
+    data-profile="{% url 'visits' %}" novalidate>
     {% csrf_token %}
     {% if embedded %}<h2 tabindex="-1">{% if LANGUAGE_CODE == "en" %}Sign in{% else %}Accedi{% endif %}</h2>{% else %}<h1 tabindex="-1">{% include "accounts/title.html" %}</h1>{% endif %}
     <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to sign in.{% else %}Attiva JavaScript per accedere.{% endif %}</noscript>

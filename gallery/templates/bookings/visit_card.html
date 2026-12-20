@@ -1,0 +1,49 @@
+<article class="visit">
+    {% include "components/cover.html" with show=item.show %}
+    <div>
+        <span class="state {% if item.history %}muted{% endif %}">
+            {% if not item.history %}{% include "components/icon.html" with name="success" %}{% endif %}
+            {{ item.status }}
+        </span>
+        <h2>{% if item.show %}<a href="{% url 'exhibition_detail' item.exhibition_id %}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h2>
+        <p class="artist">{{ item.artist_names }}</p>
+        <dl>
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Date{% else %}Data{% endif %}</dt><dd>{{ item.starts_at|date:"j F Y" }}</dd></div>
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Time slot{% else %}Turno{% endif %}</dt><dd>{{ item.starts_at|time:"H:i" }} – {{ item.ends_at|time:"H:i" }}</dd></div>
+            <div><dt>{% if LANGUAGE_CODE == "en" %}Visitors{% else %}Visitatori{% endif %}</dt><dd>{{ item.party_size }}</dd></div>
+            {% if not item.history %}
+                <div>
+                    <dt>{% if item.paid %}{% if LANGUAGE_CODE == "en" %}Verified amount{% else %}Importo verificato{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}Due at the gallery{% else %}Da pagare in galleria{% endif %}{% endif %}</dt>
+                    <dd>{{ item.total }} €</dd>
+                </div>
+            {% endif %}
+        </dl>
+        {% if item.history %}
+            {% if item.cancellation_reason %}<p>{{ item.cancellation_reason }}</p>{% endif %}
+            {% if item.show %}<a class="more" href="{% url 'exhibition_detail' item.exhibition_id %}">{% if LANGUAGE_CODE == "en" %}View exhibition{% else %}Vai alla mostra{% endif %} →</a>{% endif %}
+        {% else %}
+            {% if item.price_notice %}<p class="alert">{{ item.price_notice }}</p>{% endif %}
+            <div class="options">
+                <a class="solid" href="{% url 'booking' %}?ticket={{ item.booking_code }}">{% if LANGUAGE_CODE == "en" %}View ticket{% else %}Apri biglietto{% endif %} <span aria-hidden="true">→</span></a>
+                {% if item.can_edit %}<a class="outlined" href="{% url 'booking' %}?edit={{ item.booking_code }}">{% if LANGUAGE_CODE == "en" %}Edit{% else %}Modifica{% endif %}</a>{% endif %}
+                {% if item.can_cancel %}
+                    <button class="more warn" data-dialog="cancel-{{ item.booking_code }}">{% if LANGUAGE_CODE == "en" %}Cancel{% else %}Annulla{% endif %}</button>
+                {% endif %}
+            </div>
+            {% if item.can_cancel %}
+                <p class="fine">{% if LANGUAGE_CODE == "en" %}Change or cancel by{% else %}Puoi modificare o annullare fino alle{% endif %} {{ item.deadline|time:"H:i" }} {% if LANGUAGE_CODE == "en" %}on{% else %}del{% endif %} {{ item.deadline|date:"j F Y" }}.</p>
+                <dialog class="modal" id="cancel-{{ item.booking_code }}" aria-labelledby="title-{{ item.booking_code }}">
+                    <h3 id="title-{{ item.booking_code }}">{% if LANGUAGE_CODE == "en" %}Cancel your booking?{% else %}Annullare la prenotazione?{% endif %}</h3>
+                    <p>{{ item.title }}, {{ item.starts_at|date:"j F Y" }} {% if LANGUAGE_CODE == "en" %}at{% else %}alle{% endif %} {{ item.starts_at|time:"H:i" }}.
+                        {% if LANGUAGE_CODE == "en" %}Cancellation applies to the whole group and releases the seats.{% else %}L’annullamento riguarda tutto il gruppo e libera i posti prenotati.{% endif %}</p>
+                    <form method="post" action="{% url 'records:detail' item.booking_code %}" data-action="cancel">
+                        {% csrf_token %}
+                        {% include "bookings/confirmation.html" %}
+                    </form>
+                </dialog>
+            {% else %}
+                <p class="fine">{% if LANGUAGE_CODE == "en" %}Changes and cancellations are closed.{% else %}Modifiche e annullamenti chiusi.{% endif %}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+</article>

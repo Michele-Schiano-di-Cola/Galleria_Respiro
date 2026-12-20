@@ -10,6 +10,7 @@ from exhibitions.views import programme
 
 from . import queries, records
 from .models import Booking
+from .profile import profile_context
 
 
 @never_cache
@@ -17,7 +18,12 @@ from .models import Booking
 def visits(request):
     if not request.user.is_authenticated:
         return redirect("accounts:sign_in")
-    return render(request, "bookings/visits.html")
+    if request.user.is_staff:
+        return render(request, "bookings/visits.html")
+    tab = request.GET.get("tab", "bookings")
+    if tab not in ("bookings", "history", "notifications", "settings"):
+        tab = "bookings"
+    return render(request, "bookings/profile.html", profile_context(request.user, request.LANGUAGE_CODE, tab))
 
 
 @never_cache
