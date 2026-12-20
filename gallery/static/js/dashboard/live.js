@@ -108,6 +108,7 @@ function render(data) {
     live.hidden = false
     const next = data.bands.find(slot => slot.state === "next")
     const cover = get("cover")
+    cover.style.objectPosition = data.focus_x + "% " + data.focus_y + "%"
     const source = data.cover || live.dataset.default
     if (cover.getAttribute("src") !== source) cover.src = source
     get("stamp").textContent = t("Aggiornato alle ", "Updated at ") + data.timestamp.slice(11, 19)

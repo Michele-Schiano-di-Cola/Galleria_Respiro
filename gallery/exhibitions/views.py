@@ -7,8 +7,15 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.formats import date_format
 
+from dashboard.permissions import staff_only
+
 from .models import Exhibition
 from .queries import available_slots, exhibitions, state
+
+
+@staff_only
+def management(request):
+    return render(request, "exhibitions/management.html")
 
 
 def date_range(start, end):
@@ -86,7 +93,7 @@ def photos_for(show, language, event):
     for image in show.images.all():
         metadata = credits.get((image.alt_it, image.alt_en), {})
         photos.append({
-            "position": image.position,
+            "position": image.position, "focus_x": image.focus_x, "focus_y": image.focus_y,
             "alt": image.alt_en if language == "en" else image.alt_it,
             "credit": metadata.get("credit", "").replace(" · ", ", "),
             "source": metadata.get("source"),

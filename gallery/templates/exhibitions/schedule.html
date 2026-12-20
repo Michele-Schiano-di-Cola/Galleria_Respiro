@@ -1,0 +1,34 @@
+<section id="schedule" class="columns" hidden>
+    <div>
+        <h2>{% if LANGUAGE_CODE == "en" %}Calendar{% else %}Calendario{% endif %}</h2>
+        <div class="pair">
+            <label class="field">{% if LANGUAGE_CODE == "en" %}Start date{% else %}Data di inizio{% endif %}<input id="start_date" type="date" min="1900-01-01" max="9998-12-31"></label>
+            <label class="field">{% if LANGUAGE_CODE == "en" %}End date{% else %}Data di fine{% endif %}<input id="end_date" type="date" min="1900-01-01" max="9998-12-31"></label>
+            <label class="field">{% if LANGUAGE_CODE == "en" %}First opening{% else %}Prima apertura{% endif %}<select id="first_opening"><option value="">{% if LANGUAGE_CODE == "en" %}Regular{% else %}Ordinaria{% endif %}</option></select></label>
+            <label class="field">{% if LANGUAGE_CODE == "en" %}Last closing{% else %}Ultima chiusura{% endif %}<select id="last_closing"><option value="">{% if LANGUAGE_CODE == "en" %}Regular{% else %}Ordinaria{% endif %}</option></select></label>
+        </div>
+        <p>{% if LANGUAGE_CODE == "en" %}Mondays, public holidays and San Gennaro are excluded automatically.{% else %}Lunedì, festività e San Gennaro esclusi automaticamente.{% endif %}</p>
+        <h3>{% if LANGUAGE_CODE == "en" %}Admission rules{% else %}Regole di ingresso{% endif %}</h3>
+        <div class="pair">
+            <label class="field">{% if LANGUAGE_CODE == "en" %}Slot length{% else %}Durata del turno{% endif %}
+                <select id="slot_minutes"><option value="60">{% if LANGUAGE_CODE == "en" %}1 hour{% else %}1 ora{% endif %}</option><option value="120">{% if LANGUAGE_CODE == "en" %}2 hours{% else %}2 ore{% endif %}</option></select>
+            </label>
+            <label class="field">{% if LANGUAGE_CODE == "en" %}Places per slot{% else %}Posti per turno{% endif %}
+                <select id="slot_capacity"><option>30</option><option>35</option><option>40</option></select>
+            </label>
+        </div>
+        <label class="checkbox"><input type="checkbox" id="allow_extension">{% if LANGUAGE_CODE == "en" %}Allow visitors to stay for the following slot{% else %}Consenti la permanenza nel turno successivo{% endif %}</label>
+        <p>{% if LANGUAGE_CODE == "en" %}Extended stay is available only with 30 places per slot. Maximum 60 people inside.{% else %}Permanenza estesa solo con 30 posti per turno. Massimo 60 persone in sala.{% endif %}</p>
+        <p id="duration-note" hidden>{% if LANGUAGE_CODE == "en" %}Duration is locked because there are future bookings.{% else %}La durata è bloccata perché ci sono prenotazioni future.{% endif %}</p>
+    </div>
+    <div>
+        <h2>{% if LANGUAGE_CODE == "en" %}Time slots{% else %}Fasce orarie{% endif %}</h2>
+        <p id="slot-count" role="status"></p>
+        <div id="daily" hidden>
+            <label class="field">{% if LANGUAGE_CODE == "en" %}Day to manage{% else %}Giorno da gestire{% endif %}<select id="day"></select></label>
+            <label class="checkbox" id="exclude-label"><input id="exclude" type="checkbox">{% if LANGUAGE_CODE == "en" %}Exclude this day{% else %}Escludi questa giornata{% endif %}</label>
+            <div id="slots"></div>
+            <p>{% if LANGUAGE_CODE == "en" %}Each row shows the slot, wristband and booked places out of capacity.{% else %}Ogni riga indica il turno, il braccialetto e i posti prenotati sulla capienza.{% endif %}</p>
+        </div>
+    </div>
+</section>

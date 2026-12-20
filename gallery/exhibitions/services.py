@@ -38,9 +38,11 @@ def create_draft(actor, data):
 
 
 @transaction.atomic
-def delete_draft(actor, pk):
+def delete_draft(actor, pk, revision=None):
     require_staff(actor)
     show = Exhibition.objects.get(pk=pk)
+    if revision is not None and revision != show.revision:
+        raise ValidationError("stale_revision")
     if show.status != Status.DRAFT:
         raise ValidationError("only_drafts_can_be_deleted")
     show.delete()
@@ -112,14 +114,15 @@ def summary(show, action, changes, affected, reason):
     return {
         "cancelled_bookings": len(cancelled),
         "cancelled_visitors": sum(b.party_size for b in cancelled),
-        "notifications": len(affected),
+        "notifications": sum(1 for booking, _ in affected if booking.user_id),
         "requires_confirmation": bool(affected) or action == "cancel",
         "confirmation": salted_hmac("exhibitions.changes", payload, algorithm="sha256").hexdigest(),
     }
 
 
 @transaction.atomic
-def change_exhibition(actor, pk, action, changes, reason="", confirmation=None, preview=False):
+def change_exhibition(actor, pk, action, changes, reason="", confirmation=None, preview=False, *,
+                      review_without_reason=False):
     require_staff(actor)
     show = Exhibition.objects.get(pk=pk)
     now = timezone.now()
@@ -161,7 +164,7 @@ def change_exhibition(actor, pk, action, changes, reason="", confirmation=None, 
         future = proposed_slots(show, translations, now)
 
     retired, changed, affected = plan_changes(show, future, now)
-    impact = summary(show, action, changes, affected, reason)
+    impact = summary(show, action, changes, affected, "" if review_without_reason else reason)
     needs_confirmation = bool(affected) or action == "cancel"
     if preview or (needs_confirmation and not reason) or (
         (needs_confirmation or confirmation is not None) and confirmation != impact["confirmation"]

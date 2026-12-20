@@ -1,0 +1,124 @@
+{% extends "base_staff.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}Manage exhibitions{% else %}Gestione mostre{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/exhibition-management.css' %}">
+    <link rel="stylesheet" href="{% static 'css/focus.css' %}">
+{% endblock %}
+{% block scripts %}
+    <script type="module" src="{% static 'js/exhibitions/management.js' %}"></script>
+{% endblock %}
+{% block main_class %}container management{% endblock %}
+{% block content %}
+    <div id="manager" data-api="{% url 'exhibitions:management' %}" data-save="{% url 'exhibitions:save' %}" data-calendar="{% url 'exhibitions:calendar' %}">
+        <a id="back" href="{% url 'dashboard:overview' %}">← Dashboard</a>
+        <span class="staff-role">{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+        <div id="message" role="status" hidden></div>
+        <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to manage exhibitions.{% else %}Attiva JavaScript per gestire le mostre.{% endif %}</noscript>
+        <div id="listing" hidden>
+            <div class="headline">
+                <h1>{% if LANGUAGE_CODE == "en" %}Manage exhibitions{% else %}Gestione mostre{% endif %}</h1>
+                <a class="btn" href="?show=new">+ {% if LANGUAGE_CODE == "en" %}New exhibition{% else %}Nuova mostra{% endif %}</a>
+            </div>
+            <div class="filters">
+                <label class="field"><input type="search" id="search" aria-label="{% if LANGUAGE_CODE == "en" %}Search exhibitions or artists{% else %}Cerca mostra o artista{% endif %}" placeholder="{% if LANGUAGE_CODE == "en" %}Search exhibitions or artists{% else %}Cerca mostra o artista{% endif %}"></label>
+                <label class="field">
+                    <select id="state" aria-label="{% if LANGUAGE_CODE == "en" %}Status{% else %}Stato{% endif %}">
+                        <option value="">{% if LANGUAGE_CODE == "en" %}All statuses{% else %}Tutti gli stati{% endif %}</option>
+                        <option value="draft">{% if LANGUAGE_CODE == "en" %}Draft{% else %}Bozza{% endif %}</option>
+                        <option value="ongoing">{% if LANGUAGE_CODE == "en" %}Ongoing{% else %}In corso{% endif %}</option>
+                        <option value="scheduled">{% if LANGUAGE_CODE == "en" %}Scheduled{% else %}Programmata{% endif %}</option>
+                        <option value="finished">{% if LANGUAGE_CODE == "en" %}Finished{% else %}Conclusa{% endif %}</option>
+                        <option value="cancelled">{% if LANGUAGE_CODE == "en" %}Cancelled{% else %}Annullata{% endif %}</option>
+                    </select>
+                </label>
+            </div>
+            <div id="shows" aria-live="polite"></div>
+        </div>
+        <div id="editor" hidden>
+            <div class="headline"><h1 id="name"></h1><span id="phase"></span></div>
+            <div class="tabs">
+                <button data-tab="details">{% if LANGUAGE_CODE == "en" %}Details{% else %}Scheda{% endif %}</button>
+                <button data-tab="images">{% if LANGUAGE_CODE == "en" %}Images{% else %}Immagini{% endif %}</button>
+                <button data-tab="schedule">{% if LANGUAGE_CODE == "en" %}Dates and slots{% else %}Date e turni{% endif %}</button>
+                <button data-tab="prices">{% if LANGUAGE_CODE == "en" %}Prices{% else %}Tariffe{% endif %}</button>
+            </div>
+            <div id="cancellation" class="alert warning" hidden></div>
+            <form id="fields" novalidate>
+                <section id="details" class="columns" hidden>
+                    <div>
+                        {% include "exhibitions/translation.html" with code="it" %}
+                        {% include "exhibitions/translation.html" with code="en" %}
+                    </div>
+                    <div>
+                        <img id="thumbnail" alt="" hidden>
+                        <h3>{% if LANGUAGE_CODE == "en" %}Artists and works{% else %}Artisti e opere{% endif %}</h3>
+                        <label class="field">{% if LANGUAGE_CODE == "en" %}Artists separated by commas{% else %}Artisti separati da virgola{% endif %}<input id="artists"></label>
+                        <label class="field">{% if LANGUAGE_CODE == "en" %}Number of works{% else %}Numero di opere{% endif %}<input type="number" id="artwork_count" min="1" max="2147483647"></label>
+                        <div id="categories" role="group" aria-label="{% if LANGUAGE_CODE == "en" %}Categories{% else %}Categorie{% endif %}"></div>
+                    </div>
+                </section>
+                <section id="images" hidden>
+                    <p>{% if LANGUAGE_CODE == "en" %}One cover required and up to five extra images. JPEG, PNG, WebP up to 8 MiB each.{% else %}Copertina obbligatoria e fino a cinque immagini aggiuntive. JPEG, PNG, WebP fino a 8 MiB ciascuna.{% endif %}</p>
+                    <div id="photos"></div>
+                    <template id="photo">
+                        <div>
+                            <h3></h3>
+                            <img alt="" hidden>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                            <div class="photo-tools">
+                                <button type="button" class="upload"></button>
+                                <button type="button" class="focus-button" hidden>
+                                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>
+                                    {% if LANGUAGE_CODE == "en" %}Focal point{% else %}Punto focale{% endif %}
+                                </button>
+                            </div>
+                            <div class="captions" hidden>
+                                <label class="field">{% if LANGUAGE_CODE == "en" %}Alternative text IT{% else %}Testo alternativo IT{% endif %}<input maxlength="250" lang="it"></label>
+                                <label class="field">{% if LANGUAGE_CODE == "en" %}Alternative text EN{% else %}Testo alternativo EN{% endif %}<input maxlength="250" lang="en"></label>
+                                <button type="button" class="remove">{% if LANGUAGE_CODE == "en" %}Remove{% else %}Rimuovi{% endif %}</button>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+                {% include "exhibitions/schedule.html" %}
+                <section id="prices" class="columns" hidden>
+                    <div>
+                        <h2>{% if LANGUAGE_CODE == "en" %}Admission prices{% else %}Tariffe di ingresso{% endif %}</h2>
+                        <div class="pair">
+                            <label class="field">{% if LANGUAGE_CODE == "en" %}Full price{% else %}Intero{% endif %} (€)<input type="number" min="0" max="21474836.47" step="0.01" id="price_cents"></label>
+                            <label class="field">{% if LANGUAGE_CODE == "en" %}Reduced{% else %}Ridotto{% endif %} (€)<input type="number" min="0" max="21474836.47" step="0.01" id="reduced_price_cents"></label>
+                        </div>
+                        <p>{% if LANGUAGE_CODE == "en" %}Reduced admission for ages 18–25. Free admission for minors and people with disabilities plus one companion.{% else %}Ridotto dai 18 ai 25 anni. Ingresso gratuito per minori e persone con disabilità con un accompagnatore.{% endif %}</p>
+                        <p>{% if LANGUAGE_CODE == "en" %}Pay at the gallery. Existing bookings keep their original prices.{% else %}Pagamento in galleria. Le prenotazioni esistenti conservano i prezzi originali.{% endif %}</p>
+                    </div>
+                    <div><h2>{% if LANGUAGE_CODE == "en" %}Summary{% else %}Riepilogo{% endif %}</h2><div id="summary"></div></div>
+                </section>
+            </form>
+            <div class="controls">
+                <div>
+                    {% if user.is_superuser %}<button id="cancel" class="remove" hidden>{% if LANGUAGE_CODE == "en" %}Cancel exhibition{% else %}Annulla mostra{% endif %}</button>{% endif %}
+                    <button id="delete" class="remove" hidden>{% if LANGUAGE_CODE == "en" %}Delete draft{% else %}Elimina bozza{% endif %}</button>
+                </div>
+                <div class="actions">
+                    <button id="draft" class="btn outline" hidden>{% if LANGUAGE_CODE == "en" %}Save draft{% else %}Salva bozza{% endif %}</button>
+                    <button id="next" class="btn outline">{% if LANGUAGE_CODE == "en" %}Next{% else %}Avanti{% endif %} →</button>
+                    <button id="review" class="btn"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include "exhibitions/focus.html" %}
+    <dialog id="review-dialog" class="modal" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <p id="subtitle"></p>
+        <div id="impact"></div>
+        <p id="policy" hidden>{% if LANGUAGE_CODE == "en" %}Entire groups are cancelled, starting with the most recent bookings.{% else %}I gruppi vengono annullati per intero, partendo dalle prenotazioni più recenti.{% endif %}</p>
+        <label class="field" hidden>{% if LANGUAGE_CODE == "en" %}Reason for visitors{% else %}Motivo da comunicare ai visitatori{% endif %}<textarea id="reason" maxlength="500" required></textarea></label>
+        <div role="alert" id="review-error" class="alert error" hidden></div>
+        <div class="actions">
+            <button id="return" class="btn outline">{% if LANGUAGE_CODE == "en" %}Back{% else %}Indietro{% endif %}</button>
+            <button id="confirm" class="btn">{% if LANGUAGE_CODE == "en" %}Confirm{% else %}Conferma{% endif %}</button>
+        </div>
+    </dialog>
+{% endblock %}

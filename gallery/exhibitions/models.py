@@ -60,10 +60,13 @@ class ExhibitionImage(models.Model):
     image = models.ImageField(upload_to="exhibitions/")
     alt_it = models.CharField(max_length=250)
     alt_en = models.CharField(max_length=250)
+    focus_x = models.PositiveSmallIntegerField(default=50)
+    focus_y = models.PositiveSmallIntegerField(default=50)
 
     class Meta:
         ordering = ["position"]
         constraints = [
+            models.CheckConstraint(condition=Q(focus_x__lte=100, focus_y__lte=100), name="image_focus_range"),
             models.UniqueConstraint(fields=["exhibition", "position"], name="one_image_per_position"),
             models.CheckConstraint(condition=Q(position__lte=5), name="six_image_positions"),
         ]

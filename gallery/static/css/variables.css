@@ -19,8 +19,21 @@
     --section: clamp(48px, 6.6vw, 112px);
     --header-space: 158px;
     --duration: 200ms;
+    --listing-ratio: 1.75;
+    --story-ratio: 1.24;
+}
+:root, [data-view=desktop] {
+    --detail-ratio: 1.52;
+    --booking-ratio: 2.08;
+    --summary-ratio: 2.4;
+}
+[data-view=phone] {
+    --detail-ratio: 1.32;
+    --booking-ratio: 1.7;
+    --summary-ratio: 2.6;
 }
 @media (max-width: 760px) {
+    :root { --detail-ratio: 1.32; --booking-ratio: 1.7; --summary-ratio: 2.6; }
     :root { --header-space: 116px; }
 }
 @media (max-width: 380px) {

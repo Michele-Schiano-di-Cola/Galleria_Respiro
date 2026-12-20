@@ -11,6 +11,7 @@
 .dash-tabs { margin: 20px 0 36px; border-bottom: 1px solid var(--line); gap: 42px; }
 .dash-tabs a { text-decoration: none; color: var(--muted); padding-block: 16px; border-bottom: 3px solid transparent; }
 .dash-tabs a:hover, .dash-tabs a[aria-current] { color: var(--blue); border-color: var(--blue); }
+.dash-tabs .management-link { margin-left: auto; color: var(--blue); }
 .mobile-role { display: none; }
 .refresh-tools { gap: 22px; }
 .refresh-tools span, .row-title > span, .note, .plot-meta, #values summary {
@@ -165,7 +166,9 @@
     .dashboard .btn { padding: 8px 14px; min-height: 44px; font-size: .925rem; gap: 8px; }
     .dash-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin: 12px 0 26px; }
     .dash-tabs a { padding-block: 12px; justify-content: center; }
-    .dash-tabs a:last-child { grid-column: 1/-1; }
+    .dash-tabs .management-link { margin-left: 0; text-align: center; }
+    .dash-tabs .management-link span { display: none; }
+    .dash-tabs a { text-align: center; height: 100%; }
     .live-summary { grid-template-areas: "image show" "visitors visitors" "stats stats"; grid-template-columns: 30% 1fr; gap: 18px; }
     .exhibition h2 { font-size: 25px; }
     .exhibition p, .free, .indicators dt { font-size: .875rem; }
@@ -200,6 +203,7 @@
     .staff-footer { gap: 10px; }
 }
 @media (max-width: 380px) {
+    .dash-tabs a { font-size: .9rem; gap: 6px; }
     .occupancy { font-size: .88rem; column-gap: 8px; }
     .free { font-size: .8rem; }
     .refresh-tools span { font-size: .8rem; }

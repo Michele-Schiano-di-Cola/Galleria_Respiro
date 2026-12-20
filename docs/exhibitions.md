@@ -1,6 +1,18 @@
 # Mostre, turni e variazioni amministrative
 
-La fase 9.2 espone API JSON. Il prefisso è `/api/`. Per le operazioni di scrittura usare la sessione e il [token CSRF](accounts.md). La lingua del catalogo dipende dal cookie IT/EN. Le chiavi delle API sono in inglese.
+Il personale accede a [Gestione mostre](http://127.0.0.1:8000/dashboard/exhibitions/) dalla dashboard. Il prefisso delle API è `/api/`. Per le operazioni di scrittura usare la sessione e il [token CSRF](accounts.md). La lingua del catalogo dipende dal cookie IT/EN. Le chiavi delle API sono in inglese.
+
+## Gestione dalla dashboard
+
+La ricerca considera artisti e titoli nelle due lingue. Il filtro distingue bozze, mostre programmate, in corso, concluse e annullate. La barra confronta i posti prenotati con la capienza dei turni attivi. Le mostre concluse e annullate sono consultabili in sola lettura.
+
+1. In **Scheda** inserire titolo, tema e descrizione in italiano e inglese, artisti, numero di opere e categorie.
+2. In **Immagini** scegliere la copertina e fino a cinque fotografie aggiuntive, corredate dai testi alternativi in entrambe le lingue. Le didascalie si possono correggere senza caricare di nuovo il file.
+3. In **Date e turni** impostare periodo, durata, capienza e permanenza. Il calendario propone i giorni di apertura e permette di escludere singole giornate o fasce. Le caselle disattivate restano consultabili per poter ripristinare il turno prima di salvare.
+4. In **Tariffe** indicare i prezzi in euro. Il riepilogo riporta il numero di turni e la capienza complessiva. I prezzi già prenotati restano invariati.
+5. Salvare la bozza oppure confermare la pubblicazione. Per modificare una mostra pubblicata usare **Verifica modifiche**. Il riepilogo distingue prenotazioni annullate, persone coinvolte e notifiche destinate agli account. Solo un Head Admin può annullare una mostra pubblicata.
+
+Il comando **Elimina bozza** rimuove la bozza dopo conferma. Se si abbandona la scheda con modifiche in sospeso, il sistema chiede conferma. Salvare prima di cambiare lingua per conservare le modifiche.
 
 ## Consultazione
 
@@ -14,6 +26,20 @@ La fase 9.2 espone API JSON. Il prefisso è `/api/`. Per le operazioni di scritt
 | GET `staff/exhibitions/7/` | Dati in entrambe le lingue, eccezioni al calendario e numero di revisione. |
 
 Gli identificativi sono di esempio. La disponibilità conta i nuovi ingressi. Il campo `potential_visitors` somma le persone prenotate al turno e le persone autorizzate a rimanere dal turno precedente. Il suggerimento `suggested` seleziona tutte le fasce ancora prenotabili online con il minimo valore tra quelle con abbastanza posti. Gli addetti verificano le uscite effettive.
+
+## Punto focale e ritagli
+
+Nella scheda **Immagini** aprire **Punto focale** sulla copertina o su una foto. Fare clic o toccare la fotografia completa per spostare il mirino. È possibile trascinarlo o usare le frecce della tastiera, con Maiusc per procedere di dieci punti percentuali alla volta. **Riporta al centro** ripristina il 50% su entrambi gli assi. **Annulla** scarta la regolazione corrente. **Applica punto focale** aggiorna le anteprime dell’editor. Per registrare il cambiamento salvare la bozza, pubblicare o confermare le modifiche della mostra.
+
+Le anteprime Desktop e Smartphone riproducono i ritagli della copertina in homepage, catalogo, scheda, prenotazione e riepilogo. Il carosello usa come riferimento schermi da 1440 × 900 e 390 × 844 pixel. Le proporzioni effettive variano con la finestra. Per le immagini aggiuntive sono visualizzati i formati della scheda e, per la prima, dell’approfondimento. Le immagini verticali nella scheda e le fotografie ingrandite rimangono intere.
+
+Ogni fotografia ha coordinate indipendenti. Le API restituiscono `focus_x` e `focus_y` come percentuali intere da 0 a 100, da sinistra e dall’alto. I due campi sono accettati nei metadati di `photos` e nel caricamento multipart di una singola immagine. Una nuova fotografia parte dal centro. Se si modificano solo i testi alternativi, le coordinate esistenti vengono conservate. Il browser usa `object-position` per mantenere visibile il punto nei riquadri con `object-fit: cover`. Il file rimane invariato.
+
+## Salvataggio dall’interfaccia
+
+POST `staff/exhibitions/calendar/` riceve le regole del calendario in JSON. Utilizza lo stesso generatore della pubblicazione e restituisce anche le opzioni che l’addetto può riattivare. Il browser applica le esclusioni e mostra i conteggi delle prenotazioni per turno. I turni già iniziati mantengono i dati registrati.
+
+POST `staff/exhibitions/save/` riceve un modulo multipart. Il campo `data` contiene in JSON l’azione, le modifiche, le eventuali informazioni sulle immagini e, per le mostre esistenti, identificativo e revisione. I file allegati usano come chiave la posizione da 0 a 5. Una revisione superata restituisce `stale_revision`. Per modifiche e annullamenti l’interfaccia richiede prima una simulazione senza motivo e raccoglie la motivazione nella finestra di conferma. Il server ricontrolla l’impatto al salvataggio. Se i gruppi interessati cambiano, HTTP 409 riapre il riepilogo aggiornato. In caso di errore la transazione ripristina i dati e l’applicazione rimuove i nuovi file già scritti.
 
 ## Preparare la mostra
 

@@ -11,6 +11,20 @@ from .models import Exhibition, ExhibitionImage
 from .services import require_staff
 
 
+def focal_point(values):
+    point = {}
+    for key in ("focus_x", "focus_y"):
+        if key not in values:
+            continue
+        value = values[key]
+        if isinstance(value, str) and value.isascii() and value.isdecimal() and len(value) <= 3:
+            value = int(value)
+        if type(value) is not int or not 0 <= value <= 100:
+            raise ValidationError("invalid_focus")
+        point[key] = value
+    return point
+
+
 def normalized_image(upload):
     if not upload or upload.size > 8 * 1024 * 1024:
         raise ValidationError("invalid_image_size")
@@ -28,7 +42,7 @@ def normalized_image(upload):
     return ContentFile(buffer.getvalue(), name=f"{uuid4().hex}.jpg")
 
 
-def set_image(actor, pk, position, upload=None, alt_it="", alt_en="", remove=False):
+def set_image(actor, pk, position, upload=None, alt_it="", alt_en="", remove=False, focus=None):
     require_staff(actor)
     if not 0 <= position <= 5:
         raise ValidationError("invalid_position")
@@ -44,7 +58,8 @@ def set_image(actor, pk, position, upload=None, alt_it="", alt_en="", remove=Fal
         show.images.filter(position=position).delete()
         if not remove:
             photo = ExhibitionImage(
-                exhibition=show, position=position, image=content, alt_it=alt_it.strip(), alt_en=alt_en.strip()
+                exhibition=show, position=position, image=content,
+                alt_it=alt_it.strip(), alt_en=alt_en.strip(), **focal_point(focus or {}),
             )
             photo.full_clean()
             photo.save()

@@ -103,7 +103,8 @@ def live(language):
         })
     featured = show or following
     cover = None
-    if featured and featured.images.filter(position=0).exists():
+    photo = featured.images.filter(position=0).first() if featured else None
+    if photo:
         cover = reverse("exhibitions:image", args=[featured.pk, 0])
     alerts = []
     if overdue:
@@ -113,6 +114,7 @@ def live(language):
     if upcoming and upcoming.starts_at <= now + timedelta(minutes=10):
         alerts.append("soon")
     return {
+        "focus_x": photo.focus_x if photo else 50, "focus_y": photo.focus_y if photo else 50,
         "cover": cover, "opening": following.start_date if following else None,
         "timestamp": timezone.localtime(now), "current": names.get(show.pk) if show else None,
         "following": names.get(following.pk) if following else None,

@@ -25,7 +25,7 @@ section p { font-weight: 400 }
 #shows { padding-top: 0 }
 #shows .pair a { color: inherit; text-decoration: none; display: block; text-align: left; font-size: 18px }
 #shows .pair a:hover strong { color: var(--blue); }
-#shows img { aspect-ratio: 1.75; object-fit: cover; margin-bottom: 20px }
+#shows img { aspect-ratio: var(--listing-ratio); object-fit: cover; margin-bottom: 20px }
 #shows strong { display: block; font-weight: 500; letter-spacing: -.03em; font-size: clamp(27px,2.4vw,48px); margin: 7px 0 }
 #shows .more { margin-top: 30px }
 #experience { background: var(--blue); color: white }

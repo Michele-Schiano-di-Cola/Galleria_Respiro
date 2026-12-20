@@ -17,6 +17,7 @@ urlpatterns = [
     path("visits/", visits, name="visits"),
     path("api/", include("bookings.record_urls")),
     path("", public.home, name="home"),
+    path("dashboard/exhibitions/", exhibitions.management, name="manage_exhibitions"),
     path("exhibitions/", exhibitions.catalogue, name="catalogue"),
     path("exhibitions/<int:pk>/", exhibitions.detail, name="exhibition_detail"),
     path("gallery/", TemplateView.as_view(template_name="gallery.html"), name="gallery"),

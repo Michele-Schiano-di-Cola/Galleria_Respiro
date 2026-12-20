@@ -64,7 +64,7 @@ Questi contenuti sono dimostrativi. L’amministratore inserisce le due versioni
 
 ### ExhibitionImage · fotografie
 
-Ogni fotografia appartiene a una mostra e ha una posizione univoca al suo interno, un file e due testi alternativi, `alt_it` e `alt_en`. I file vengono ricodificati in JPEG e sono serviti da una vista con controllo della visibilità della mostra.
+Ogni fotografia appartiene a una mostra e ha una posizione univoca al suo interno, un file e due testi alternativi, `alt_it` e `alt_en`. I campi `focus_x` e `focus_y` memorizzano il punto focale in percentuali intere da 0 a 100, con valore iniziale 50. Il vincolo `image_focus_range` e i campi non negativi garantiscono l’intervallo. I file vengono ricodificati in JPEG e sono serviti da una vista con controllo della visibilità della mostra.
 
 ### TimeSlot · fascia di ingresso
 

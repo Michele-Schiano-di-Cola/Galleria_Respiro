@@ -2,7 +2,7 @@ import json
 from datetime import date
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.http import FileResponse, JsonResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -10,11 +10,13 @@ from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.cache import never_cache
 
+from bookings.models import Booking
 from bookings.queries import ONLINE_NOTICE
+from bookings.tickets import COLORS
 
-from . import images, queries, services
+from . import editor, images, queries, services
 from .forms import EDITABLE, TEXT_FIELDS, TIME_FIELDS
-from .models import Exhibition, ExhibitionImage
+from .models import Exhibition, ExhibitionImage, TimeSlot
 
 
 def local_time(instant):
@@ -47,6 +49,7 @@ def exhibition_data(show, language, staff=False, detail=False, group_size=1, day
             continue
         url = reverse("exhibitions:image", args=[show.pk, image.position])
         photo = {"position": image.position, "url": url, "alt": getattr(image, "alt_" + language)}
+        photo.update(focus_x=image.focus_x, focus_y=image.focus_y)
         if staff:
             photo.update(alt_it=image.alt_it, alt_en=image.alt_en)
         photos.append(photo)
@@ -80,6 +83,9 @@ def exhibition_data(show, language, staff=False, detail=False, group_size=1, day
             }
             for slot in slots
         ]
+        if staff:
+            for row, slot in zip(data["slots"], slots):
+                row.update(reserved=slot.occupied, started=slot.starts_at <= now, color=COLORS[slot.wristband_color][1])
         data["ticket_types"] = [
             {"type": "full", "min_age": 26, "price_cents": show.price_cents},
             {"type": "reduced", "min_age": 18, "max_age": 25, "price_cents": show.reduced_price_cents},
@@ -142,9 +148,17 @@ class Catalogue(ExhibitionView):
                     Q(status=Exhibition.Status.CANCELLED) | Q(last_slot__gt=now),
                     end_date__gte=timezone.localdate(),
                 )
-        return JsonResponse({"exhibitions": [
-            exhibition_data(show, request.LANGUAGE_CODE, self.staff) for show in shows
-        ]})
+        rows = [exhibition_data(show, request.LANGUAGE_CODE, self.staff) for show in shows]
+        if self.staff:
+            capacities = dict(TimeSlot.objects.filter(active=True).values("exhibition_id").annotate(
+                total=Sum("capacity")
+            ).values_list("exhibition_id", "total"))
+            booked = dict(Booking.objects.filter(slot__active=True, cancelled_at=None).values(
+                "slot__exhibition_id"
+            ).annotate(total=Sum("party_size")).values_list("slot__exhibition_id", "total"))
+            for row in rows:
+                row.update(capacity=capacities.get(row["id"], 0), reserved=booked.get(row["id"], 0))
+        return JsonResponse({"exhibitions": rows})
 
 
 class Management(Catalogue):
@@ -171,8 +185,28 @@ class Management(Catalogue):
     def delete(self, request, pk=None):
         if not pk:
             raise ValidationError("missing_id")
-        services.delete_draft(request.user, pk)
+        revision = payload(request).get("revision") if request.body else None
+        services.delete_draft(request.user, pk, revision)
         return JsonResponse({"status": "deleted"})
+
+
+class CalendarPreview(ExhibitionView):
+    staff = True
+
+    def post(self, request):
+        return JsonResponse({"slots": editor.calendar(payload(request))})
+
+
+class Editor(ExhibitionView):
+    staff = True
+
+    def post(self, request):
+        data = editor.editor_data(request.POST.get("data", ""))
+        try:
+            show = editor.save(request.user, data, request.FILES)
+        except editor.ReviewChanged as error:
+            return JsonResponse({"impact": error.impact}, status=409)
+        return JsonResponse({"id": show.pk, "revision": show.revision})
 
 
 class ImageView(ExhibitionView):
@@ -184,7 +218,7 @@ class ImageView(ExhibitionView):
     def post(self, request, pk, position):
         images.set_image(
             request.user, pk, position, request.FILES.get("image"),
-            request.POST.get("alt_it", ""), request.POST.get("alt_en", ""),
+            request.POST.get("alt_it", ""), request.POST.get("alt_en", ""), focus=request.POST,
         )
         return JsonResponse({"position": position}, status=201)
 

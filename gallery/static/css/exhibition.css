@@ -2,8 +2,8 @@
 .trail { margin-bottom: 26px; flex-wrap: wrap; row-gap: 0 }
 .feature,.story { display: grid; grid-template-columns: 55fr 45fr; gap: 5vw; align-items: start }
 figure { margin: 0; min-width: 0 }
-#expand img { aspect-ratio: 1.52; background: #f4f4f4 }
-#expand img.vertical,.story .view img.vertical { object-fit: contain; background: #f6f5f2 }
+#expand img { aspect-ratio: var(--detail-ratio); background: #f4f4f4 }
+#expand img.vertical,.story .view img.vertical { object-fit: contain; object-position: center; background: #f6f5f2 }
 figcaption,.pager,#period,.return,.facts,.light-controls { display: flex; align-items: center }
 figcaption,.return { justify-content: space-between; gap: 14px }
 figcaption { padding: 10px 0; color: #535e75; font-size: 14px }
@@ -28,7 +28,7 @@ h1 { font-size: clamp(48px,4.7vw,100px); margin: 18px 0 10px; letter-spacing: -.
 .exhibition-page .story { align-items: center; padding: clamp(48px,5vw,100px) 0; margin-top: clamp(36px,4vw,86px); border-top: 1px solid #dde1e8 }
 .exhibition-page .story>div { padding: 0 }
 .exhibition-page .story p { max-width: 56ch }
-.exhibition-page .story img { aspect-ratio: 1.24 }
+.exhibition-page .story img { aspect-ratio: var(--story-ratio) }
 .exhibition-page .rhythm { margin-inline: calc(-1 * var(--edge)) }
 .return { padding-block: 32px; font-size: 18px }
 .return a:hover { text-decoration: underline; text-underline-offset: 6px }
@@ -41,7 +41,7 @@ h1 { font-size: clamp(48px,4.7vw,100px); margin: 18px 0 10px; letter-spacing: -.
 body:has(#viewer[open]) { overflow: hidden }
 .dismiss { position: absolute; z-index: 1; right: 10px; top: 10px; background: white; color: var(--blue); font-size: 30px; width: 44px }
 .view { display: block; width: 100%; position: relative; cursor: zoom-in }
-.view img { width: 100%; display: block; object-fit: cover }
+.view img { width: 100%; display: block; object-fit: cover; object-position: var(--focus, center) }
 .view:after { content: "⤢"; font-size: 25px; position: absolute; bottom: 18px; right: 18px; background: white; color: var(--blue); width: 44px; line-height: 44px }
 .view:hover:after { color: white; background: var(--blue) }
 .credits a { color: inherit }
@@ -79,7 +79,6 @@ figure { grid-area: image }
 .facts span,.information small { font-size: 14px }
 figcaption { font-size: 12px; padding: 2px 0; gap: 4px }
 .counter { padding-inline: 0; font-size: 12px }
-#expand img { aspect-ratio: 1.32 }
 .return { font-size: 14px; padding-block: 20px }
 .return a:last-child { text-align: right }
 }

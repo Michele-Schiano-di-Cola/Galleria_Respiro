@@ -1,0 +1,4 @@
+<h2>{% if code == "it" %}{% if LANGUAGE_CODE == "en" %}Italian{% else %}Italiano{% endif %}{% else %}{% if LANGUAGE_CODE == "en" %}English{% else %}Inglese{% endif %}{% endif %}</h2>
+<label class="field">{% if LANGUAGE_CODE == "en" %}Title{% else %}Titolo{% endif %}<input id="title_{{ code }}" lang="{{ code }}" maxlength="200"></label>
+<label class="field">{% if LANGUAGE_CODE == "en" %}Theme{% else %}Tema{% endif %}<input id="theme_{{ code }}" lang="{{ code }}" maxlength="200"></label>
+<label class="field">{% if LANGUAGE_CODE == "en" %}Description{% else %}Descrizione{% endif %}<textarea id="description_{{ code }}" lang="{{ code }}" rows="5" maxlength="15000"></textarea></label>

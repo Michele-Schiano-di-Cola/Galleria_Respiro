@@ -1,0 +1,36 @@
+<dialog id="focus-dialog" class="modal" aria-labelledby="focus-title" aria-describedby="focus-help">
+    <div class="focus-heading">
+        <h2 id="focus-title">{% if LANGUAGE_CODE == "en" %}Focal point{% else %}Punto focale{% endif %}</h2>
+        <button id="focus-close" aria-label="{% if LANGUAGE_CODE == "en" %}Close{% else %}Chiudi{% endif %}">×</button>
+    </div>
+    <p id="focus-help">{% if LANGUAGE_CODE == "en" %}Select a point on the image, drag the marker or use the arrow keys.{% else %}Seleziona un punto sulla foto, trascina il mirino o usa le frecce della tastiera.{% endif %}</p>
+    <div class="focus-layout">
+        <div>
+            <div class="focus-stage">
+                <button id="focus-target" aria-label="{% if LANGUAGE_CODE == "en" %}Choose focal point{% else %}Scegli il punto focale{% endif %}" aria-describedby="focus-help focus-value" autofocus>
+                    <img alt="" draggable="false">
+                    <span aria-hidden="true"></span>
+                </button>
+            </div>
+            <div class="focus-heading">
+                <output id="focus-value"></output>
+                <button id="focus-reset">{% if LANGUAGE_CODE == "en" %}Reset to centre{% else %}Riporta al centro{% endif %}</button>
+            </div>
+        </div>
+        <section>
+            <div class="focus-heading">
+                <h3>{% if LANGUAGE_CODE == "en" %}Crop previews{% else %}Anteprima dei ritagli{% endif %}</h3>
+                <div class="devices" role="group" aria-label="{% if LANGUAGE_CODE == "en" %}Device{% else %}Dispositivo{% endif %}">
+                    <button data-device="desktop" aria-pressed="true">Desktop</button>
+                    <button data-device="phone" aria-pressed="false">Smartphone</button>
+                </div>
+            </div>
+            <div id="crops"></div>
+            <p id="focus-note"></p>
+        </section>
+    </div>
+    <div class="actions">
+        <button id="focus-cancel" class="btn outline">{% if LANGUAGE_CODE == "en" %}Cancel{% else %}Annulla{% endif %}</button>
+        <button id="focus-apply" class="btn">{% if LANGUAGE_CODE == "en" %}Apply focal point{% else %}Applica punto focale{% endif %}</button>
+    </div>
+</dialog>

@@ -18,7 +18,7 @@
         {% if photos %}
             <button type="button" class="view" id="expand" data-dialog="viewer" aria-haspopup="dialog">
                 {% for photo in photos %}
-                    <img src="{% url 'exhibitions:image' show.pk photo.position %}" alt="{{ photo.alt }}"{% if not forloop.first %} hidden loading="lazy"{% endif %}>
+                    <img src="{% url 'exhibitions:image' show.pk photo.position %}" style="--focus: {{ photo.focus_x }}% {{ photo.focus_y }}%" alt="{{ photo.alt }}"{% if not forloop.first %} hidden loading="lazy"{% endif %}>
                 {% endfor %}
             </button>
             <figcaption>
@@ -80,7 +80,7 @@
     </div>
     {% if photos.1 %}
         <button type="button" class="view" id="other" data-dialog="viewer" aria-haspopup="dialog">
-            <img src="{% url 'exhibitions:image' show.pk photos.1.position %}" alt="{{ photos.1.alt }}" loading="lazy">
+            <img src="{% url 'exhibitions:image' show.pk photos.1.position %}" style="--focus: {{ photos.1.focus_x }}% {{ photos.1.focus_y }}%" alt="{{ photos.1.alt }}" loading="lazy">
         </button>
     {% endif %}
 </section>

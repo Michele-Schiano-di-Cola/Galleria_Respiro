@@ -1,0 +1,117 @@
+.photo-tools, .focus-heading, .devices, .focus-button {
+    display: flex;
+    align-items: center;
+}
+.photo-tools, .focus-heading { justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.photo-tools { margin-bottom: 10px; }
+#photos .photo-tools .upload { margin-bottom: 0; }
+#photos .empty { width: 100%; }
+.focus-button { color: var(--blue); gap: 7px; }
+.focus-button .icon { width: 17px; }
+#focus-dialog {
+    width: min(94vw, 1220px);
+    padding: clamp(18px, 2.4vw, 36px);
+    max-height: 94svh;
+}
+#focus-dialog h2 { font-size: clamp(24px, 2.2vw, 36px); }
+#focus-dialog h3 { font-size: clamp(20px, 1.6vw, 26px); }
+#focus-close { width: 44px; font-size: 30px; color: var(--blue); }
+#focus-help { margin: 4px 0 24px; }
+.focus-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--gap); }
+.focus-stage {
+    display: grid;
+    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 260px;
+    background: #f3f4f7;
+    padding: 14px;
+}
+#focus-target {
+    position: relative;
+    cursor: crosshair;
+    max-width: 100%;
+    min-height: 0;
+    touch-action: none;
+    user-select: none;
+}
+#focus-target img { display: block; width: auto; height: auto; max-height: min(46svh, 460px); }
+#focus-target span {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: var(--focus-y);
+    left: var(--focus-x);
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--blue), 0 2px 6px #0006;
+    pointer-events: none;
+}
+#focus-target span::after {
+    content: "";
+    background: var(--blue);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px white;
+}
+#focus-value { color: var(--muted); font-variant-numeric: tabular-nums; }
+#focus-reset { color: var(--blue); }
+.devices button { color: var(--blue); border: 1px solid #aebfe8; padding: 6px 12px; font-size: .9rem; }
+.devices button[aria-pressed=true] { border-color: var(--blue); background: var(--blue); color: white; }
+#crops {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    margin-top: 16px;
+}
+#crops figure { margin: 0; }
+#crops figcaption { margin-top: 6px; font-size: .88rem; }
+#crops img {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: var(--focus-x) var(--focus-y);
+}
+#crops:not(:has(.crop-hero)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#crops.portrait :is(.crop-detail, .crop-story) img { object-fit: contain; object-position: center; background: #f6f5f2; }
+.crop-hero img { aspect-ratio: 1440 / 747; }
+.crop-home img { aspect-ratio: var(--listing-ratio); }
+.crop-catalogue img { aspect-ratio: 1; }
+.crop-story img { aspect-ratio: var(--story-ratio); }
+.crop-detail img { aspect-ratio: var(--detail-ratio); }
+.crop-booking img { aspect-ratio: var(--booking-ratio); }
+.crop-summary img { aspect-ratio: var(--summary-ratio); }
+#crops[data-view=phone] .crop-hero { grid-row: 1 / span 3; }
+#crops[data-view=phone] .crop-catalogue { grid-column: 2; grid-row: 1 / span 2; }
+#crops[data-view=phone] .crop-home { grid-column: 3; grid-row: 3; }
+#crops[data-view=phone] .crop-summary { grid-column: 2; grid-row: 3; }
+#crops[data-view=phone] .crop-hero img { aspect-ratio: 390 / 692.08; }
+#focus-note { font-size: .875rem; margin-bottom: 0; }
+#focus-dialog .actions { justify-content: flex-end; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; }
+@media (max-width: 920px) {
+    .focus-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #focus-target img { max-height: 30svh; }
+    .focus-stage { min-height: 0; }
+    #focus-dialog .actions { position: sticky; bottom: -1px; background: white; padding-block: 10px; gap: 10px; }
+    #focus-dialog { padding-bottom: 0; }
+}
+@media (max-width: 560px) {
+    #focus-dialog { width: 100%; max-width: 100%; max-height: 100svh; }
+    #focus-dialog .actions { position: static; margin-top: 12px; }
+    #focus-dialog .btn { padding-inline: 10px; font-size: .9rem; }
+    .focus-layout { gap: 6px; }
+    #focus-target img { max-height: 23svh; }
+    #focus-note { margin: 8px 0 0; }
+    #focus-dialog p { font-size: .9rem; }
+    #focus-help { margin-bottom: 12px; }
+    #focus-dialog .focus-heading { font-size: .9rem; }
+    .devices { width: 100%; }
+    .devices button { flex: 1; }
+    #crops { gap: 8px; margin-top: 10px; }
+    #crops figcaption { font-size: .78rem; }
+    #focus-dialog h2 { max-width: calc(100% - 56px); }
+}

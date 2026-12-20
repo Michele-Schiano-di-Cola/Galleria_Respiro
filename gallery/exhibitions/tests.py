@@ -1,3 +1,4 @@
+import json
 from datetime import date, datetime, timedelta
 from io import BytesIO
 from tempfile import TemporaryDirectory
@@ -125,6 +126,149 @@ class ExhibitionTests(TestCase):
         initial = self.send(self.staff, data, 409)["impact"]
         data["confirmation"] = initial["confirmation"]
         return self.send(self.staff, data)["impact"]
+
+    def editor_save(self, data, status=200, **uploads):
+        response = self.client.post(self.staff_path + "save/", {"data": json.dumps(data), **uploads})
+        self.assertEqual(response.status_code, status, response.content[:500])
+        return response.json()
+
+    def test_management_permissions_and_language(self):
+        path = "/dashboard/exhibitions/"
+        self.assertContains(self.client.get(path), "Gestione mostre")
+        self.assertNotContains(self.client.get(path), 'id="cancel"')
+        self.client.force_login(self.head)
+        self.client.cookies["django_language"] = "en"
+        page = self.client.get(path)
+        self.assertContains(page, 'id="cancel"')
+        self.assertContains(page, "Dates and slots")
+        self.client.force_login(self.people[0])
+        self.assertEqual(self.client.get(path).status_code, 403)
+        self.assertEqual(self.client.post(self.staff_path + "save/").status_code, 403)
+        self.assertEqual(self.client.post(self.staff_path + "calendar/").status_code, 403)
+        self.assertEqual(Client().get(path).status_code, 403)
+
+    def test_editor_calendar_is_read_only_and_includes_disabled_choices(self):
+        url = self.staff_path + "calendar/"
+        calendar = {"start_date": "2027-01-03", "end_date": "2027-01-06", "slot_minutes": 120,
+                    "excluded_dates": ["2027-01-05"], "disabled_slots": ["2027-01-03T10:00"]}
+        slots = self.send(url, calendar)["slots"]
+        self.assertEqual(len(slots), 8)
+        self.assertEqual(slots[0]["start"], "2027-01-03T10:00")
+        self.assertEqual(slots[-1]["start"], "2027-01-05T16:00")
+        self.assertEqual(slots[-1]["letter"], "D")
+        self.assertTrue(slots[0]["started"])
+        self.assertFalse(slots[-1]["started"])
+        self.assertFalse(Exhibition.objects.exists())
+        self.send(url, calendar | {"first_opening": "11:00"}, 400)
+
+    def test_editor_publishes_cover_updates_captions_and_checks_revision(self):
+        data = {"action": "publish", "changes": details(), "photos": {"0": {"alt_it": "Mare", "alt_en": "Sea"}}}
+        saved = self.editor_save(data, **{"0": image_file()})
+        show = Exhibition.objects.get(pk=saved["id"])
+        self.assertEqual(show.status, "published")
+        self.assertEqual(show.slots.count(), 28)
+        original = show.images.get().image.name
+        edit = saved | {"action": "edit", "photos": {"0": {"alt_it": "Porto", "alt_en": "Port"}}}
+        self.editor_save(edit)
+        self.assertEqual(show.images.get().image.name, original)
+        self.assertEqual(show.images.get().alt_it, "Porto")
+        self.editor_save(edit, 400)
+        self.assertEqual(self.client.get(self.staff_path).json()["exhibitions"][0]["capacity"], 980)
+
+    def test_editor_rolls_back_invalid_publication_and_image_changes(self):
+        data = {"action": "publish", "changes": details(), "photos": {"0": {"alt_it": "Mare", "alt_en": "Sea"}}}
+        self.editor_save(data, 400)
+        self.assertFalse(Exhibition.objects.exists())
+        invalid = data | {"changes": details(artists=[])}
+        self.editor_save(invalid, 400, **{"0": image_file()})
+        self.assertFalse(Exhibition.objects.exists())
+        self.publish()
+        old = self.show.images.get().image.name
+        self.editor_save({"action": "edit", "id": self.show.pk, "revision": self.show.revision,
+                          "photos": {"0": None}}, 400)
+        self.assertEqual(self.show.images.get().image.name, old)
+
+    def test_editor_draft_delete_and_stale_delete(self):
+        saved = self.editor_save({"action": "draft", "changes": {}})
+        url = self.staff_path + str(saved["id"]) + "/"
+        self.editor_save(saved | {"action": "draft", "changes": details()})
+        self.assertEqual(self.client.delete(url, saved, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.delete(url).status_code, 200)
+
+    def test_editor_confirms_actual_impact_after_changes(self):
+        self.publish()
+        reserve(self.people[0], self.slot.pk, 2)
+        changes = {"disabled_slots": ["2027-01-15T10:00"]}
+        impact = self.send(self.staff, {"preview": True, "changes": changes})["impact"]
+        data = {"id": self.show.pk, "revision": self.show.revision, "action": "edit",
+                "changes": changes, "confirmation": impact["confirmation"], "reason": "Restauro"}
+        reserve(self.people[1], self.slot.pk, 3)
+        new_impact = self.editor_save(data, 409)["impact"]
+        self.assertEqual(new_impact["cancelled_visitors"], 5)
+        self.assertFalse(Notification.objects.exists())
+        self.editor_save(data | {"confirmation": new_impact["confirmation"]})
+        self.assertEqual(Notification.objects.filter(reason="Restauro").count(), 2)
+        self.assertFalse(self.show.slots.filter(pk=self.slot.pk, active=True).exists())
+
+    def test_existing_images_default_to_centre_and_focus_edits_preserve_files(self):
+        self.publish()
+        photo = self.show.images.get()
+        self.assertEqual((photo.focus_x, photo.focus_y), (50, 50))
+        fields = {"alt_it": photo.alt_it, "alt_en": photo.alt_en, "focus_x": 0, "focus_y": 100}
+        saved = self.editor_save({
+            "action": "edit", "id": self.show.pk, "revision": self.show.revision, "photos": {"0": fields}
+        })
+        result = self.client.get(self.staff).json()["images"][0]
+        self.assertEqual((result["focus_x"], result["focus_y"]), (0, 100))
+        self.assertEqual(self.show.images.get().image.name, photo.image.name)
+        self.editor_save(saved | {"action": "edit", "photos": {"0": {"alt_it": "Onde", "alt_en": "Waves"}}})
+        public = Client().get(self.public).json()["images"][0]
+        self.assertEqual((public["focus_x"], public["focus_y"]), (0, 100))
+        self.assertNotIn("alt_en", public)
+        self.assertContains(self.client.get("/exhibitions/"), "object-position: 0% 100%")
+        self.assertContains(self.client.get(f"/exhibitions/{self.show.pk}/"), "--focus: 0% 100%")
+
+    def test_editor_rejects_invalid_focus_without_changes(self):
+        self.publish()
+        for value in (101, -1, True, 3.5, None, "20%"):
+            with self.subTest(value=value):
+                self.editor_save({
+                    "id": self.show.pk, "revision": self.show.revision, "action": "edit",
+                    "changes": {"slot_capacity": 40},
+                    "photos": {"0": {"alt_it": "Porto", "alt_en": "Port", "focus_y": value}},
+                }, 400)
+        self.show.refresh_from_db()
+        self.assertEqual(self.show.slot_capacity, 35)
+        self.assertEqual(self.show.images.get().focus_y, 50)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.show.images.update(focus_x=101)
+
+    def test_independent_focal_points_on_upload_and_replacement(self):
+        saved = self.editor_save({
+            "action": "publish", "changes": details(),
+            "photos": {"0": {"alt_it": "Mare", "alt_en": "Sea", "focus_x": 32, "focus_y": 65}},
+        }, **{"0": image_file()})
+        url = self.public_path + str(saved["id"]) + "/"
+        response = self.client.post(url + "images/1/", {
+            "image": image_file(), "alt_it": "Vela", "alt_en": "Sail", "focus_x": "11", "focus_y": "85",
+        })
+        self.assertEqual(response.status_code, 201)
+        photos = Client().get(url).json()["images"]
+        self.assertEqual([(row["focus_x"], row["focus_y"]) for row in photos], [(32, 65), (11, 85)])
+        self.assertContains(self.client.get(f"/exhibitions/{saved['id']}/"), "--focus: 11% 85%", count=2)
+        self.client.post(url + "images/1/", {"image": image_file(), "alt_it": "Luna", "alt_en": "Moon"})
+        photo = Client().get(url).json()["images"][1]
+        self.assertEqual((photo["focus_x"], photo["focus_y"]), (50, 50))
+
+    def test_editor_head_only_cancellation(self):
+        self.publish()
+        data = {"id": self.show.pk, "revision": self.show.revision, "action": "cancel", "reason": "Chiusura"}
+        self.editor_save(data, 403)
+        self.client.force_login(self.head)
+        impact = self.editor_save(data, 409)["impact"]
+        self.editor_save(data | {"confirmation": impact["confirmation"]})
+        self.show.refresh_from_db()
+        self.assertEqual(self.show.status, "cancelled")
 
     def test_incomplete_draft_visibility_and_delete(self):
         self.draft({})
