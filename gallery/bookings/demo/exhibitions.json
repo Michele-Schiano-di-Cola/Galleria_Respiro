@@ -129,12 +129,13 @@
         {
           "position": 0,
           "file": "piers-1.jpg",
-          "alt_it": "Passerelle color zafferano tra l’isola di San Paolo e Monte Isola.",
-          "alt_en": "Saffron walkways between San Paolo and Monte Isola.",
-          "credit": "Visit Lake Iseo",
-          "source": "https://visitlakeiseo.info/arte-e-cultura/the-floating-piers/",
-          "license": "Solo riferimento locale. Riuso da verificare.",
-          "download": "https://visitlakeiseo.info/wp-content/uploads/2020/03/the-floating-piers.jpg"
+          "focus_x": 30,
+          "focus_y": 40,
+          "alt_it": "Le passerelle attraversano il lago d’Iseo e circondano l’isola di San Paolo.",
+          "alt_en": "Floating walkways cross Lake Iseo and encircle the island of San Paolo.",
+          "credit": "Christoph Nagel",
+          "source": "https://commons.wikimedia.org/wiki/File:Floating_Piers_%E2%80%93_San_Paolo.jpg",
+          "license": "CC BY 3.0"
         },
         {
           "position": 1,
@@ -148,12 +149,11 @@
         {
           "position": 2,
           "file": "piers-3.jpg",
-          "alt_it": "Persone in cammino sul pontile che circonda San Paolo.",
-          "alt_en": "People walking along the pier around San Paolo.",
-          "credit": "© linoolmostudio · Visit Lake Iseo",
-          "source": "https://visitlakeiseo.info/arte-e-cultura/the-floating-piers/",
-          "license": "Solo riferimento locale. Riuso da verificare.",
-          "download": "https://visitlakeiseo.info/wp-content/uploads/2020/03/the-floating-piers-18.jpg"
+          "alt_it": "I piedi dei visitatori sul tessuto arancione del pontile.",
+          "alt_en": "Visitors’ feet on the orange fabric of the floating walkway.",
+          "credit": "Harald Bischoff",
+          "source": "https://commons.wikimedia.org/wiki/File:Christo_Floating_Piers_6652.jpg",
+          "license": "CC BY-SA 3.0"
         }
       ]
     },
@@ -214,13 +214,12 @@
         },
         {
           "position": 1,
-          "file": "courtauld.jpg",
-          "alt_it": "Un visitatore osserva gli autoritratti alla Courtauld Gallery di Londra.",
-          "alt_en": "A visitor looking at the self-portraits at The Courtauld Gallery in London.",
-          "credit": "© Fergus Carmichael · The Courtauld",
-          "source": "https://courtauld.ac.uk/whats-on/van-gogh-self-portraits-22/",
-          "license": "Solo riferimento locale. Riuso da verificare.",
-          "download": "https://courtauld.ac.uk/wp-content/uploads/2022/02/The-Morgan-Stanley-Exhibition_-Van-Gogh.-Self-Portraits-at-The-Courtauld-Gallery.-Photo-%C2%A9Fergus-Carmichael-1258x0-c-default.jpg"
+          "file": "self-portrait.jpg",
+          "alt_it": "Vincent van Gogh con la barba rossa su fondo azzurro, autoritratto del 1889.",
+          "alt_en": "Vincent van Gogh with a red beard against a blue background, self-portrait from 1889.",
+          "credit": "Vincent van Gogh, Musée d’Orsay / Google Art Project",
+          "source": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg",
+          "license": "Public Domain"
         }
       ]
     }

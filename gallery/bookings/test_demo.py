@@ -37,7 +37,11 @@ class DemoTests(TestCase):
         self.assertEqual(User.objects.count(), 204)
         self.assertEqual(User.objects.filter(is_staff=True).count(), 4)
         self.assertEqual(User.objects.filter(is_superuser=True).count(), 1)
-        self.assertEqual(ExhibitionImage.objects.count(), 3)
+        images = list(ExhibitionImage.objects.all())
+        self.assertEqual(sorted(Counter(photo.exhibition_id for photo in images).values()), [2, 3, 3])
+        for photo in images:
+            self.assertTrue(photo.image.storage.exists(photo.image.name))
+            self.assertTrue(photo.alt_it and photo.alt_en)
         self.assertEqual(Booking.objects.count(), 1082)
         self.assertEqual(Booking.objects.filter(cancelled_at__isnull=False).count(), 41)
         self.assertEqual(TimeSlot.objects.count(), 192)
@@ -70,6 +74,13 @@ class DemoTests(TestCase):
                 for key in ("active_groups", "reserved_people", "cancelled_people", "entries", "exits", "revenue_cents"):
                     self.assertEqual(counts[key], int(row[key]), row["local_start"])
         self.assertFalse(by_time)
+
+    def test_missing_image_preserves_empty_database(self):
+        with self.assertRaisesMessage(CommandError, "Missing image: weather-4.jpg"):
+            call_command("seed_demo", images=self.root, stdout=self.output)
+        self.assertFalse(User.objects.exists())
+        self.assertFalse(Exhibition.objects.exists())
+        self.assertFalse(list(self.root.rglob("*.jpg")))
 
     def test_preserves_existing_users(self):
         User.objects.create_user("existing@example.test")

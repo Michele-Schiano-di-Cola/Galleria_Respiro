@@ -2,7 +2,6 @@ import csv
 import json
 from collections import Counter
 from datetime import datetime, timedelta
-from io import BytesIO
 from pathlib import Path
 from secrets import token_urlsafe
 
@@ -11,7 +10,6 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw, ImageFont
 
 from accounts.models import User
 from bookings.models import Booking, Movement
@@ -40,19 +38,6 @@ def accounts(password, joined):
     return users
 
 
-def title_card(event):
-    colors = {"weather": "#813108", "piers": "#075962", "portraits": "#25365a"}
-    canvas = Image.new("RGB", (1200, 800), colors[event["key"]])
-    draw = ImageDraw.Draw(canvas)
-    title = event["exhibition"]["translations"]["it"]["title"]
-    for y, size, text in [(120, 32, "GALLERIA RESPIRO   /   NAPOLI"), (355, 80, title),
-                          (610, 42, " & ".join(event["exhibition"]["artists"]))]:
-        draw.text((80, y), text, fill="white", font=ImageFont.load_default(size=size))
-    buffer = BytesIO()
-    canvas.save(buffer, "JPEG", quality=94)
-    return ContentFile(buffer.getvalue(), name=f'{event["key"]}.jpg')
-
-
 def exhibitions(events, folder, saved):
     slots = {}
     for event in events:
@@ -60,16 +45,11 @@ def exhibitions(events, folder, saved):
         translations = apply_fields(show, event["exhibition"])
         save_content(show, translations)
         for item in event["images"]:
-            if not folder and item["position"]:
-                continue
-            if folder:
-                content = normalized_image(ContentFile((folder / item["file"]).read_bytes()))
-            else:
-                content = title_card(event)
+            content = normalized_image(ContentFile((folder / item["file"]).read_bytes()))
             photo = ExhibitionImage(
                 exhibition=show, position=item["position"],
-                alt_it=item["alt_it"] if folder else translations["it"].title,
-                alt_en=item["alt_en"] if folder else translations["en"].title,
+                alt_it=item["alt_it"], alt_en=item["alt_en"],
+                focus_x=item.get("focus_x", 50), focus_y=item.get("focus_y", 50),
             )
             photo.image.save(content.name, content, save=False)
             saved.append(photo.image)
@@ -144,7 +124,10 @@ class Command(BaseCommand):
     help = "Load the December 2026 gallery demonstration into an empty local database."
 
     def add_arguments(self, parser):
-        parser.add_argument("--images", type=Path, help="Directory containing all eight demo photos")
+        parser.add_argument(
+            "--images", type=Path, default=DATA / "images",
+            help="Override the directory containing the eight demo images.",
+        )
 
     def handle(self, *args, **options):
         if not settings.DEBUG:
@@ -161,11 +144,10 @@ class Command(BaseCommand):
                     return
                 if User.objects.exists() or Exhibition.objects.exists():
                     raise CommandError("An empty database is required. Existing data was preserved.")
-                if folder:
-                    for event in data["events"]:
-                        for item in event["images"]:
-                            if not (folder / item["file"]).is_file():
-                                raise CommandError(f'Missing image: {item["file"]}')
+                for event in data["events"]:
+                    for item in event["images"]:
+                        if not (folder / item["file"]).is_file():
+                            raise CommandError(f'Missing image: {item["file"]}')
                 users = accounts(password, reference - timedelta(days=120))
                 slots = exhibitions(data["events"], folder, saved)
                 with (DATA / "bookings.csv").open(encoding="utf-8", newline="") as stream:
