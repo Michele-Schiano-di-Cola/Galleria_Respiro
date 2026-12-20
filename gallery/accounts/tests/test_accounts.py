@@ -36,6 +36,38 @@ class AccountTests(TestCase):
             "password2": self.password,
         } | fields
 
+    def test_management_access_and_permissions(self):
+        page = reverse("accounts:management")
+        for actor in (None, self.visitor, self.admin, self.head):
+            if actor:
+                self.client.force_login(actor)
+            allowed = actor in (self.admin, self.head)
+            self.assertEqual(self.client.get(page).status_code, 200 if allowed else 403)
+            for target in (self.visitor, self.admin, self.head):
+                url = reverse("accounts:staff_user", args=[target.pk])
+                permitted = allowed and (target == self.visitor or actor == self.head and target == self.admin)
+                response = self.client.patch(url, {"first_name": "Anna", "last_name": "Costa"},
+                                             content_type="application/json")
+                self.assertEqual(response.status_code, 200 if permitted else 403 if actor else 401)
+
+    def test_managed_password_and_immutable_fields(self):
+        url = reverse("accounts:staff_user", args=[self.admin.pk])
+        password = "NewSecureTest-2385"
+        payload = {"new_password1": password, "new_password2": password}
+
+        def change(data):
+            return self.client.patch(url, data, content_type="application/json").status_code
+
+        self.client.force_login(self.admin)
+        self.assertEqual(change(payload), 403)
+        self.client.force_login(self.head)
+        for extra in ({"email": "new@example.org"}, {"role": "head_admin"}, {"new_password2": "different"}):
+            self.assertEqual(change(payload | extra), 400)
+        self.assertEqual(change(payload), 200)
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.check_password(password))
+        self.assertFalse(self.admin.is_superuser)
+
     def delete_managed(self, user):
         return self.client.delete(reverse("accounts:staff_user", args=[user.pk]))
 

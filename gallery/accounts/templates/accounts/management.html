@@ -1,0 +1,56 @@
+{% extends "base_staff.html" %}
+{% load static %}
+{% block title %}{% if LANGUAGE_CODE == "en" %}User management{% else %}Gestione utenti{% endif %} — Galleria Respiro{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'css/users.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/users.js' %}"></script>{% endblock %}
+{% block main_class %}container users{% endblock %}
+{% block content %}
+    <div id="users" data-id="{{ user.pk }}" data-list="{% url 'accounts:staff_users' %}" data-profile="{% url 'accounts:profile' %}"
+         data-password="{% url 'accounts:password_change' %}" data-delete="{% url 'accounts:delete' %}" data-home="{% url 'home' %}">
+        {% csrf_token %}
+        <a id="back" href="{% url 'dashboard:overview' %}">← Dashboard</a>
+        <span class="mobile-role">{% if user.is_superuser %}Head Admin{% else %}Admin{% endif %}</span>
+        <div class="user-heading">
+            <h1 tabindex="-1">{% if LANGUAGE_CODE == "en" %}User management{% else %}Gestione utenti{% endif %}</h1>
+            <button id="create" class="btn" disabled>+ {% if LANGUAGE_CODE == "en" %}New administrator{% else %}Nuovo amministratore{% endif %}</button>
+            <span id="badge"></span>
+        </div>
+        <nav id="sections" aria-label="{% if LANGUAGE_CODE == "en" %}User management{% else %}Gestione utenti{% endif %}">
+            <button id="staff">{% if LANGUAGE_CODE == "en" %}Staff{% else %}Personale{% endif %} <span></span></button>
+            <button id="visitors">{% if LANGUAGE_CODE == "en" %}Visitors{% else %}Visitatori{% endif %} <span></span></button>
+            <button id="self">{% if LANGUAGE_CODE == "en" %}My profile{% else %}Il mio profilo{% endif %}</button>
+        </nav>
+        <noscript>{% if LANGUAGE_CODE == "en" %}Enable JavaScript to manage users.{% else %}Attiva JavaScript per gestire gli utenti.{% endif %}</noscript>
+        <div id="feedback" role="status" hidden></div>
+        <section id="directory" hidden>
+            <div class="user-tools">
+                <label class="field">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+                    <input type="search" id="search" placeholder="{% if LANGUAGE_CODE == "en" %}Search by name or email{% else %}Cerca per nome, cognome o email{% endif %}" aria-label="{% if LANGUAGE_CODE == "en" %}Search by name or email{% else %}Cerca per nome, cognome o email{% endif %}">
+                </label>
+                <label class="field" id="filter">
+                    <select id="roles" aria-label="{% if LANGUAGE_CODE == "en" %}Role{% else %}Ruolo{% endif %}">
+                        <option value="">{% if LANGUAGE_CODE == "en" %}All roles{% else %}Tutti i ruoli{% endif %}</option>
+                        <option value="admin">Admin</option>
+                        <option value="head_admin">Head Admin</option>
+                    </select>
+                </label>
+            </div>
+            <div class="user-row labels"><span>{% if LANGUAGE_CODE == "en" %}Name{% else %}Nominativo{% endif %}</span><span>Email</span><span>{% if LANGUAGE_CODE == "en" %}Role{% else %}Ruolo{% endif %}</span><span>{% if LANGUAGE_CODE == "en" %}Actions{% else %}Azioni{% endif %}</span></div>
+            <div id="rows"></div>
+            <div class="pagination" hidden>
+                <span id="page" aria-live="polite"></span>
+                <div class="actions">
+                    <button class="btn outline" id="prev">← {% if LANGUAGE_CODE == "en" %}Previous{% else %}Indietro{% endif %}</button>
+                    <button class="btn outline" id="next">{% if LANGUAGE_CODE == "en" %}Next{% else %}Avanti{% endif %} →</button>
+                </div>
+            </div>
+            <p id="protection">{% include "dashboard/lock.html" %} {% if LANGUAGE_CODE == "en" %}Only Head Admin account holders can manage their own accounts.{% else %}Gli account Head Admin possono essere gestiti solo dai rispettivi titolari.{% endif %}</p>
+        </section>
+        <section id="editor"></section>
+        <dialog class="modal" id="dialog" aria-labelledby="modal-title">
+            <h2 id="modal-title"></h2>
+            <div id="body"></div>
+        </dialog>
+    </div>
+{% endblock %}

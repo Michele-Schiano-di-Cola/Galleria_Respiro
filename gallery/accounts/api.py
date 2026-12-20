@@ -1,7 +1,7 @@
 import json
 
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
-from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
 from django.http import JsonResponse
@@ -185,6 +185,19 @@ class StaffUsersView(AccountView):
 
 class StaffUserView(AccountView):
     staff_only = True
+
+    def patch(self, request, user_id):
+        target = services.managed_account(request.user, user_id)
+        if "new_password1" in self.data or "new_password2" in self.data:
+            form = SetPasswordForm(target, self.data)
+            if failure := self.validate(form):
+                return failure
+            form.save()
+            return JsonResponse({"status": "password_changed"})
+        form = ProfileForm(self.data, instance=target)
+        if failure := self.validate(form):
+            return failure
+        return JsonResponse({"user": user_data(services.update_profile(form))})
 
     def delete(self, request, user_id):
         services.delete_managed_account(request.user, user_id)

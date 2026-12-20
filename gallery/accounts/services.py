@@ -41,8 +41,7 @@ def delete_own_account(user, password):
     user.delete()
 
 
-@transaction.atomic
-def delete_managed_account(actor, user_id):
+def managed_account(actor, user_id):
     if not actor.is_active or not actor.is_staff:
         raise PermissionDenied
     target = User.objects.get(pk=user_id)
@@ -50,5 +49,11 @@ def delete_managed_account(actor, user_id):
         raise PermissionDenied
     if target.role == Role.ADMIN and actor.role != Role.HEAD_ADMIN:
         raise PermissionDenied
+    return target
+
+
+@transaction.atomic
+def delete_managed_account(actor, user_id):
+    target = managed_account(actor, user_id)
     detach_account(target)
     target.delete()

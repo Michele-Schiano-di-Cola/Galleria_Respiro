@@ -12,12 +12,12 @@
 .dash-tabs a { text-decoration: none; color: var(--muted); padding-block: 16px; border-bottom: 3px solid transparent; }
 .dash-tabs a:hover, .dash-tabs a[aria-current] { color: var(--blue); border-color: var(--blue); }
 .dash-tabs .management-link { margin-left: auto; color: var(--blue); }
-.dash-tabs .booking-link, .dash-tabs .reception-link { color: var(--blue); }
-@media (max-width: 1120px) {
+.dash-tabs .booking-link, .dash-tabs .users-link, .dash-tabs .reception-link { color: var(--blue); }
+@media (max-width: 1280px) {
     .dash-tabs { gap: 16px; }
     .dash-tabs a > span { display: none; }
 }
-@media (max-width: 930px) {
+@media (max-width: 1070px) {
     .dash-tabs { flex-wrap: wrap; }
     .dash-tabs .management-link { margin-left: 0; }
 }
@@ -176,6 +176,7 @@
     .dash-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin: 12px 0 26px; }
     .dash-tabs a { padding-block: 12px; justify-content: center; }
     .dash-tabs .management-link { margin-left: 0; text-align: center; }
+    .dash-tabs .users-link { grid-column: 1/-1; }
     .dash-tabs .management-link span { display: none; }
     .dash-tabs a { text-align: center; height: 100%; }
     .live-summary { grid-template-areas: "image show" "visitors visitors" "stats stats"; grid-template-columns: 30% 1fr; gap: 18px; }

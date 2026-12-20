@@ -2,11 +2,12 @@ from django.contrib.auth import views
 from django.urls import path, reverse_lazy
 
 from . import api
-from .views import access
+from .views import access, management
 
 app_name = "accounts"
 
 urlpatterns = [
+    path("dashboard/users/", management, name="management"),
     path("accounts/login/", access, {"mode": "login"}, name="sign_in"),
     path("accounts/register/", access, {"mode": "register"}, name="sign_up"),
     path("accounts/forgot-password/", access, {"mode": "reset"}, name="recover"),
